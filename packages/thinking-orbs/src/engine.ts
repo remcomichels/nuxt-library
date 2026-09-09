@@ -1,7 +1,7 @@
-import type { OrbDot, OrbLine, OrbMode, OrbModeOptions, OrbScene, OrbState, OrbSurface } from '~/types/thinkingOrb'
+import type { OrbDot, OrbLine, OrbMode, OrbModeOptions, OrbScene, OrbState, OrbSurface } from './types'
 
 // ─────────────────────────────────────────────────────────────────────────────
-// thinkingOrb
+// thinkingOrb engine
 //
 // A small "thinking/loading" indicator: a sphere built out of flat-shaded
 // dots, rotated and reshaped in thirteen different ways (one per OrbMode). Pure
@@ -13,8 +13,8 @@ import type { OrbDot, OrbLine, OrbMode, OrbModeOptions, OrbScene, OrbState, OrbS
 // call `drawOrbFrame` once per animation frame with a fresh `time` value and
 // it paints that instant. No internal state, nothing to clean up — the Vue
 // wiring (rAF loop, visibility pausing, reduced motion, dpr) lives in
-// composables/useThinkingOrb.ts instead. This file has zero Vue imports so it
-// is trivially usable outside Vue too (a plain <canvas>, a worker, tests…).
+// useThinkingOrb.ts instead. This file has zero Vue imports so it is
+// trivially usable outside Vue too (a plain <canvas>, a worker, tests…).
 //
 // The shape math (rotation, depth-sorted dots, per-mode particle placement)
 // is an original implementation of the same general *technique* used by a

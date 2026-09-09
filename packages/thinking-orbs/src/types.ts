@@ -2,14 +2,13 @@
 // Thinking-orb types
 //
 // Shared types for the thinking-orb particle-sphere loader. See
-// utils/thinkingOrb.ts (drawing engine) and composables/useThinkingOrb.ts
-// (Vue wiring).
+// engine.ts (drawing engine) and useThinkingOrb.ts (Vue wiring).
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
  * The thirteen semantic states the orb can represent. Each maps to one visual
- * `OrbMode` (see STATE_TO_MODE in utils/thinkingOrb.ts) — the state is what a
- * consumer thinks in ("solving", "listening"), the mode is how it's drawn.
+ * `OrbMode` (see STATE_TO_MODE in engine.ts) — the state is what a consumer
+ * thinks in ("solving", "listening"), the mode is how it's drawn.
  */
 export type OrbState =
   | 'working'
@@ -51,7 +50,7 @@ export type OrbMode =
  * `scanMul` on globe or `shape` on morph). All optional — every generator
  * falls back to sensible defaults. Kept as a loose numeric dictionary rather
  * than thirteen separate interfaces to stay small; see the JSDoc above each
- * generator in utils/thinkingOrb.ts for the keys a given mode reads.
+ * generator in engine.ts for the keys a given mode reads.
  */
 export type OrbModeOptions = Record<string, number>
 

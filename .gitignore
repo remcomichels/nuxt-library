@@ -1,28 +1,20 @@
-# Nuxt dev/build outputs
-.output
-.data
-.nuxt
-.nitro
-.cache
-dist
-
-# Node dependencies
+# Node dependencies — npm workspaces hoist almost everything into this one
+# root node_modules, but ignore it everywhere just in case.
 node_modules
 
-# Logs
-logs
-*.log
+# Package build outputs (packages/*/dist)
+dist
 
-# Misc
+# Editor / OS junk
 .DS_Store
 .fleet
 .idea
 
-# Local env files
-.env
-.env.*
-!.env.example
+# Logs
+logs
+*.log
+npm-debug.log*
 
-# Https localhost development keys
-.keys
-.keys.*
+# Each app/package may have its own more specific .gitignore (e.g.
+# apps/docs/.gitignore covers .nuxt, .env, HTTPS dev keys, etc.) — git
+# applies both, so this file only needs the monorepo-wide rules above.

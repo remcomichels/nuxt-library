@@ -1,0 +1,43 @@
+{
+  "name": "@remco/thinking-orbs",
+  "version": "0.1.0",
+  "description": "A tiny, dependency-free animated particle-sphere \"thinking\" indicator for Vue 3 — 13 states, pure Canvas 2D, no WebGL.",
+  "keywords": ["vue", "vue3", "loader", "spinner", "thinking", "ai", "canvas", "animation"],
+  "license": "MIT",
+  "author": "Remco Michels",
+  "type": "module",
+  "sideEffects": false,
+  "files": ["dist"],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/remcomichels/nuxt-library.git",
+    "directory": "packages/thinking-orbs"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "unbuild",
+    "dev": "unbuild --stub",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "peerDependencies": {
+    "vue": "^3.3.0"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.3",
+    "unbuild": "^2.0.0",
+    "vue": "^3.5.0"
+  }
+}
