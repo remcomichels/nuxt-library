@@ -32,7 +32,11 @@ app/
 ├── layouts/
 │   └── default.vue          # Wraps every page: NuxtHeader → NuxtPage → NuxtFooter
 ├── pages/
-│   └── [...slug].vue        # THE ONLY PAGE — handles every URL via Storyblok
+│   ├── [...slug].vue        # Catch-all — handles every CMS/marketing URL via Storyblok
+│   ├── index.vue            # Redirects "/" to /docs/introduction
+│   ├── login.vue            # Standing exception — not CMS-driven
+│   └── docs/                # The component-library docs site — plain code-driven pages,
+│                             # not Storyblok. See code-structure-conventions §1.
 ├── plugins/
 │   ├── *.client.ts          # Client-only (lenis, gsap, main)
 │   └── *.ts                 # Both sides (supabase)
@@ -58,13 +62,20 @@ server/
 
 ## Rules that are easy to get wrong
 
-### 1. Never create new pages
+### 1. CMS content vs. the docs site — two different routing trees
 
-`app/pages/[...slug].vue` handles every URL. Do NOT create `app/pages/about.vue`,
-`app/pages/contact.vue`, etc. All content routing goes through Storyblok via the catch-all.
+`app/pages/[...slug].vue` handles every marketing/CMS URL via Storyblok. Do NOT create new
+top-level pages for CMS content — that still routes through the catch-all.
 
-The only exception: Nuxt system routes like `/api/*` (server routes) or a dedicated
-`/login` page that is not CMS-driven.
+The docs site (component library docs — introduction, installation, accessibility, and each
+`packages/*` component's doc page) is the exception: it is plain, code-driven Vue, not CMS
+content, and lives under `app/pages/docs/**` as real pages (e.g. `app/pages/docs/introduction.vue`,
+`app/pages/docs/components/thinking-orbs.vue`), using `definePageMeta({ layout: 'docs' })`. Nuxt's
+router already prefers these specific routes over the `[...slug]` catch-all, so there's no
+conflict. `app/pages/index.vue` redirects `/` to `/docs/introduction`.
+
+Other standing exceptions: Nuxt system routes like `/api/*` (server routes) and the dedicated
+`/login` page, neither of which is CMS-driven.
 
 ### 2. Component auto-import prefix
 

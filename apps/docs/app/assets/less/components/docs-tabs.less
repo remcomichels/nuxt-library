@@ -1,0 +1,26 @@
+.docs-tabs {
+  display: flex;
+  gap: @vw4;
+  border-bottom: 1px solid var(--docs-border);
+  margin: @vw24 0;
+  overflow-x: auto;
+}
+
+.docs-tabs-btn {
+  padding: @vw10 @vw4;
+  margin-right: @vw20;
+  font-size: @vw14;
+  color: var(--docs-text-muted);
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  .transition();
+
+  &:hover {
+    color: var(--docs-text);
+  }
+
+  &.is-active {
+    color: var(--docs-text);
+    border-bottom-color: var(--docs-text);
+  }
+}

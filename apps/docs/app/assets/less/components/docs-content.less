@@ -1,0 +1,93 @@
+// Prose styling shared by every docs page (introduction, installation,
+// accessibility, component doc pages) plus the small layout helpers
+// (eyebrow label, orb preview grid) those pages compose with.
+
+.docs-content {
+  padding-bottom: @vw80;
+}
+
+.docs-eyebrow {
+  font-size: @vw12;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--docs-text-faint);
+  margin-bottom: @vw8;
+}
+
+.docs-content h1 {
+  font-size: @vw36;
+  margin-bottom: @vw12;
+}
+
+.docs-lead {
+  font-size: @vw16;
+  color: var(--docs-text-muted);
+  margin-bottom: @vw32;
+}
+
+.docs-content h2 {
+  font-size: @vw22;
+  margin: @vw40 0 @vw16;
+}
+
+.docs-content p {
+  color: var(--docs-text-muted);
+  font-size: @vw15;
+  margin-bottom: @vw16;
+}
+
+.docs-content ul {
+  margin: 0 0 @vw16;
+  padding-left: @vw20;
+  color: var(--docs-text-muted);
+  font-size: @vw15;
+
+  li {
+    margin-bottom: @vw6;
+  }
+}
+
+.docs-content a:not(.docs-code-block-copy) {
+  color: var(--docs-text);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-color: var(--docs-border-strong);
+  .transition(text-decoration-color);
+
+  &:hover {
+    text-decoration-color: var(--docs-text);
+  }
+}
+
+.docs-content code {
+  font-family: var(--docs-mono);
+  background: var(--docs-bg-elevated);
+  padding: 0.15em 0.45em;
+  border-radius: @vw4;
+  font-size: 0.88em;
+  color: var(--docs-text);
+}
+
+.docs-orb-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(@vw120, 1fr));
+  gap: @vw16;
+  margin-top: @vw8;
+}
+
+.docs-orb-grid-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: @vw10;
+  padding: @vw20 @vw12;
+  border: 1px solid var(--docs-border);
+  border-radius: var(--docs-radius);
+  background: var(--docs-bg-elevated);
+
+  span {
+    font-size: @vw12;
+    color: var(--docs-text-muted);
+    text-transform: capitalize;
+  }
+}

@@ -1,0 +1,124 @@
+.docs-topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  height: var(--docs-topbar-height);
+  display: flex;
+  align-items: center;
+  background: var(--docs-bg);
+  border-bottom: 1px solid var(--docs-border);
+}
+
+.docs-topbar-inner {
+  display: flex;
+  align-items: center;
+  gap: @vw24;
+  width: 100%;
+  padding: 0 @vw24;
+
+  @media (max-width: 580px) {
+    gap: @vw16-580;
+    padding: 0 @vw16-580;
+  }
+}
+
+.docs-topbar-menu-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: @vw36;
+  height: @vw36;
+  border-radius: var(--docs-radius);
+  color: var(--docs-text);
+  font-size: @vw20;
+  flex-shrink: 0;
+  .transition();
+
+  &:hover {
+    background: var(--docs-bg-hover);
+  }
+
+  @media (max-width: 1080px) {
+    display: flex;
+  }
+}
+
+.docs-topbar-brand {
+  display: flex;
+  align-items: baseline;
+  gap: @vw2;
+  font-family: @heading;
+  font-weight: @semiBold;
+  font-size: @vw18;
+  color: var(--docs-text);
+  letter-spacing: -0.01em;
+  flex-shrink: 0;
+  .transition(opacity);
+
+  span {
+    color: var(--docs-text-muted);
+    font-weight: @medium;
+  }
+
+  &:hover {
+    opacity: 0.8;
+  }
+}
+
+.docs-topbar-nav {
+  display: flex;
+  align-items: center;
+  gap: @vw20;
+  margin-left: @vw8;
+
+  @media (max-width: 768px) {
+    display: none;
+  }
+}
+
+.docs-topbar-link {
+  font-size: @vw14;
+  color: var(--docs-text-muted);
+  .transition(color);
+
+  &:hover,
+  &.router-link-active {
+    color: var(--docs-text);
+  }
+}
+
+.docs-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: @vw4;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.docs-topbar-icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: @vw36;
+  height: @vw36;
+  border-radius: var(--docs-radius);
+  color: var(--docs-text-muted);
+  font-size: @vw18;
+  .transition();
+
+  &:hover {
+    background: var(--docs-bg-hover);
+    color: var(--docs-text);
+  }
+
+  &[aria-disabled='true'] {
+    cursor: default;
+
+    &:hover {
+      background: none;
+      color: var(--docs-text-muted);
+    }
+  }
+}

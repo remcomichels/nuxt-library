@@ -1,0 +1,84 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// Docs site design tokens + page shell.
+//
+// A monochrome dark theme, deliberately separate from the marketing site's
+// @background/@text aliases (those get flipped by _general.less's forced
+// light-mode override for OS dark-mode users — see the comment there). These
+// are plain CSS custom properties scoped to .docs-shell, computed once here
+// from the brand's @black/@white neutrals (already "not pure black/white")
+// so every other docs-*.less file can read them with plain var(...) — no
+// LESS-level auto-injection needed for a 4th file.
+//
+// Light mode is deliberately not built yet — swap these under a
+// `.docs-shell[data-theme="light"]` block when that lands.
+// ─────────────────────────────────────────────────────────────────────────────
+
+.docs-shell {
+  --docs-bg: @black;
+  --docs-bg-elevated: lighten(@black, 3%);
+  --docs-bg-hover: rgba(241, 242, 238, 0.06);
+  --docs-text: @white;
+  --docs-text-muted: rgba(241, 242, 238, 0.65);
+  --docs-text-faint: rgba(241, 242, 238, 0.38);
+  --docs-border: @border;
+  --docs-border-strong: rgba(241, 242, 238, 0.25);
+  --docs-radius: @vw8;
+  --docs-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  --docs-topbar-height: @vw56;
+  --docs-sidebar-width: @vw240;
+
+  // Scoped to this subtree so native form controls (range/select/checkbox in
+  // the playground) render with dark chrome without touching the site-wide
+  // forced-light color-scheme in _general.less.
+  color-scheme: dark;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--docs-bg);
+  color: var(--docs-text);
+}
+
+.docs-body {
+  display: flex;
+  flex: 1;
+  padding-top: var(--docs-topbar-height);
+}
+
+.docs-main {
+  flex: 1;
+  min-width: 0;
+  padding: @vw48 @vw56;
+
+  @media (max-width: 1080px) {
+    padding: @vw40-1080 @vw32-1080;
+  }
+
+  @media (max-width: 580px) {
+    padding: @vw32-580 @vw20-580;
+  }
+}
+
+.docs-main-inner {
+  // A readable prose measure. Outside the @vwN token range (max @vw300), so
+  // computed with the same N/1440*100vw formula those constants use, capped
+  // with clamp() the same way @row-gap/@column-gap already are in
+  // _variables.less — this is a content measure, not a UI element size.
+  max-width: clamp(320px, 50vw, 760px);
+  margin: 0 auto;
+}
+
+.docs-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+
+  @media (max-width: 1080px) {
+    &.is-visible {
+      display: block;
+      background: rgba(0, 0, 0, 0.5);
+    }
+  }
+}
