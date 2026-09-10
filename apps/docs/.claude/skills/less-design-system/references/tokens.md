@@ -23,7 +23,7 @@ Load this file when you need the full token inventory or vw constant table.
 
 // Neutrals
 @white:  #F1F2EE;
-@black:  #1C1C1C;
+@black:  #0E0E0E;
 
 // Semantic aliases
 @text:        @white;

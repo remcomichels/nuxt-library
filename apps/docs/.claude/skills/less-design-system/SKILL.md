@@ -127,7 +127,7 @@ name strings.
 
 // Neutrals
 @white      // #F1F2EE
-@black      // #1C1C1C
+@black      // #0E0E0E
 
 // Semantic (use these for text/bg — they alias the above)
 @text        // = @white

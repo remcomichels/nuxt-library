@@ -44,12 +44,22 @@
   display: flex;
   flex: 1;
   padding-top: var(--docs-topbar-height);
+  // The gutter that used to sit between the sidebar and the content now
+  // sits outside the sidebar instead, so it mirrors .docs-main's own right
+  // padding below — sidebar and content sit flush against each other.
+  // Only meaningful while the sidebar is in-flow (desktop); zeroed out
+  // below 1080px where it becomes an off-canvas drawer instead.
+  padding-left: @vw56;
+
+  @media (max-width: 1080px) {
+    padding-left: 0;
+  }
 }
 
 .docs-main {
   flex: 1;
   min-width: 0;
-  padding: @vw48 @vw56;
+  padding: @vw48 @vw56 @vw48 0;
 
   @media (max-width: 1080px) {
     padding: @vw40-1080 @vw32-1080;
@@ -66,7 +76,9 @@
   // with clamp() the same way @row-gap/@column-gap already are in
   // _variables.less — this is a content measure, not a UI element size.
   max-width: clamp(320px, 50vw, 760px);
-  margin: 0 auto;
+  // Flush against the sidebar (not centered) — the max-width caps the
+  // reading measure, any leftover width is blank space on the right.
+  margin: 0;
 }
 
 .docs-backdrop {
