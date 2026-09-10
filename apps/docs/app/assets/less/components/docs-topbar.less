@@ -1,4 +1,12 @@
 .docs-topbar {
+  // Resets, not just layout: this is a <header> element, and
+  // components/header.less has a bare `header { ... }` tag selector (the
+  // marketing header's own full-width breakout margins/padding) that would
+  // otherwise bleed onto this one too — a class selector beats a tag
+  // selector, but only for properties actually declared here.
+  margin: 0;
+  padding: 0;
+
   position: fixed;
   top: 0;
   left: 0;
@@ -15,11 +23,18 @@
   align-items: center;
   gap: @vw24;
   width: 100%;
-  padding: 0 @vw24;
+  // Matches .docs-body/.docs-main's content gutter at every tier, so the
+  // brand/nav/actions align with the sidebar and content column below
+  // instead of using their own, different inset.
+  padding: 0 @vw56;
+
+  @media (max-width: 1080px) {
+    padding: 0 @vw32-1080;
+  }
 
   @media (max-width: 580px) {
     gap: @vw16-580;
-    padding: 0 @vw16-580;
+    padding: 0 @vw20-580;
   }
 }
 
