@@ -26,6 +26,14 @@
   --docs-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
   --docs-topbar-height: @vw56;
   --docs-sidebar-width: @vw240;
+  // The whole page's shared left/right inset — topbar content, sidebar, and
+  // main content all pad in from the viewport edge by exactly this much, so
+  // everything on the page lives inside one consistent frame. ~18% of the
+  // 1440px baseline — generous so the page has room to breathe, dialed back
+  // slightly from @vw300. One variable, three consumers (docs-topbar.less,
+  // and .docs-body/.docs-main below) — change it here and all three stay
+  // in sync.
+  --docs-gutter: @vw260;
 
   // Scoped to this subtree so native form controls (range/select/checkbox in
   // the playground) render with dark chrome without touching the site-wide
@@ -49,7 +57,7 @@
   // padding below — sidebar and content sit flush against each other.
   // Only meaningful while the sidebar is in-flow (desktop); zeroed out
   // below 1080px where it becomes an off-canvas drawer instead.
-  padding-left: @vw56;
+  padding-left: var(--docs-gutter);
 
   @media (max-width: 1080px) {
     padding-left: 0;
@@ -59,7 +67,7 @@
 .docs-main {
   flex: 1;
   min-width: 0;
-  padding: @vw48 @vw56 @vw48 0;
+  padding: @vw48 var(--docs-gutter) @vw48 0;
 
   @media (max-width: 1080px) {
     padding: @vw40-1080 @vw32-1080;
