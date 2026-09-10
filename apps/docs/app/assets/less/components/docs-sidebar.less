@@ -7,6 +7,28 @@
   height: calc(100vh - var(--docs-topbar-height));
   overflow-y: auto;
   padding: @vw32 @vw24;
+  // Breathing room between the sidebar (scrollbar included — it sits inside
+  // this box's own right edge) and the main content column next to it.
+  margin-right: @vw16;
+
+  // A slim, trackless scrollbar instead of the OS default — Firefox
+  // (scrollbar-width/-color) and WebKit (the ::-webkit-scrollbar family)
+  // need separate rules; there's no single standard property yet.
+  scrollbar-width: thin;
+  scrollbar-color: var(--docs-border-strong) transparent;
+
+  &::-webkit-scrollbar {
+    width: @vw6;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: var(--docs-border-strong);
+    border-radius: @vw4;
+  }
 
   @media (max-width: 1080px) {
     position: fixed;
@@ -78,22 +100,6 @@
       border-radius: @vw4;
     }
   }
-
-  // A category's sub-item (e.g. "Stagger reveal" under "Text") — same size
-  // and colour as a regular item, just indented to show it belongs to the
-  // category above it. No individual "Soon" badge (the category's own badge
-  // above already says that) — repeating it per row got noisy fast on
-  // Charts' 17 entries.
-  &.is-child {
-    padding-left: @vw22;
-    color: var(--docs-text-muted);
-    cursor: default;
-
-    &:hover {
-      background: none;
-      color: var(--docs-text-muted);
-    }
-  }
 }
 
 // The planned/"Soon" roadmap under "Components" — flat (no sub-items)
@@ -106,50 +112,20 @@
   gap: @vw4;
 }
 
-// A planned category with sub-items (e.g. "Text", "Charts") — a native
-// <details> disclosure so the roadmap can hold a lot without the sidebar
-// staying permanently long. Closed by default. The title sits above its
-// sub-items and stays regular case (not uppercase like
-// .docs-sidebar-heading — that treatment is reserved for the top-level nav
-// sections, not these).
-.docs-sidebar-details {
+// A planned category (e.g. "Text", "Charts") — a plain title sitting above
+// its sub-items, always visible (no expand/collapse). Sub-items render as
+// regular .is-soon rows, same as any flat item.
+.docs-sidebar-category {
   margin-top: @vw10;
 }
 
-.docs-sidebar-summary {
-  cursor: pointer;
-  // Replaces the native marker (always left-aligned, hard to reposition
-  // consistently cross-browser) with our own chevron, placed at the end of
-  // the row instead — see .docs-sidebar-chevron below.
-  list-style: none;
-
-  &::-webkit-details-marker {
-    display: none;
-  }
-
-  &:hover .docs-sidebar-link.is-soon {
-    color: var(--docs-text);
-  }
-
-  .docs-sidebar-link.is-soon {
-    width: 100%;
-    text-transform: none;
-    margin: 0;
-  }
-}
-
-.docs-sidebar-summary-trailing {
-  display: flex;
-  align-items: center;
-  gap: @vw6;
-}
-
-.docs-sidebar-chevron {
+.docs-sidebar-subheading {
+  padding: 0 @vw10;
   font-size: @vw12;
+  font-weight: @semiBold;
+  // Regular case, not uppercase like .docs-sidebar-heading — that treatment
+  // is reserved for the top-level "Getting Started"/"Components" sections.
+  text-transform: none;
   color: var(--docs-text-faint);
-  .transition(transform);
-}
-
-.docs-sidebar-details[open] > .docs-sidebar-summary .docs-sidebar-chevron {
-  transform: rotate(90deg);
+  margin-bottom: @vw4;
 }

@@ -50,14 +50,14 @@ export const DOCS_NAV_PLANNED: DocsPlannedItem[] = [
   { label: 'Marquee', from: 'useMarquee' },
   { label: 'Globe' },
   { label: 'Cursor', from: 'useCustomCursor' },
-  { label: 'Animated Lists / Toast' },
-  { label: 'Modal Cards' },
-  { label: 'Count Up', from: 'useCountUp' },
+  { label: 'Animated lists / toast' },
+  { label: 'Modal cards' },
+  { label: 'Count up', from: 'useCountUp' },
   { label: 'Parallax', from: 'useParallax' },
-  { label: 'Scroll Progress', from: 'useScrollProgress' },
-  { label: 'Tilt Card', from: 'useTilt' },
-  { label: 'Floating Elements', from: 'useMagnetic (ambient drift — not cursor-magnetic, despite the name)' },
-  { label: 'Video Scrub', from: 'useVideoScrub' },
+  { label: 'Scroll progress', from: 'useScrollProgress' },
+  { label: 'Tilt card', from: 'useTilt' },
+  { label: 'Floating elements', from: 'useMagnetic (ambient drift — not cursor-magnetic, despite the name)' },
+  { label: 'Video scrub', from: 'useVideoScrub' },
 
   // Categories — expand into their own sub-items.
   {

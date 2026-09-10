@@ -17,25 +17,20 @@
 
         <div v-if="group.title === 'Components'" class="docs-sidebar-planned">
           <template v-for="item in DOCS_NAV_PLANNED" :key="item.label">
-            <details v-if="item.children?.length" class="docs-sidebar-details">
-              <summary class="docs-sidebar-summary" :title="item.from && `from ${item.from}`">
-                <span class="docs-sidebar-link is-soon">
-                  {{ item.label }}
-                  <span class="docs-sidebar-summary-trailing">
-                    <em>Soon</em>
-                    <Icon name="mdi:chevron-right" class="docs-sidebar-chevron" />
-                  </span>
-                </span>
-              </summary>
+            <div v-if="item.children?.length" class="docs-sidebar-category">
+              <p class="docs-sidebar-subheading" :title="item.from && `from ${item.from}`">
+                {{ item.label }}
+              </p>
               <span
                 v-for="child in item.children"
                 :key="child.label"
-                class="docs-sidebar-link is-child"
+                class="docs-sidebar-link is-soon"
                 :title="child.from && `from ${child.from}`"
               >
                 {{ child.label }}
+                <em>Soon</em>
               </span>
-            </details>
+            </div>
             <span
               v-else
               class="docs-sidebar-link is-soon"
