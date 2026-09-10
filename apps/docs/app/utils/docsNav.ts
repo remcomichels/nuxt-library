@@ -30,5 +30,87 @@ export const DOCS_NAV: DocsNavGroup[] = [
   },
 ]
 
-/** Planned packages not built yet — shown muted in the sidebar so the roadmap is visible. */
-export const DOCS_NAV_SOON: string[] = ['Gooey', 'Sliders', 'Charts']
+/**
+ * The personal roadmap — planned packages not built yet, shown muted in the
+ * sidebar under "Components". `from` names the apps/docs composable(s) an
+ * item would be built out of, where one already exists (see
+ * apps/docs/app/composables/) — everything else starts from scratch.
+ */
+export interface DocsPlannedItem {
+  label: string
+  from?: string
+  children?: DocsPlannedItem[]
+}
+
+export const DOCS_NAV_PLANNED: DocsPlannedItem[] = [
+  { label: 'Marquee', from: 'useMarquee' },
+  {
+    label: 'Text',
+    children: [
+      { label: 'Stagger reveal' },
+      { label: 'Split / letter reveal', from: 'useLetterAnimation, useSplitText' },
+      { label: 'Line reveal', from: 'useLineReveal' },
+      { label: 'Word fade', from: 'useWordFade' },
+      { label: 'Word reveal', from: 'useWordReveal' },
+      { label: '???' },
+    ],
+  },
+  {
+    label: 'Backgrounds',
+    children: [
+      { label: 'Blinking squares' },
+      { label: 'Glass' },
+      { label: 'Grain' },
+    ],
+  },
+  {
+    label: 'Gallery',
+    children: [
+      { label: '3D gallery' },
+      { label: 'Infinite gallery' },
+      { label: 'Stacking cards', from: 'useStackingCards' },
+    ],
+  },
+  { label: 'Globe' },
+  {
+    label: 'Image',
+    children: [
+      { label: 'Particle image' },
+      { label: 'Pixel reveal' },
+      { label: 'Pixel morph on hover' },
+      { label: 'Blur-up reveal', from: 'useImageReveal' },
+      { label: 'Clip-path reveal', from: 'useClipReveal' },
+    ],
+  },
+  { label: 'Cursor', from: 'useCustomCursor' },
+  { label: 'Animated Lists / Toast' },
+  { label: 'Modal Cards' },
+  {
+    label: 'Charts',
+    children: [
+      { label: 'Area' },
+      { label: 'Bar' },
+      { label: 'Candlestick' },
+      { label: 'Choropleth' },
+      { label: 'Composed' },
+      { label: 'Funnel' },
+      { label: 'Gauge' },
+      { label: 'Heatmap' },
+      { label: 'Line' },
+      { label: 'Profit/Loss line' },
+      { label: 'Live line' },
+      { label: 'Pie' },
+      { label: 'Radar' },
+      { label: 'Ring' },
+      { label: 'Scatter' },
+      { label: 'Sankey' },
+      { label: 'Sunburst' },
+    ],
+  },
+  { label: 'Count Up', from: 'useCountUp' },
+  { label: 'Parallax', from: 'useParallax' },
+  { label: 'Scroll Progress', from: 'useScrollProgress' },
+  { label: 'Tilt Card', from: 'useTilt' },
+  { label: 'Floating Elements', from: 'useMagnetic (ambient drift — not cursor-magnetic, despite the name)' },
+  { label: 'Video Scrub', from: 'useVideoScrub' },
+]

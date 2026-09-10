@@ -6,7 +6,8 @@ import { gsap } from 'gsap'
 // Route-change transition. Covers the screen on navigation (holding navigation
 // until covered), reveals once the new page has mounted, and toggles
 // `pageTransitioning` so the reveal composables re-run. Never runs on first
-// load (that's useIntro); a no-op under reduced motion.
+// load (that's useIntro); a no-op under reduced motion. Also skipped for the
+// docs site (layout: 'docs') — that section navigates instantly.
 // ─────────────────────────────────────────────────────────────────────────────
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -65,7 +66,10 @@ export function usePageTransition(options: PageTransitionOptions = {}): void {
     gsap.set(el, { yPercent: 100 })
 
     // Before navigating: cover the screen and hold navigation until fully covered.
-    const removeGuard = router.beforeEach(async () => {
+    // Skipped entirely for the docs site (either side of the navigation using
+    // the 'docs' layout) — that section navigates instantly, no full-screen wipe.
+    const removeGuard = router.beforeEach(async (to, from) => {
+      if (to.meta.layout === 'docs' || from.meta.layout === 'docs') return
       pageTransitioning.value = true
       await gsap.to(el, { yPercent: 0, duration, ease })
     })

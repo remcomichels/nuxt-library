@@ -16,10 +16,32 @@
         </NuxtLink>
 
         <template v-if="group.title === 'Components'">
-          <span v-for="name in DOCS_NAV_SOON" :key="name" class="docs-sidebar-link is-soon">
-            {{ name }}
-            <em>Soon</em>
-          </span>
+          <template v-for="item in DOCS_NAV_PLANNED" :key="item.label">
+            <details v-if="item.children?.length" class="docs-sidebar-details">
+              <summary class="docs-sidebar-summary" :title="item.from && `from ${item.from}`">
+                <span class="docs-sidebar-link is-soon">
+                  {{ item.label }}
+                  <em>Soon</em>
+                </span>
+              </summary>
+              <span
+                v-for="child in item.children"
+                :key="child.label"
+                class="docs-sidebar-link is-child"
+                :title="child.from && `from ${child.from}`"
+              >
+                {{ child.label }}
+              </span>
+            </details>
+            <span
+              v-else
+              class="docs-sidebar-link is-soon"
+              :title="item.from && `from ${item.from}`"
+            >
+              {{ item.label }}
+              <em>Soon</em>
+            </span>
+          </template>
         </template>
       </div>
     </nav>

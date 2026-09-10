@@ -79,4 +79,39 @@
       border-radius: @vw4;
     }
   }
+
+  &.is-child {
+    padding-left: @vw22;
+    font-size: @vw13;
+    color: var(--docs-text-faint);
+    cursor: default;
+
+    &:hover {
+      background: none;
+      color: var(--docs-text-faint);
+    }
+  }
+}
+
+// A planned category with sub-items (e.g. "Text", "Charts") — a native
+// <details> disclosure so the roadmap can hold a lot without the sidebar
+// staying permanently long. Closed by default.
+.docs-sidebar-summary {
+  cursor: pointer;
+  list-style-position: outside;
+
+  &::marker,
+  &::-webkit-details-marker {
+    color: var(--docs-text-faint);
+  }
+
+  &:hover .docs-sidebar-link.is-soon {
+    color: var(--docs-text);
+  }
+
+  .docs-sidebar-link.is-soon {
+    display: inline-flex;
+    width: calc(100% - @vw14);
+    margin: 0;
+  }
 }

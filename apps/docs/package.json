@@ -14,7 +14,7 @@
     "types:supabase": "supabase gen types typescript --project-id YOUR_SUPABASE_PROJECT_REF --schema public > app/types/supabase.d.ts"
   },
   "dependencies": {
-    "@remco/thinking-orbs": "*",
+    "@remco/thinking-orbs": "^0.1.0",
     "@nuxt/eslint": "^1.12.1",
     "@nuxt/fonts": "^0.14.0",
     "@nuxt/icon": "^2.2.0",
