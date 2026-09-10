@@ -3,9 +3,10 @@
 // Persists as `true` across SPA navigations so subsequent pages animate immediately.
 useState('introComplete', () => false)
 
-// Intro plays once on first load (sets introComplete); page transitions run on
-// every route change (toggles pageTransitioning). Both read their overlay from
-// the markup below.
+// Intro plays once on first load (sets introComplete) and reads its overlay
+// from the markup below. usePageTransition has no overlay of its own anymore
+// (removed project-wide) — it only re-fires the reveal-composables' signal
+// on route change; see its own file for why that's still needed.
 useIntro()
 usePageTransition()
 </script>
@@ -16,7 +17,5 @@ usePageTransition()
 	<NuxtRouteAnnouncer />
 	<!-- First-load intro overlay — server-rendered so it covers from first paint -->
 	<div class="intro" />
-	<!-- Route-change transition overlay — parked offscreen until a navigation runs -->
-	<div class="pageTransition" />
 	<NuxtLayout />
 </template>
