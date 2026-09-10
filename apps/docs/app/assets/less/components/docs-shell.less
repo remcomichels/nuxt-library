@@ -28,12 +28,15 @@
   --docs-sidebar-width: @vw240;
   // The whole page's shared left/right inset — topbar content, sidebar, and
   // main content all pad in from the viewport edge by exactly this much, so
-  // everything on the page lives inside one consistent frame. ~18% of the
-  // 1440px baseline — generous so the page has room to breathe, dialed back
-  // slightly from @vw300. One variable, three consumers (docs-topbar.less,
-  // and .docs-body/.docs-main below) — change it here and all three stay
-  // in sync.
-  --docs-gutter: @vw260;
+  // everything on the page lives inside one consistent frame. One variable,
+  // three consumers (docs-topbar.less, and .docs-body/.docs-main below) —
+  // change it here and all three stay in sync. Dialed down twice now from
+  // an initial @vw300.
+  --docs-gutter: @vw220;
+  // Gap between the sidebar and .docs-main next to it — also read by
+  // .docs-main's bottom fade below, so its left edge lines up with where
+  // the sidebar actually ends.
+  --docs-sidebar-gap: @vw24;
 
   // Scoped to this subtree so native form controls (range/select/checkbox in
   // the playground) render with dark chrome without touching the site-wide
@@ -69,8 +72,30 @@
   min-width: 0;
   padding: @vw48 var(--docs-gutter) @vw48 0;
 
+  // A bottom fade instead of a visible scrollbar for the page's own scroll
+  // (.docs-sidebar gets the matching treatment in docs-sidebar.less) — a
+  // soft cue that there's more content below, not a hard-edged mask. Fixed
+  // to the viewport since this is the whole page scrolling, not an inner
+  // overflow container; its left edge lines up with where the sidebar +
+  // gap actually end.
+  &::after {
+    content: '';
+    position: fixed;
+    left: calc(var(--docs-gutter) + var(--docs-sidebar-width) + var(--docs-sidebar-gap));
+    right: 0;
+    bottom: 0;
+    height: @vw100;
+    background: linear-gradient(to bottom, transparent, var(--docs-bg));
+    pointer-events: none;
+    z-index: 5;
+  }
+
   @media (max-width: 1080px) {
     padding: @vw40-1080 @vw32-1080;
+
+    &::after {
+      left: 0;
+    }
   }
 
   @media (max-width: 580px) {

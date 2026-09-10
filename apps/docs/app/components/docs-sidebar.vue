@@ -1,13 +1,14 @@
 <template>
-  <!--
-    data-lenis-prevent: Lenis (app/plugins/lenis.client.ts) hijacks wheel/
-    touch scrolling for the whole page by default — without this, scrolling
-    over the sidebar scrolls .docs-main instead of the sidebar's own
-    overflow-y:auto. This is Lenis' own documented escape hatch for nested
-    scroll containers (see the [data-lenis-prevent] rule in _general.less).
-  -->
-  <aside class="docs-sidebar" data-lenis-prevent :class="{ 'is-open': sidebarOpen }">
-    <nav class="docs-sidebar-nav" aria-label="Documentation">
+  <aside class="docs-sidebar" :class="{ 'is-open': sidebarOpen }">
+    <!--
+      data-lenis-prevent: Lenis (app/plugins/lenis.client.ts) hijacks wheel/
+      touch scrolling for the whole page by default — without this,
+      scrolling over the sidebar scrolls .docs-main instead of this nav's
+      own overflow-y:auto. This is Lenis' own documented escape hatch for
+      nested scroll containers (see the [data-lenis-prevent] rule in
+      _general.less).
+    -->
+    <nav class="docs-sidebar-nav" data-lenis-prevent aria-label="Documentation">
       <div v-for="group in DOCS_NAV" :key="group.title" class="docs-sidebar-group">
         <p class="docs-sidebar-heading">{{ group.title }}</p>
 
@@ -50,6 +51,7 @@
         </div>
       </div>
     </nav>
+    <div class="docs-sidebar-fade" aria-hidden="true" />
   </aside>
   <div class="docs-backdrop" :class="{ 'is-visible': sidebarOpen }" @click="sidebarOpen = false" />
 </template>

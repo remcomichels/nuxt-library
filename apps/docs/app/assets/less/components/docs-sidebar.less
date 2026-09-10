@@ -1,3 +1,7 @@
+// Outer box: purely positioning/sizing (sticky on desktop, an off-canvas
+// drawer below 1080px). Deliberately NOT the scroll container — see
+// .docs-sidebar-nav below — so .docs-sidebar-fade can sit on top of the
+// scrolling content instead of scrolling away with it.
 .docs-sidebar {
   position: sticky;
   top: var(--docs-topbar-height);
@@ -5,30 +9,8 @@
   flex-shrink: 0;
   width: var(--docs-sidebar-width);
   height: calc(100vh - var(--docs-topbar-height));
-  overflow-y: auto;
-  padding: @vw32 @vw24;
-  // Breathing room between the sidebar (scrollbar included — it sits inside
-  // this box's own right edge) and the main content column next to it.
-  margin-right: @vw16;
-
-  // A slim, trackless scrollbar instead of the OS default — Firefox
-  // (scrollbar-width/-color) and WebKit (the ::-webkit-scrollbar family)
-  // need separate rules; there's no single standard property yet.
-  scrollbar-width: thin;
-  scrollbar-color: var(--docs-border-strong) transparent;
-
-  &::-webkit-scrollbar {
-    width: @vw6;
-  }
-
-  &::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    background: var(--docs-border-strong);
-    border-radius: @vw4;
-  }
+  // Breathing room between the sidebar and the main content column next to it.
+  margin-right: var(--docs-sidebar-gap);
 
   @media (max-width: 1080px) {
     position: fixed;
@@ -45,6 +27,34 @@
       transform: translateX(0);
     }
   }
+}
+
+// The actual scroll container. No visible scrollbar (Firefox
+// scrollbar-width:none + WebKit's ::-webkit-scrollbar hidden — there's no
+// single standard property for both yet) — .docs-sidebar-fade below signals
+// there's more to scroll instead of a scrollbar track/thumb.
+.docs-sidebar-nav {
+  height: 100%;
+  overflow-y: auto;
+  padding: @vw32 @vw24;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+// Sits over the last bit of .docs-sidebar-nav's content, pinned to the
+// bottom of the outer box (not scrolling with the nav) — a soft fade
+// instead of a hard cutoff or a visible scrollbar.
+.docs-sidebar-fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: @vw72;
+  background: linear-gradient(to bottom, transparent, var(--docs-bg));
+  pointer-events: none;
 }
 
 .docs-sidebar-group + .docs-sidebar-group {
