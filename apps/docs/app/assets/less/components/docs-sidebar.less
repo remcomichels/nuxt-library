@@ -116,12 +116,14 @@
 // its sub-items, always visible (no expand/collapse). Sub-items render as
 // regular .is-soon rows, same as any flat item.
 .docs-sidebar-category {
-  margin-top: @vw10;
+  margin-top: @vw18;
 }
 
 .docs-sidebar-subheading {
-  padding: 0 @vw10;
-  font-size: @vw12;
+  // No horizontal padding/margin — aligns flush with .docs-sidebar-link's
+  // text, which cancels its own padding with an equal negative margin (see
+  // above) to net out at the same start position.
+  font-size: @vw13;
   font-weight: @semiBold;
   // Regular case, not uppercase like .docs-sidebar-heading — that treatment
   // is reserved for the top-level "Getting Started"/"Components" sections.
