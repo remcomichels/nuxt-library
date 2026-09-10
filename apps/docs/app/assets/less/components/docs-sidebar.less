@@ -79,29 +79,52 @@
     }
   }
 
+  // A category's sub-item (e.g. "Stagger reveal" under "Text") — same size
+  // and colour as a regular item, just indented to show it belongs to the
+  // category above it. No individual "Soon" badge (the category's own badge
+  // above already says that) — repeating it per row got noisy fast on
+  // Charts' 17 entries.
   &.is-child {
     padding-left: @vw22;
-    font-size: @vw13;
-    color: var(--docs-text-faint);
+    color: var(--docs-text-muted);
     cursor: default;
 
     &:hover {
       background: none;
-      color: var(--docs-text-faint);
+      color: var(--docs-text-muted);
     }
   }
 }
 
+// The planned/"Soon" roadmap under "Components" — flat (no sub-items)
+// entries first, then categories that expand into their own sub-items (see
+// docsNav.ts). A little breathing room between every entry, with categories
+// getting extra space above so each one reads as its own set.
+.docs-sidebar-planned {
+  display: flex;
+  flex-direction: column;
+  gap: @vw4;
+}
+
 // A planned category with sub-items (e.g. "Text", "Charts") — a native
 // <details> disclosure so the roadmap can hold a lot without the sidebar
-// staying permanently long. Closed by default.
+// staying permanently long. Closed by default. The title sits above its
+// sub-items and stays regular case (not uppercase like
+// .docs-sidebar-heading — that treatment is reserved for the top-level nav
+// sections, not these).
+.docs-sidebar-details {
+  margin-top: @vw10;
+}
+
 .docs-sidebar-summary {
   cursor: pointer;
-  list-style-position: outside;
+  // Replaces the native marker (always left-aligned, hard to reposition
+  // consistently cross-browser) with our own chevron, placed at the end of
+  // the row instead — see .docs-sidebar-chevron below.
+  list-style: none;
 
-  &::marker,
   &::-webkit-details-marker {
-    color: var(--docs-text-faint);
+    display: none;
   }
 
   &:hover .docs-sidebar-link.is-soon {
@@ -109,8 +132,24 @@
   }
 
   .docs-sidebar-link.is-soon {
-    display: inline-flex;
-    width: calc(100% - @vw14);
+    width: 100%;
+    text-transform: none;
     margin: 0;
   }
+}
+
+.docs-sidebar-summary-trailing {
+  display: flex;
+  align-items: center;
+  gap: @vw6;
+}
+
+.docs-sidebar-chevron {
+  font-size: @vw12;
+  color: var(--docs-text-faint);
+  .transition(transform);
+}
+
+.docs-sidebar-details[open] > .docs-sidebar-summary .docs-sidebar-chevron {
+  transform: rotate(90deg);
 }

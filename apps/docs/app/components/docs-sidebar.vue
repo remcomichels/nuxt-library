@@ -15,13 +15,16 @@
           {{ link.label }}
         </NuxtLink>
 
-        <template v-if="group.title === 'Components'">
+        <div v-if="group.title === 'Components'" class="docs-sidebar-planned">
           <template v-for="item in DOCS_NAV_PLANNED" :key="item.label">
             <details v-if="item.children?.length" class="docs-sidebar-details">
               <summary class="docs-sidebar-summary" :title="item.from && `from ${item.from}`">
                 <span class="docs-sidebar-link is-soon">
                   {{ item.label }}
-                  <em>Soon</em>
+                  <span class="docs-sidebar-summary-trailing">
+                    <em>Soon</em>
+                    <Icon name="mdi:chevron-right" class="docs-sidebar-chevron" />
+                  </span>
                 </span>
               </summary>
               <span
@@ -42,7 +45,7 @@
               <em>Soon</em>
             </span>
           </template>
-        </template>
+        </div>
       </div>
     </nav>
   </aside>

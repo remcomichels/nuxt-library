@@ -35,6 +35,9 @@ export const DOCS_NAV: DocsNavGroup[] = [
  * sidebar under "Components". `from` names the apps/docs composable(s) an
  * item would be built out of, where one already exists (see
  * apps/docs/app/composables/) — everything else starts from scratch.
+ *
+ * Order: every flat (no-children) item first, then every category that
+ * expands into sub-items — kept as two separate blocks in the sidebar.
  */
 export interface DocsPlannedItem {
   label: string
@@ -43,7 +46,20 @@ export interface DocsPlannedItem {
 }
 
 export const DOCS_NAV_PLANNED: DocsPlannedItem[] = [
+  // Flat items — no sub-items, nothing to expand.
   { label: 'Marquee', from: 'useMarquee' },
+  { label: 'Globe' },
+  { label: 'Cursor', from: 'useCustomCursor' },
+  { label: 'Animated Lists / Toast' },
+  { label: 'Modal Cards' },
+  { label: 'Count Up', from: 'useCountUp' },
+  { label: 'Parallax', from: 'useParallax' },
+  { label: 'Scroll Progress', from: 'useScrollProgress' },
+  { label: 'Tilt Card', from: 'useTilt' },
+  { label: 'Floating Elements', from: 'useMagnetic (ambient drift — not cursor-magnetic, despite the name)' },
+  { label: 'Video Scrub', from: 'useVideoScrub' },
+
+  // Categories — expand into their own sub-items.
   {
     label: 'Text',
     children: [
@@ -71,7 +87,6 @@ export const DOCS_NAV_PLANNED: DocsPlannedItem[] = [
       { label: 'Stacking cards', from: 'useStackingCards' },
     ],
   },
-  { label: 'Globe' },
   {
     label: 'Image',
     children: [
@@ -82,9 +97,6 @@ export const DOCS_NAV_PLANNED: DocsPlannedItem[] = [
       { label: 'Clip-path reveal', from: 'useClipReveal' },
     ],
   },
-  { label: 'Cursor', from: 'useCustomCursor' },
-  { label: 'Animated Lists / Toast' },
-  { label: 'Modal Cards' },
   {
     label: 'Charts',
     children: [
@@ -107,10 +119,4 @@ export const DOCS_NAV_PLANNED: DocsPlannedItem[] = [
       { label: 'Sunburst' },
     ],
   },
-  { label: 'Count Up', from: 'useCountUp' },
-  { label: 'Parallax', from: 'useParallax' },
-  { label: 'Scroll Progress', from: 'useScrollProgress' },
-  { label: 'Tilt Card', from: 'useTilt' },
-  { label: 'Floating Elements', from: 'useMagnetic (ambient drift — not cursor-magnetic, despite the name)' },
-  { label: 'Video Scrub', from: 'useVideoScrub' },
 ]
