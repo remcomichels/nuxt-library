@@ -1,0 +1,23 @@
+{
+  "title": "Reveal",
+  "category": "Motion",
+  "description": "Fades and slides anything you put inside it into place when it scrolls into view.",
+  "howItWorks": "The outer element stays still and its direct children move, so you can make the outer element your grid or flex container. The children start transparent and a little out of place. When the outer element is far enough into view, a CSS transition brings them to their normal place. After that, all extra styles are removed.",
+  "useWhen": "Use it for normal page content: headings, images, cards and lists. For very long lists, use one Reveal per row, because all children start together with the outer element. When a page first loads, content that is already on screen stays visible and does not animate. So don't use it for an opening animation.",
+  "dependencies": {},
+  "shared": ["useReducedMotion"],
+  "slot": "Your content",
+  "settings": [
+    { "name": "from", "type": "choice", "default": "bottom", "options": ["bottom", "top", "left", "right", "none"], "description": "The side the content comes from. With none it only fades." },
+    { "name": "distance", "type": "number", "default": 40, "min": 0, "max": 200, "step": 5, "description": "How far the content slides, in pixels." },
+    { "name": "duration", "type": "number", "default": 0.9, "min": 0.1, "max": 3, "step": 0.1, "description": "How long the movement takes, in seconds." },
+    { "name": "delay", "type": "number", "default": 0, "min": 0, "max": 2, "step": 0.1, "description": "How long to wait before it starts, in seconds." },
+    { "name": "stagger", "type": "number", "default": 0, "min": 0, "max": 0.5, "step": 0.01, "description": "Time between one direct child and the next, in seconds. With 0 they all move together. The last child never waits more than 2 seconds extra." },
+    { "name": "once", "type": "boolean", "default": true, "description": "Play only the first time. When off, the content hides after it leaves the screen and plays again when it comes back." },
+    { "name": "start", "type": "number", "default": 90, "min": 10, "max": 100, "step": 1, "description": "How high the top edge must come before it plays, in % of the screen height. 100 is the bottom of the screen, 50 the middle." },
+    { "name": "tag", "type": "advanced", "default": "div", "description": "The HTML element to use for the outside, such as ul or section." }
+  ],
+  "cssVariables": [
+    { "name": "--remco-reveal-ease", "default": "cubic-bezier(0.22, 1, 0.36, 1)", "description": "The speed curve of the movement." }
+  ]
+}

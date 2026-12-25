@@ -120,3 +120,8 @@ test('new refuses an existing or malformed name', () => {
   assert.throws(() => createItem(root, 'TiltCard'), /lowercase/)
   assert.throws(() => createItem(root, '../x'), /lowercase/)
 })
+
+test('a template attribute called from is not an import', () => {
+  vue = vue.replace(':data-el="el"', ':data-from="from" class="box"')
+  assert.equal(problems(), '')
+})

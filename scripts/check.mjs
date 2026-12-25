@@ -52,8 +52,12 @@ export function validateItem(root, name) {
   for (const { from } of filesToCopy(root, name)) {
     if (!existsSync(from)) continue
     const file = relative(root, from)
-    const code = withoutComments(readFileSync(from, 'utf8'))
-    for (const specifier of importsOf(code)) {
+    const source = readFileSync(from, 'utf8')
+    const code = withoutComments(source)
+    // Only the script: in a template, `from="…"` is an ordinary attribute.
+    const { script, scriptSetup } = file.endsWith('.vue') ? parse(source).descriptor : { script: { content: source } }
+    const scripts = withoutComments(`${script?.content ?? ''}\n${scriptSetup?.content ?? ''}`)
+    for (const specifier of importsOf(scripts)) {
       const helper = specifier.match(file.startsWith(SHARED) ? /^\.\/(\w+)$/ : /^\.\.\/_shared\/(\w+)$/)?.[1]
       if (helper) {
         if (!shared.includes(helper)) problems.push(`${file} uses ${helper}, which is not listed in "shared"`)
