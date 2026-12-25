@@ -1,0 +1,59 @@
+{
+  "title": "Word fade",
+  "category": "Text",
+  "description": "Text that lights up word by word while the visitor scrolls past it.",
+  "howItWorks": "GSAP SplitText puts every word in its own span. A GSAP timeline then fades the words from faint to full, one after another. ScrollTrigger connects that timeline to the scroll position, so scrolling down plays it and scrolling back up reverses it. All words share the distance between start and end, so a longer text fades faster per word.",
+  "useWhen": "Use it for one important text, such as an introduction or a statement of a few sentences. Don't use it for long articles, small print or text people need to read quickly, because the words are hard to read until they light up.",
+  "dependencies": { "gsap": "^3.14.2" },
+  "shared": ["useReducedMotion"],
+  "slot": "Every word arrives at exactly the right moment.",
+  "settings": [
+    {
+      "name": "tag",
+      "type": "choice",
+      "default": "p",
+      "options": ["h1", "h2", "h3", "p", "span"],
+      "description": "The HTML element around the text. Pick the one that fits the page structure."
+    },
+    {
+      "name": "opacityFrom",
+      "type": "number",
+      "default": 0.2,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "description": "How visible a word is before it lights up. 0 is invisible, 1 is fully visible."
+    },
+    {
+      "name": "start",
+      "type": "text",
+      "default": "top 70%",
+      "description": "Where the first word begins. \"top 70%\" means: when the top of the text is at 70% of the screen height. Any ScrollTrigger position works."
+    },
+    {
+      "name": "end",
+      "type": "text",
+      "default": "bottom 70%",
+      "description": "Where the last word is fully visible. Use \"bottom 40%\" for a slower fade, or \"+=800\" for a fixed scroll distance of 800 pixels. If the page ends sooner, the fade finishes there."
+    },
+    {
+      "name": "scrub",
+      "type": "number",
+      "default": 0,
+      "min": 0,
+      "max": 3,
+      "step": 0.1,
+      "description": "How many seconds the words take to catch up with the scroll. 0 follows the scroll exactly."
+    },
+    {
+      "name": "softness",
+      "type": "number",
+      "default": 1,
+      "min": 1,
+      "max": 12,
+      "step": 1,
+      "description": "How many words fade at the same time. 1 lights them up strictly one by one, higher gives a softer edge."
+    }
+  ],
+  "cssVariables": []
+}
