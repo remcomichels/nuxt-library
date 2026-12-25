@@ -1,0 +1,21 @@
+{
+  "title": "Count up",
+  "category": "Text",
+  "description": "A number that counts up to its final value when it scrolls into view.",
+  "howItWorks": "The final number is always in the page, so search engines and screen readers get it once. During the count that number is transparent and a copy on top shows the steps. Both sit in the same grid cell and all digits are equally wide, so the text around it does not move. The count pauses when the number is off-screen, and a new value counts on from the number you see.",
+  "useWhen": "Use it for a few important figures, such as results or statistics. Don't use it for prices, dates or numbers that people need to read immediately.",
+  "dependencies": {},
+  "shared": ["useRaf", "useReducedMotion"],
+  "slot": "",
+  "settings": [
+    { "name": "value", "type": "number", "default": 48260, "min": 0, "max": 100000, "step": 10, "description": "The final number. Required. When it changes, the count goes on from the current number." },
+    { "name": "from", "type": "number", "default": 0, "min": 0, "max": 100000, "step": 10, "description": "The number to start at. It may be higher than the value, to count down." },
+    { "name": "duration", "type": "number", "default": 2, "min": 0, "max": 6, "step": 0.1, "description": "How long the count takes, in seconds." },
+    { "name": "ease", "type": "choice", "default": "power2.out", "options": ["none", "power2.out", "power4.out", "power2.inOut"], "description": "How the speed changes. The out options start fast and slow down at the end; none keeps one speed." },
+    { "name": "decimals", "type": "number", "default": 0, "min": 0, "max": 4, "step": 1, "description": "How many digits to show after the decimal point." },
+    { "name": "prefix", "type": "text", "default": "", "description": "Text directly before the number, such as $." },
+    { "name": "suffix", "type": "text", "default": "", "description": "Text directly after the number, such as % or +." },
+    { "name": "locale", "type": "text", "default": "en-US", "description": "Language code that decides the separators: en-US gives 1,280.5 and nl-NL gives 1.280,5." }
+  ],
+  "cssVariables": []
+}
