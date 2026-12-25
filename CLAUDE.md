@@ -40,7 +40,7 @@ Rules:
 - Content is in the server HTML and visible without JavaScript.
 - With reduced motion, show the content and skip the movement (`useReducedMotion`).
 - Frame loops go through `useRaf`, stop off-screen, and everything is cleaned up on unmount.
-- Under 3 ms per frame (`npm run measure <name>`).
+- Under 3 ms per frame on top of the empty page (`npm run measure <name>`).
 
 ## apps/docs
 
