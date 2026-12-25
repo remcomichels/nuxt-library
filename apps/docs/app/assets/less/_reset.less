@@ -72,8 +72,22 @@ textarea, select {
 	font: inherit;
 	font-size: inherit;
 	border-radius: 0;
+}
+
+/* Checkbox, radio, range, colour and select keep their native appearance —
+   without it a checkbox is invisible and a select loses its arrow. */
+button, textarea,
+input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='color'])) {
 	-webkit-appearance: none;
 	appearance: none;
+}
+
+/* `appearance: none` alone leaves the browser's grey fill and outset border */
+button {
+	background: none;
+	border: 0;
+	color: inherit;
+	cursor: pointer;
 }
 
 textarea:not([rows]) {
@@ -85,8 +99,14 @@ input:-webkit-autofill {
 }
 
 /* Interactivity */
+/* No ring on mouse clicks, always one for keyboard users */
 :focus {
 	outline: none;
+}
+
+:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
 }
 
 :target {

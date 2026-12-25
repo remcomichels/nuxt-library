@@ -2,18 +2,18 @@
   overflow-x: auto;
   border: 1px solid var(--docs-border);
   border-radius: var(--docs-radius);
-  margin: @vw16 0;
+  margin: max(16px, @vw16) 0;
 }
 
 .docs-props-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: @vw14;
+  font-size: max(14px, @vw14);
 
   th,
   td {
     text-align: left;
-    padding: @vw10 @vw16;
+    padding: max(10px, @vw10) max(16px, @vw16);
     border-bottom: 1px solid var(--docs-border);
     white-space: nowrap;
   }
@@ -24,7 +24,7 @@
   }
 
   th {
-    font-size: @vw12;
+    font-size: max(12px, @vw12);
     font-weight: @semiBold;
     text-transform: uppercase;
     letter-spacing: 0.04em;

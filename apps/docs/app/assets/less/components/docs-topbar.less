@@ -21,7 +21,7 @@
 .docs-topbar-inner {
   display: flex;
   align-items: center;
-  gap: @vw24;
+  gap: max(24px, @vw24);
   width: 100%;
   // Matches .docs-body/.docs-main's content gutter at every tier, so the
   // brand/nav/actions align with the sidebar and content column below
@@ -42,11 +42,11 @@
   display: none;
   align-items: center;
   justify-content: center;
-  width: @vw36;
-  height: @vw36;
+  width: max(36px, @vw36);
+  height: max(36px, @vw36);
   border-radius: var(--docs-radius);
   color: var(--docs-text);
-  font-size: @vw20;
+  font-size: max(20px, @vw20);
   flex-shrink: 0;
   .transition();
 
@@ -62,10 +62,10 @@
 .docs-topbar-brand {
   display: flex;
   align-items: baseline;
-  gap: @vw2;
+  gap: max(2px, @vw2);
   font-family: @heading;
   font-weight: @semiBold;
-  font-size: @vw18;
+  font-size: max(18px, @vw18);
   color: var(--docs-text);
   letter-spacing: -0.01em;
   flex-shrink: 0;
@@ -84,8 +84,8 @@
 .docs-topbar-nav {
   display: flex;
   align-items: center;
-  gap: @vw20;
-  margin-left: @vw8;
+  gap: max(20px, @vw20);
+  margin-left: max(8px, @vw8);
 
   @media (max-width: 768px) {
     display: none;
@@ -93,7 +93,7 @@
 }
 
 .docs-topbar-link {
-  font-size: @vw14;
+  font-size: max(14px, @vw14);
   color: var(--docs-text-muted);
   .transition(color);
 
@@ -106,7 +106,7 @@
 .docs-topbar-actions {
   display: flex;
   align-items: center;
-  gap: @vw4;
+  gap: max(4px, @vw4);
   margin-left: auto;
   flex-shrink: 0;
 }
@@ -115,11 +115,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: @vw36;
-  height: @vw36;
+  width: max(36px, @vw36);
+  height: max(36px, @vw36);
   border-radius: var(--docs-radius);
   color: var(--docs-text-muted);
-  font-size: @vw18;
+  font-size: max(18px, @vw18);
   .transition();
 
   &:hover {

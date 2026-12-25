@@ -18,7 +18,7 @@
     left: 0;
     bottom: 0;
     z-index: 45;
-    width: @vw280-1080;
+    width: max(280px, @vw280-1080);
     background: var(--docs-bg);
     transform: translateX(-100%);
     .transition(transform, @durationMedium);
@@ -36,7 +36,7 @@
 .docs-sidebar-nav {
   height: 100%;
   overflow-y: auto;
-  padding: @vw32 @vw24;
+  padding: max(32px, @vw32) max(24px, @vw24);
   scrollbar-width: none;
 
   &::-webkit-scrollbar {
@@ -52,30 +52,30 @@
   left: 0;
   right: 0;
   bottom: 0;
-  height: @vw72;
+  height: max(72px, @vw72);
   background: linear-gradient(to bottom, transparent, var(--docs-bg));
   pointer-events: none;
 }
 
 .docs-sidebar-group + .docs-sidebar-group {
-  margin-top: @vw28;
+  margin-top: max(28px, @vw28);
 }
 
 .docs-sidebar-heading {
-  font-size: @vw12;
+  font-size: max(12px, @vw12);
   font-weight: @semiBold;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--docs-text-faint);
-  margin-bottom: @vw10;
+  margin-bottom: max(10px, @vw10);
 }
 
 .docs-sidebar-link {
   display: block;
-  padding: @vw6 @vw10;
-  margin: 0 (-@vw10);
+  padding: max(6px, @vw6) max(10px, @vw10);
+  margin: 0 calc(-1 * max(10px, @vw10));
   border-radius: var(--docs-radius);
-  font-size: @vw14;
+  font-size: max(14px, @vw14);
   color: var(--docs-text-muted);
   .transition();
 
@@ -104,10 +104,10 @@
 
     em {
       font-style: normal;
-      font-size: @vw10;
-      padding: @vw2 @vw6;
+      font-size: max(10px, @vw10);
+      padding: max(2px, @vw2) max(6px, @vw6);
       border: 1px solid var(--docs-border);
-      border-radius: @vw4;
+      border-radius: max(4px, @vw4);
     }
   }
 }
@@ -119,25 +119,25 @@
 .docs-sidebar-planned {
   display: flex;
   flex-direction: column;
-  gap: @vw4;
+  gap: max(4px, @vw4);
 }
 
 // A planned category (e.g. "Text", "Charts") — a plain title sitting above
 // its sub-items, always visible (no expand/collapse). Sub-items render as
 // regular .is-soon rows, same as any flat item.
 .docs-sidebar-category {
-  margin-top: @vw18;
+  margin-top: max(18px, @vw18);
 }
 
 .docs-sidebar-subheading {
   // No horizontal padding/margin — aligns flush with .docs-sidebar-link's
   // text, which cancels its own padding with an equal negative margin (see
   // above) to net out at the same start position.
-  font-size: @vw13;
+  font-size: max(13px, @vw13);
   font-weight: @semiBold;
   // Regular case, not uppercase like .docs-sidebar-heading — that treatment
   // is reserved for the top-level "Getting Started"/"Components" sections.
   text-transform: none;
   color: var(--docs-text-faint);
-  margin-bottom: @vw4;
+  margin-bottom: max(4px, @vw4);
 }

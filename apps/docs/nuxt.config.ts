@@ -104,11 +104,12 @@ export default defineNuxtConfig({
 	runtimeConfig: {
 		bunnyStreamApiKey: process.env.BUNNY_STREAM_API_KEY,
     	bunnyStreamLibraryId: process.env.BUNNY_STREAM_LIBRARY_ID,
+		// Bypasses row-level security — must never move under `public`.
+		supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY || "",
 
 		public: {
 			supabaseUrl: process.env.SUPABASE_URL || "",
 			supabaseAnonKey: process.env.SUPABASE_ANON_KEY || "",
-			supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY || "",
 			storyblokApiKey: process.env.STORYBLOK_DELIVERY_API_TOKEN || "",
 			bunnyStreamHostname: process.env.BUNNY_STREAM_HOSTNAME || "",
 			googleAnalyticsId: process.env.NUXT_PUBLIC_GOOGLE_ANALYTICS_ID || "",

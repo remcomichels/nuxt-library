@@ -1,7 +1,7 @@
 .docs-orb-playground {
   display: grid;
-  grid-template-columns: 1fr @vw280;
-  gap: @vw24;
+  grid-template-columns: 1fr max(280px, @vw280);
+  gap: max(24px, @vw24);
 
   @media (max-width: 768px) {
     grid-template-columns: 1fr;
@@ -13,7 +13,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: @vw260;
+  min-height: max(260px, @vw260);
   border: 1px solid var(--docs-border);
   border-radius: var(--docs-radius);
   background: var(--docs-bg-elevated);
@@ -26,14 +26,14 @@
 .docs-orb-playground-controls {
   display: flex;
   flex-direction: column;
-  gap: @vw16;
+  gap: max(16px, @vw16);
 }
 
 .docs-orb-playground-field {
   display: flex;
   flex-direction: column;
-  gap: @vw6;
-  font-size: @vw13;
+  gap: max(6px, @vw6);
+  font-size: max(13px, @vw13);
   color: var(--docs-text-muted);
 
   select,
@@ -44,39 +44,39 @@
   select {
     background: var(--docs-bg-elevated);
     border: 1px solid var(--docs-border);
-    border-radius: @vw6;
+    border-radius: max(6px, @vw6);
     color: var(--docs-text);
-    padding: @vw6 @vw8;
-    font-size: @vw13;
+    padding: max(6px, @vw6) max(8px, @vw8);
+    font-size: max(13px, @vw13);
   }
 }
 
 .docs-orb-playground-field-checkbox {
   flex-direction: row;
   align-items: center;
-  gap: @vw8;
+  gap: max(8px, @vw8);
 }
 
 .docs-orb-playground-color-row {
   display: flex;
   align-items: center;
-  gap: @vw8;
+  gap: max(8px, @vw8);
 
   input[type='color'] {
-    width: @vw36;
-    height: @vw28;
+    width: max(36px, @vw36);
+    height: max(28px, @vw28);
     padding: 0;
     border: 1px solid var(--docs-border);
-    border-radius: @vw6;
+    border-radius: max(6px, @vw6);
     background: none;
   }
 
   button {
-    font-size: @vw12;
+    font-size: max(12px, @vw12);
     color: var(--docs-text-muted);
     border: 1px solid var(--docs-border);
-    border-radius: @vw6;
-    padding: @vw4 @vw8;
+    border-radius: max(6px, @vw6);
+    padding: max(4px, @vw4) max(8px, @vw8);
     .transition();
 
     &:hover {

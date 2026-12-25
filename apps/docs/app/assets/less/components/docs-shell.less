@@ -22,10 +22,10 @@
   --docs-text-faint: rgba(241, 242, 238, 0.38);
   --docs-border: @border;
   --docs-border-strong: rgba(241, 242, 238, 0.25);
-  --docs-radius: @vw8;
+  --docs-radius: max(8px, @vw8);
   --docs-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
-  --docs-topbar-height: @vw56;
-  --docs-sidebar-width: @vw240;
+  --docs-topbar-height: max(56px, @vw56);
+  --docs-sidebar-width: max(240px, @vw240);
   // The whole page's shared left/right inset — topbar content, sidebar, and
   // main content all pad in from the viewport edge by exactly this much, so
   // everything on the page lives inside one consistent frame. One variable,
@@ -36,7 +36,7 @@
   // Gap between the sidebar and .docs-main next to it — also read by
   // .docs-main's bottom fade below, so its left edge lines up with where
   // the sidebar actually ends.
-  --docs-sidebar-gap: @vw24;
+  --docs-sidebar-gap: max(24px, @vw24);
 
   // Scoped to this subtree so native form controls (range/select/checkbox in
   // the playground) render with dark chrome without touching the site-wide
@@ -70,7 +70,7 @@
 .docs-main {
   flex: 1;
   min-width: 0;
-  padding: @vw48 var(--docs-gutter) @vw48 0;
+  padding: max(48px, @vw48) var(--docs-gutter) max(48px, @vw48) 0;
 
   // A bottom fade instead of a visible scrollbar for the page's own scroll
   // (.docs-sidebar gets the matching treatment in docs-sidebar.less) — a
@@ -84,7 +84,7 @@
     left: calc(var(--docs-gutter) + var(--docs-sidebar-width) + var(--docs-sidebar-gap));
     right: 0;
     bottom: 0;
-    height: @vw100;
+    height: max(100px, @vw100);
     background: linear-gradient(to bottom, transparent, var(--docs-bg));
     pointer-events: none;
     z-index: 5;
@@ -109,6 +109,12 @@
   // with clamp() the same way @row-gap/@column-gap already are in
   // _variables.less — this is a content measure, not a UI element size.
   max-width: clamp(320px, 50vw, 760px);
+
+  // No sidebar next to it here, so use the width that's available.
+  @media (max-width: 1080px) {
+    max-width: 760px;
+  }
+
   // Flush against the sidebar (not centered) — the max-width caps the
   // reading measure, any leftover width is blank space on the right.
   margin: 0;

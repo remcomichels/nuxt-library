@@ -1265,6 +1265,34 @@ function resolveColor(fade: number, alpha: number, dark: boolean, color?: RgbCol
   return `rgba(${mix(color.r)},${mix(color.g)},${mix(color.b)},${alpha})`
 }
 
+/** Groups consecutive lines that share an endpoint into continuous left-to-right threads. */
+function joinSegments(lines: OrbLine[]): OrbLine[][] {
+  const threads: OrbLine[][] = []
+  let previous: OrbLine | undefined
+  for (const line of lines) {
+    if (previous && previous.x2 === line.x1 && previous.y2 === line.y1) threads[threads.length - 1]!.push(line)
+    else threads.push([line])
+    previous = line
+  }
+  return threads
+}
+
+let shadeCache: { key: string; shades: string[] } | undefined
+
+/**
+ * 256 opaque foreground→background colours, indexed by `fade * 255`. Dots
+ * number in the thousands per frame, and building + parsing an rgba() string
+ * for each one dominated paint time — they look their colour up here and
+ * carry alpha separately via `globalAlpha`.
+ */
+function getShades(dark: boolean, color?: RgbColor): string[] {
+  const key = `${dark}|${color ? `${color.r},${color.g},${color.b}` : ''}`
+  if (shadeCache?.key !== key) {
+    shadeCache = { key, shades: Array.from({ length: 256 }, (_, i) => resolveColor(i / 255, 1, dark, color)) }
+  }
+  return shadeCache.shades
+}
+
 /** Fills the closed `points` polygon, blurred, twice (a soft wide glow, then a tighter brighter core), then strokes the centre streak and the crisp rim on top. */
 function paintSurface(ctx: CanvasRenderingContext2D, surface: OrbSurface, dark: boolean, color?: RgbColor): void {
   if (surface.points.length < 3) return
@@ -1307,12 +1335,23 @@ function paintSurface(ctx: CanvasRenderingContext2D, surface: OrbSurface, dark: 
   if (surface.streak.length > 0) {
     ctx.save()
     ctx.filter = `blur(${surface.streakBlurPx}px)`
-    for (const line of surface.streak) {
-      ctx.strokeStyle = resolveColor(line.fade, line.alpha, dark, color)
-      ctx.lineWidth = line.width
+    // One stroke per thread, not per segment: every stroke() under a filter
+    // is its own blur pass, and ~130 of them a frame cost more than all the
+    // other orbs together. The per-segment alpha becomes a gradient along x.
+    for (const thread of joinSegments(surface.streak)) {
+      const first = thread[0]!
+      const last = thread[thread.length - 1]!
+      const span = last.x2 - first.x1
+      const gradient = ctx.createLinearGradient(first.x1, 0, last.x2, 0)
       ctx.beginPath()
-      ctx.moveTo(line.x1, line.y1)
-      ctx.lineTo(line.x2, line.y2)
+      ctx.moveTo(first.x1, first.y1)
+      for (const line of thread) {
+        const middle = span > 0 ? ((line.x1 + line.x2) / 2 - first.x1) / span : 0
+        gradient.addColorStop(Math.min(1, Math.max(0, middle)), resolveColor(line.fade, line.alpha, dark, color))
+        ctx.lineTo(line.x2, line.y2)
+      }
+      ctx.strokeStyle = gradient
+      ctx.lineWidth = first.width
       ctx.stroke()
     }
     ctx.restore()
@@ -1345,12 +1384,21 @@ function paintScene(ctx: CanvasRenderingContext2D, scene: OrbScene, dark: boolea
     ctx.lineTo(line.x2, line.y2)
     ctx.stroke()
   }
+  if (scene.dots.length === 0) return
+  const shades = getShades(dark, color)
+  let lastShade = -1
   for (const dot of scene.dots) {
-    ctx.fillStyle = resolveColor(dot.fade, dot.alpha, dark, color)
+    const shade = Math.round(Math.min(1, Math.max(0, dot.fade)) * 255)
+    if (shade !== lastShade) {
+      ctx.fillStyle = shades[shade]!
+      lastShade = shade
+    }
+    ctx.globalAlpha = Math.min(1, dot.alpha)
     ctx.beginPath()
     ctx.arc(dot.x, dot.y, dot.radius, 0, Math.PI * 2)
     ctx.fill()
   }
+  ctx.globalAlpha = 1
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

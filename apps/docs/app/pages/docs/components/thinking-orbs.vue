@@ -48,7 +48,8 @@ const propRows: DocsPropRow[] = [
 
     <section v-if="activeTab === 'Preview'" class="docs-orb-grid">
       <div v-for="orbState in ORB_STATES" :key="orbState" class="docs-orb-grid-item">
-        <ThinkingOrb :state="orbState" :size="56" />
+        <!-- The docs are always dark, so don't let the orb follow the OS theme. -->
+        <ThinkingOrb :state="orbState" :size="56" theme="dark" />
         <span>{{ orbState }}</span>
       </div>
     </section>

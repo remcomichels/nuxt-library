@@ -1,15 +1,15 @@
 .docs-tabs {
   display: flex;
-  gap: @vw4;
+  gap: max(4px, @vw4);
   border-bottom: 1px solid var(--docs-border);
-  margin: @vw24 0;
+  margin: max(24px, @vw24) 0;
   overflow-x: auto;
 }
 
 .docs-tabs-btn {
-  padding: @vw10 @vw4;
-  margin-right: @vw20;
-  font-size: @vw14;
+  padding: max(10px, @vw10) max(4px, @vw4);
+  margin-right: max(20px, @vw20);
+  font-size: max(14px, @vw14);
   color: var(--docs-text-muted);
   border-bottom: 2px solid transparent;
   white-space: nowrap;
@@ -17,6 +17,11 @@
 
   &:hover {
     color: var(--docs-text);
+  }
+
+  // Inset: .docs-tabs scrolls horizontally, which clips an outer ring.
+  &:focus-visible {
+    outline-offset: -2px;
   }
 
   &.is-active {

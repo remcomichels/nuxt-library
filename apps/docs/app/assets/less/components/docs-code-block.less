@@ -2,7 +2,7 @@
   border: 1px solid var(--docs-border);
   border-radius: var(--docs-radius);
   background: var(--docs-bg-elevated);
-  margin: @vw16 0;
+  margin: max(16px, @vw16) 0;
   overflow: hidden;
 }
 
@@ -10,14 +10,14 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: @vw36;
-  padding: @vw6 @vw8 @vw6 @vw16;
+  min-height: max(36px, @vw36);
+  padding: max(6px, @vw6) max(8px, @vw8) max(6px, @vw6) max(16px, @vw16);
   border-bottom: 1px solid var(--docs-border);
 }
 
 .docs-code-block-label {
   font-family: var(--docs-mono);
-  font-size: @vw12;
+  font-size: max(12px, @vw12);
   color: var(--docs-text-faint);
 }
 
@@ -27,11 +27,11 @@
   justify-content: center;
   flex-shrink: 0;
   margin-left: auto;
-  width: @vw26;
-  height: @vw26;
-  border-radius: @vw6;
+  width: max(26px, @vw26);
+  height: max(26px, @vw26);
+  border-radius: max(6px, @vw6);
   color: var(--docs-text-muted);
-  font-size: @vw14;
+  font-size: max(14px, @vw14);
   .transition();
 
   &:hover {
@@ -42,10 +42,10 @@
 
 .docs-code-block-pre {
   margin: 0;
-  padding: @vw16;
+  padding: max(16px, @vw16);
   overflow-x: auto;
   font-family: var(--docs-mono);
-  font-size: @vw13;
+  font-size: max(13px, @vw13);
   line-height: 1.6;
   color: var(--docs-text);
   white-space: pre;

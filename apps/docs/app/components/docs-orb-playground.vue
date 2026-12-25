@@ -9,6 +9,7 @@
         :dot-size="dotSize"
         :paused="paused"
         :color="color || null"
+        theme="dark"
       />
     </div>
 

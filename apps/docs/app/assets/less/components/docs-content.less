@@ -3,47 +3,47 @@
 // (eyebrow label, orb preview grid) those pages compose with.
 
 .docs-content {
-  padding-bottom: @vw80;
+  padding-bottom: max(80px, @vw80);
 }
 
-.docs-eyebrow {
-  font-size: @vw12;
+.docs-content .docs-eyebrow {
+  font-size: max(12px, @vw12);
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--docs-text-faint);
-  margin-bottom: @vw8;
+  margin-bottom: max(8px, @vw8);
 }
 
 .docs-content h1 {
-  font-size: @vw36;
-  margin-bottom: @vw12;
+  font-size: max(36px, @vw36);
+  margin-bottom: max(12px, @vw12);
 }
 
-.docs-lead {
-  font-size: @vw16;
+.docs-content .docs-lead {
+  font-size: max(16px, @vw16);
   color: var(--docs-text-muted);
-  margin-bottom: @vw32;
+  margin-bottom: max(32px, @vw32);
 }
 
 .docs-content h2 {
-  font-size: @vw22;
-  margin: @vw40 0 @vw16;
+  font-size: max(22px, @vw22);
+  margin: max(40px, @vw40) 0 max(16px, @vw16);
 }
 
 .docs-content p {
   color: var(--docs-text-muted);
-  font-size: @vw15;
-  margin-bottom: @vw16;
+  font-size: max(15px, @vw15);
+  margin-bottom: max(16px, @vw16);
 }
 
 .docs-content ul {
-  margin: 0 0 @vw16;
-  padding-left: @vw20;
+  margin: 0 0 max(16px, @vw16);
+  padding-left: max(20px, @vw20);
   color: var(--docs-text-muted);
-  font-size: @vw15;
+  font-size: max(15px, @vw15);
 
   li {
-    margin-bottom: @vw6;
+    margin-bottom: max(6px, @vw6);
   }
 }
 
@@ -63,30 +63,30 @@
   font-family: var(--docs-mono);
   background: var(--docs-bg-elevated);
   padding: 0.15em 0.45em;
-  border-radius: @vw4;
+  border-radius: max(4px, @vw4);
   font-size: 0.88em;
   color: var(--docs-text);
 }
 
 .docs-orb-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(@vw120, 1fr));
-  gap: @vw16;
-  margin-top: @vw8;
+  grid-template-columns: repeat(auto-fill, minmax(max(120px, @vw120), 1fr));
+  gap: max(16px, @vw16);
+  margin-top: max(8px, @vw8);
 }
 
 .docs-orb-grid-item {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: @vw10;
-  padding: @vw20 @vw12;
+  gap: max(10px, @vw10);
+  padding: max(20px, @vw20) max(12px, @vw12);
   border: 1px solid var(--docs-border);
   border-radius: var(--docs-radius);
   background: var(--docs-bg-elevated);
 
   span {
-    font-size: @vw12;
+    font-size: max(12px, @vw12);
     color: var(--docs-text-muted);
     text-transform: capitalize;
   }
