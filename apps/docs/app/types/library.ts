@@ -5,6 +5,8 @@ export interface LibrarySetting {
   type: 'number' | 'boolean' | 'choice' | 'color' | 'text' | 'advanced'
   description: string
   default?: unknown
+  /** Shown in the usage code, for a setting the component can't do without. */
+  example?: unknown
   min?: number
   max?: number
   step?: number

@@ -42,10 +42,14 @@ export function validateItem(root, name) {
     problems.push(`the component must be called ${component}`)
   } else {
     const { descriptor } = parse(readFileSync(join(dir, component), 'utf8'))
-    const bindings = descriptor.scriptSetup ? compileScript(descriptor, { id: name }).bindings : {}
+    const { bindings = {}, content = '' } = descriptor.scriptSetup ? compileScript(descriptor, { id: name }) : {}
     const props = Object.keys(bindings).filter(key => bindings[key] === 'props')
     const names = settings.map(setting => setting.name)
     for (const prop of props) if (!names.includes(prop)) problems.push(`prop ${prop} is not described in settings`)
+    for (const { name: setting, example } of settings) {
+      const required = new RegExp(`\\b${setting}: \\{[^}]*required: true`).test(content)
+      if (required && example === undefined) problems.push(`${setting} is required, so it needs an "example"`)
+    }
     for (const setting of names) if (!props.includes(setting)) problems.push(`setting ${setting} is not a prop of the component`)
   }
 

@@ -20,7 +20,8 @@ const tabs = [
 const settingRows = meta.settings.map(setting => ({
   name: setting.name,
   type: setting.type === 'choice' ? setting.options!.join(' | ') : setting.type,
-  default: setting.default === undefined || setting.default === null ? undefined : String(setting.default),
+  // With an example there is no real default: you have to fill it in yourself.
+  default: setting.example !== undefined || setting.default === undefined || setting.default === null ? undefined : String(setting.default),
   description: setting.description,
 }))
 const variableRows = meta.cssVariables.map(variable => ({ ...variable, type: 'CSS value' }))

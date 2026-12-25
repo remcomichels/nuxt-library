@@ -125,3 +125,9 @@ test('a template attribute called from is not an import', () => {
   vue = vue.replace(':data-el="el"', ':data-from="from" class="box"')
   assert.equal(problems(), '')
 })
+test('a required prop without an example, so the documented code would not work', () => {
+  vue = vue.replace('speed?: number', 'speed: number').replace('{ speed: 20 }', '{}')
+  assert.match(problems(), /speed is required, so it needs an "example"/)
+  meta.settings[0].example = 20
+  assert.equal(problems(), '')
+})

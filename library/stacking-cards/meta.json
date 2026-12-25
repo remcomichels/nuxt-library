@@ -6,7 +6,7 @@
   "useWhen": "Use it for three to six cards that each deserve attention, such as projects, services or steps. Don't use it for long lists, or for cards that people want to compare side by side. No parent of this component may have overflow: hidden, auto or scroll, because then the cards don't stick. Use overflow: clip on the parent instead. Cards look best with a solid background and about the same height. The component sets position, top, vertical margin, transform and filter on the cards, so put your own hover effects on an element inside the card.",
   "dependencies": {},
   "shared": ["useRaf", "useReducedMotion"],
-  "slot": "<article>First card</article>\n  <article>Second card</article>\n  <article>Third card</article>",
+  "slot": "<article>First card</article>\n<article>Second card</article>\n<article>Third card</article>",
   "settings": [
     { "name": "top", "type": "number", "default": 80, "min": 0, "max": 240, "step": 4, "description": "Distance from the top of the screen where the first card sticks, in pixels. Make it larger than a fixed header." },
     { "name": "offset", "type": "number", "default": 16, "min": 0, "max": 60, "step": 1, "description": "How much of each earlier card stays visible above the next one, in pixels." },

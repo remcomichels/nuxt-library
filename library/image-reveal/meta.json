@@ -6,7 +6,7 @@
   "useWhen": "Use it for large images near the top of a page, and for images that change, such as a gallery. Put one <img>, <picture> or <NuxtImg> inside, and give it a width and height so the page does not jump. Don't use it for logos, icons or long lists of small images. It reacts to loading, not to scrolling, so an image further down can be sharp before anyone sees it.",
   "dependencies": {},
   "shared": ["useReducedMotion"],
-  "slot": "",
+  "slot": "<img src=\"/photo.jpg\" alt=\"A photo\">",
   "settings": [
     { "name": "duration", "type": "number", "default": 1.2, "min": 0.2, "max": 4, "step": 0.1, "description": "How long the image takes to become sharp, in seconds." },
     { "name": "blur", "type": "number", "default": 20, "min": 0, "max": 60, "step": 1, "description": "How blurred the image is at the start, in pixels." },

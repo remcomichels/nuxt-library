@@ -50,3 +50,14 @@ test('the menu groups items by category and hides planned ones that exist', () =
     { title: 'Charts', links: [], planned: ['Bar'] },
   ])
 })
+
+test('an example value is shown until the setting has a value of its own', () => {
+  const video = { slot: '', settings: [{ name: 'src', type: 'text', example: '/video.mp4' }] }
+  assert.equal(usageSnippet('video-scrub', video, {}), '<RemcoVideoScrub src="/video.mp4" />')
+  assert.equal(usageSnippet('video-scrub', video, { src: '/a.mp4' }), '<RemcoVideoScrub src="/a.mp4" />')
+  const number = { slot: '', settings: [{ name: 'value', type: 'number', default: 1250, example: 1250 }] }
+  assert.equal(usageSnippet('count-up', number, { value: 1250 }), '<RemcoCountUp :value="1250" />')
+})
+test('slot content of several lines goes on its own lines', () => {
+  assert.equal(usageSnippet('stack', { settings: [], slot: '<p>1</p>\n<p>2</p>' }, {}), '<RemcoStack>\n  <p>1</p>\n  <p>2</p>\n</RemcoStack>')
+})
