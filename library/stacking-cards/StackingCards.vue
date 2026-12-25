@@ -1,0 +1,194 @@
+<script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useRaf } from '../_shared/useRaf'
+import { useReducedMotion } from '../_shared/useReducedMotion'
+
+const props = withDefaults(defineProps<{
+  /** Distance between the top of the screen and the first stuck card, in px. */
+  top?: number
+  /** How much of each earlier card stays visible, in px. */
+  offset?: number
+  /** Space between the cards before they stack, in px. */
+  gap?: number
+  /** Size of a card with one card on top of it. Multiplied again for every next card. */
+  scale?: number
+  /** How much darker a card gets for every card on top of it, 0–1. */
+  dim?: number
+  /** Degrees a covered card twists, alternating left and right. */
+  rotateZ?: number
+}>(), {
+  top: 80,
+  offset: 16,
+  gap: 24,
+  scale: 0.94,
+  dim: 0.25,
+  rotateZ: 0,
+})
+
+interface Card {
+  element: HTMLElement
+  height: number
+  /** Distance from the top of the list when nothing is stuck. */
+  flow: number
+  /** Distance from the top of the screen when stuck. */
+  stick: number
+}
+
+const root = ref<HTMLElement>()
+const { reduced } = useReducedMotion()
+const raf = useRaf()
+
+let cards: Card[] = []
+let lastTop: number | undefined
+let removeFrame: (() => void) | undefined
+let stop: (() => void) | undefined
+
+const clamp = (value: number) => Math.min(1, Math.max(0, value))
+
+/** Measures the cards and lets the browser stick them. Runs on changes, not on scroll. */
+function layout(): void {
+  if (!root.value) return
+  // clientHeight, unlike innerHeight, stays the same when a phone hides its address bar.
+  const screen = document.documentElement.clientHeight
+  let flow = 0
+  cards = [...root.value.children]
+    .filter(child => child instanceof HTMLElement)
+    .map((element, index) => {
+      const height = element.offsetHeight
+      // A card that doesn't fit sticks later, when its bottom edge is in view.
+      const card = { element, height, flow, stick: Math.min(props.top + index * props.offset, screen - height) }
+      flow += height + props.gap
+      return card
+    })
+
+  // A sticky card lets go when its bottom margin reaches the end of the list.
+  // These margins make all cards let go together; the negative one on the next
+  // card cancels it, so nothing moves in the page.
+  const last = cards.at(-1)
+  const pileBottom = last ? last.stick + last.height : 0
+  let previousMargin = 0
+  for (const { element, height, stick } of cards) {
+    const margin = Math.max(0, pileBottom - stick - height)
+    element.style.position = 'sticky'
+    element.style.top = `${stick}px`
+    element.style.marginTop = previousMargin ? `${-previousMargin}px` : ''
+    element.style.marginBottom = margin ? `${margin}px` : ''
+    previousMargin = margin
+  }
+  lastTop = undefined
+  draw()
+}
+
+/** Shrinks and darkens every card by how far the later cards cover it. */
+function draw(): void {
+  if (!root.value) return
+  const listTop = root.value.getBoundingClientRect().top
+  if (listTop === lastTop) return
+  lastTop = listTop
+
+  // From the last card up, so `covered` counts the cards on top of each one.
+  let covered = 0
+  for (let index = cards.length - 1; index >= 0; index--) {
+    const card = cards[index]!
+    paint(card, index, covered)
+    const below = cards[index - 1]
+    if (!below) return
+    // 0 when this card touches the bottom of the one below it, 1 when it is stuck.
+    const start = below.stick + below.height
+    covered += clamp((start - listTop - card.flow) / Math.max(1, start - card.stick))
+  }
+}
+
+function paint({ element, stick }: Card, index: number, covered: number): void {
+  const { style } = element
+  if (covered === 0) {
+    style.transform = style.filter = ''
+    return
+  }
+  const twist = props.rotateZ * clamp(covered) * (index % 2 === 0 ? 1 : -1)
+  // Shrink towards the visible top edge, which is lower down on very tall cards.
+  style.transformOrigin = `50% ${props.top + index * props.offset - stick}px`
+  style.transform = `rotate(${twist}deg) scale(${props.scale ** covered})`
+  style.filter = props.dim > 0 ? `brightness(${(1 - props.dim) ** covered})` : ''
+}
+
+function setRunning(running: boolean): void {
+  removeFrame?.()
+  removeFrame = running ? raf.add(draw) : undefined
+  for (const { element } of cards) element.style.willChange = running ? 'transform, filter' : ''
+}
+
+/** Focus on a link inside a covered card? Scroll back to where that card is open. */
+function uncover(event: FocusEvent): void {
+  const target = event.target as HTMLElement
+  const index = cards.findIndex(({ element }) => element.contains(target))
+  const card = cards[index]
+  const next = cards[index + 1]
+  if (!root.value || !card || !next || !target.matches(':focus-visible')) return
+  if (target.getBoundingClientRect().bottom <= next.element.getBoundingClientRect().top) return
+  window.scrollBy({ top: root.value.getBoundingClientRect().top + card.flow - card.stick, behavior: 'instant' })
+  target.scrollIntoView({ block: 'nearest', behavior: 'instant' })
+}
+
+function start(list: HTMLElement): void {
+  const sizes = new ResizeObserver(layout)
+  const observeSizes = () => {
+    sizes.disconnect()
+    for (const child of list.children) sizes.observe(child)
+    layout()
+    setRunning(removeFrame !== undefined)
+  }
+  const children = new MutationObserver(observeSizes)
+  const visibility = new IntersectionObserver(entries => setRunning(entries.at(-1)!.isIntersecting))
+
+  observeSizes()
+  children.observe(list, { childList: true })
+  visibility.observe(list)
+  window.addEventListener('resize', layout)
+  list.addEventListener('focusin', uncover)
+
+  stop = () => {
+    sizes.disconnect()
+    children.disconnect()
+    visibility.disconnect()
+    window.removeEventListener('resize', layout)
+    list.removeEventListener('focusin', uncover)
+    setRunning(false)
+    for (const { element } of cards) {
+      for (const property of ['position', 'top', 'margin-top', 'margin-bottom', 'transform', 'transform-origin', 'filter']) {
+        element.style.removeProperty(property)
+      }
+    }
+    cards = []
+    stop = undefined
+  }
+}
+
+onMounted(() => {
+  watch(reduced, (value) => {
+    stop?.()
+    if (!value && root.value) start(root.value)
+  }, { immediate: true })
+})
+watch(() => ({ ...props }), () => { if (stop) layout() }, { flush: 'post' })
+onBeforeUnmount(() => stop?.())
+</script>
+
+<template>
+  <div ref="root" class="remco-stacking-cards" :style="{ gap: `${gap}px` }">
+    <slot />
+  </div>
+</template>
+
+<style scoped>
+/* No overflow here or on any parent: that would stop the cards from sticking. */
+.remco-stacking-cards {
+  display: flex;
+  flex-direction: column;
+}
+
+.remco-stacking-cards > :deep(*) {
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+</style>
