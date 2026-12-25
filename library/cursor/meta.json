@@ -1,0 +1,23 @@
+{
+  "title": "Cursor",
+  "category": "Pointer",
+  "description": "A dot that trails the pointer, grows over links and buttons, and can show a word such as \"View\".",
+  "howItWorks": "The dot moves a part of the remaining distance to the pointer in every frame, so it starts fast and lands softly. The component looks at the element under the pointer: links and buttons make the dot grow, and data-cursor=\"View\" on an element also shows that word. An empty data-cursor=\"\" makes the dot grow without a word. In text fields the dot disappears and the normal cursor takes over.",
+  "useWhen": "Place it once, without content, at the end of your layout to cover the whole page. Put content inside it to use it for one section only, such as a gallery. It is off on touch screens and with reduced motion, so the word must be an extra: the link itself still needs clear text. Don't use it on sites where people mostly read or fill in forms.",
+  "dependencies": {},
+  "shared": ["useRaf", "useReducedMotion"],
+  "slot": "",
+  "settings": [
+    { "name": "size", "type": "number", "default": 16, "min": 4, "max": 60, "step": 1, "description": "Diameter of the dot in pixels." },
+    { "name": "hoverScale", "type": "number", "default": 4, "min": 1, "max": 10, "step": 0.5, "description": "How many times bigger the dot gets over links, buttons and elements with data-cursor. It grows more when a word needs the space." },
+    { "name": "smoothing", "type": "number", "default": 0.18, "min": 0.02, "max": 1, "step": 0.01, "description": "How fast the dot catches up with the pointer. Low is slow and heavy, 1 sticks to the pointer." },
+    { "name": "hideNative", "type": "boolean", "default": false, "description": "Hide the normal cursor while the dot is showing. Off by default: the dot is always a little late, so without the normal cursor it is harder to aim. If you turn it on, use a higher smoothing." },
+    { "name": "blend", "type": "boolean", "default": true, "description": "Invert the colours under the dot (mix-blend-mode: difference). It then shows on light and dark backgrounds, but hardly on middle grey." }
+  ],
+  "cssVariables": [
+    { "name": "--remco-cursor-color", "default": "#fff", "description": "Colour of the dot. With blend on, white inverts fully. With blend off, the default is orange (#ff6a3d)." },
+    { "name": "--remco-cursor-text-color", "default": "#000", "description": "Colour of the word. Keep it black when blend is on." },
+    { "name": "--remco-cursor-font-size", "default": "14px", "description": "Size of the word." },
+    { "name": "--remco-cursor-z-index", "default": "9999", "description": "Which layer the dot is on. Raise it if something covers the dot." }
+  ]
+}
