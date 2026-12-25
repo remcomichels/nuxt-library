@@ -2,7 +2,7 @@
   "name": "nuxt-library",
   "private": true,
   "type": "module",
-  "description": "Monorepo: a Vue component library (packages/*), each independently installable via npm, plus a docs/showcase site (apps/docs) that consumes them.",
+  "description": "A personal library of Vue components, copied into websites with `remco add`, plus the docs site that shows them.",
   "workspaces": [
     "apps/*",
     "packages/*"
@@ -12,6 +12,10 @@
     "build": "npm run build --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
     "lint:fix": "npm run lint:fix --workspaces --if-present",
-    "typecheck": "npm run typecheck --workspaces --if-present"
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "bin": {
+    "remco": "./bin/remco.mjs"
   }
 }
