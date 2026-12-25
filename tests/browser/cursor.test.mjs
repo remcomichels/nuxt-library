@@ -191,3 +191,19 @@ test('reduced motion and touch keep the content and the native cursor', async ()
     await phone.close()
   }
 })
+
+test('smoothing is the time the dot needs to catch up: 0 follows exactly, 2 trails far behind', async () => {
+  // How far the dot still is from the pointer, a moment after a jump.
+  const distanceAfterJump = async (smoothing) => {
+    await page.evaluate(smoothing => window.remco.set({ smoothing }), smoothing)
+    const { x, y } = await middleOf(page, '.remco-cursor')
+    await page.mouse.move(x, y)
+    await dotIs(page, { x, y })
+    await page.mouse.move(x + 200, y)
+    await page.waitForTimeout(100)
+    const box = await page.locator(DOT).boundingBox()
+    return x + 200 - (box.x + box.width / 2)
+  }
+  assert.ok(await distanceAfterJump(0) < 1)
+  assert.ok(await distanceAfterJump(2) > 100)
+})

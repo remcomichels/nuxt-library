@@ -10,8 +10,8 @@
   "settings": [
     { "name": "size", "type": "number", "default": 16, "min": 4, "max": 60, "step": 1, "description": "Diameter of the dot in pixels." },
     { "name": "hoverScale", "type": "number", "default": 4, "min": 1, "max": 10, "step": 0.5, "description": "How many times bigger the dot gets over links, buttons and elements with data-cursor. It grows more when a word needs the space." },
-    { "name": "smoothing", "type": "number", "default": 0.18, "min": 0.02, "max": 1, "step": 0.01, "description": "How fast the dot catches up with the pointer. Low is slow and heavy, 1 sticks to the pointer." },
-    { "name": "hideNative", "type": "boolean", "default": false, "description": "Hide the normal cursor while the dot is showing. Off by default: the dot is always a little late, so without the normal cursor it is harder to aim. If you turn it on, use a higher smoothing." },
+    { "name": "smoothing", "type": "number", "default": 0.25, "min": 0, "max": 2, "step": 0.05, "description": "Seconds the dot needs to catch up with the pointer. Higher is slower and softer, 0 follows exactly." },
+    { "name": "hideNative", "type": "boolean", "default": false, "description": "Hide the normal cursor while the dot is showing. Off by default: the dot is always a little late, so without the normal cursor it is harder to aim. If you turn it on, use a lower smoothing." },
     { "name": "blend", "type": "boolean", "default": true, "description": "Invert the colours under the dot (mix-blend-mode: difference). It then shows on light and dark backgrounds, but hardly on middle grey." }
   ],
   "cssVariables": [

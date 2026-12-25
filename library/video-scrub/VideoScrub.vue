@@ -63,8 +63,8 @@ function update(_time: number, deltaTime: number): void {
   const target = scrollProgress()
   const previous = shown
   if (shown === undefined || props.smoothing <= 0) shown = target
-  // After `smoothing` seconds, 98% of the difference is gone.
-  else shown += (target - shown) * (1 - Math.exp((-4 * deltaTime) / (props.smoothing * 1000)))
+  // After `smoothing` seconds, 95% of the difference is gone.
+  else shown += (target - shown) * (1 - Math.exp((-3 * deltaTime) / (props.smoothing * 1000)))
   if (Math.abs(target - shown) < 0.0005) shown = target
   if (shown !== previous) emit('progress', shown)
   seek(shown)

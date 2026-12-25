@@ -10,7 +10,7 @@ const props = withDefaults(defineProps<{
   perspective?: number
   /** Size of the card while the pointer is on it. */
   scale?: number
-  /** Seconds the card trails behind the pointer. 0 follows it exactly. */
+  /** Seconds the card needs to catch up with the pointer. 0 follows it exactly. */
   smoothing?: number
   /** Strength of the light that follows the pointer, from 0 to 1. */
   glare?: number
@@ -18,7 +18,7 @@ const props = withDefaults(defineProps<{
   max: 12,
   perspective: 1000,
   scale: 1.02,
-  smoothing: 0.1,
+  smoothing: 0.3,
   glare: 0.2,
 })
 
@@ -51,8 +51,8 @@ function draw(): void {
 }
 
 function tick(_time: number, deltaTime: number): void {
-  // Depends on the time passed, so it feels the same at 60 and 120 Hz.
-  const step = props.smoothing > 0 ? 1 - Math.exp(-deltaTime / (props.smoothing * 1000)) : 1
+  // After `smoothing` seconds, 95% of the distance is covered at any frame rate.
+  const step = props.smoothing > 0 ? 1 - Math.exp(-3 * deltaTime / (props.smoothing * 1000)) : 1
   let moving = false
   for (const key of ['x', 'y', 'lift'] as const) {
     current[key] += (target[key] - current[key]) * step

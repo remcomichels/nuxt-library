@@ -146,7 +146,7 @@ test('touch does not tilt the card', async () => {
 })
 
 test('unmounting mid-movement leaves nothing running', async () => {
-  const { page, errors, close, moveTo } = await openCard({ settings: { smoothing: 0.6 } })
+  const { page, errors, close, moveTo } = await openCard({ settings: { smoothing: 1.8 } })
   try {
     await moveTo(0.9, 0.1)
     await page.waitForFunction(() => document.querySelector('.remco-tilt-card__card').style.transform !== '')

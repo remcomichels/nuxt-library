@@ -6,13 +6,14 @@ import { useReducedMotion } from '../_shared/useReducedMotion'
 const props = withDefaults(defineProps<{
   size?: number
   hoverScale?: number
+  /** Seconds the dot needs to catch up with the pointer. 0 follows it exactly. */
   smoothing?: number
   hideNative?: boolean
   blend?: boolean
 }>(), {
   size: 16,
   hoverScale: 4,
-  smoothing: 0.18,
+  smoothing: 0.25,
   hideNative: false,
   blend: true,
 })
@@ -72,8 +73,8 @@ function rest(): void {
 }
 
 function follow(_time: number, deltaTime: number): void {
-  // The same speed on 60 Hz and 120 Hz screens.
-  const amount = 1 - (1 - props.smoothing) ** (deltaTime / (1000 / 60))
+  // After `smoothing` seconds, 95% of the distance is covered at any frame rate.
+  const amount = props.smoothing > 0 ? 1 - Math.exp(-3 * deltaTime / (props.smoothing * 1000)) : 1
   position.x += (pointer.x - position.x) * amount
   position.y += (pointer.y - position.y) * amount
   if (Math.hypot(pointer.x - position.x, pointer.y - position.y) < 0.1) {
