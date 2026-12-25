@@ -171,3 +171,9 @@ test('switching to reduced motion or unmounting stops the reveal', async () => {
     assert.equal(await page.evaluate(() => oldContent.getAnimations().length), 0)
   })
 })
+
+test('an ease the browser does not know still reveals', async () => {
+  await withItem({ settings: { duration: 0.1, ease: 'power3.out' } }, async ({ page }) => {
+    await isSharp(page)
+  })
+})

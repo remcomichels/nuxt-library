@@ -26,15 +26,21 @@
     },
     {
       "name": "start",
-      "type": "text",
-      "default": "top 70%",
-      "description": "Where the first word begins. \"top 70%\" means: when the top of the text is at 70% of the screen height. Any ScrollTrigger position works."
+      "type": "number",
+      "default": 70,
+      "min": 10,
+      "max": 100,
+      "step": 1,
+      "description": "Where the first word begins: when the top of the text is this far down the screen, in % of its height. 100 is the bottom of the screen, 50 the middle."
     },
     {
       "name": "end",
-      "type": "text",
-      "default": "bottom 70%",
-      "description": "Where the last word is fully visible. Use \"bottom 40%\" for a slower fade, or \"+=800\" for a fixed scroll distance of 800 pixels. If the page ends sooner, the fade finishes there."
+      "type": "number",
+      "default": 70,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "description": "Where the last word is fully visible: when the bottom of the text is this far down the screen, in % of its height. Lower is a slower fade. If the page ends sooner, the fade finishes there."
     },
     {
       "name": "scrub",

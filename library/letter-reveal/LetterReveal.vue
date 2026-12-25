@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { gsap } from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { SplitText } from 'gsap/SplitText'
 import { useReducedMotion } from '../_shared/useReducedMotion'
+import { whenReached } from '../_shared/whenReached'
 
 const props = withDefaults(defineProps<{
   tag?: 'h1' | 'h2' | 'h3' | 'p' | 'span'
@@ -13,8 +13,8 @@ const props = withDefaults(defineProps<{
   stagger?: number
   /** Pixels of blur a letter starts with. */
   blur?: number
-  /** ScrollTrigger position at which the reveal begins. */
-  start?: string
+  /** Plays when the top edge is this far down the screen, in % of its height. */
+  start?: number
   /** Keeps the text hidden while true, for example during an intro. */
   wait?: boolean
 }>(), {
@@ -22,7 +22,7 @@ const props = withDefaults(defineProps<{
   duration: 0.9,
   stagger: 0.03,
   blur: 6,
-  start: 'top 80%',
+  start: 80,
   wait: false,
 })
 
@@ -37,7 +37,7 @@ const copy = ref<HTMLElement>()
 const hidden = ref(false)
 const { reduced } = useReducedMotion()
 
-let trigger: ScrollTrigger | undefined
+let stopWaiting: (() => void) | undefined
 let split: SplitText | undefined
 let tween: gsap.core.Tween | undefined
 let resizeObserver: ResizeObserver | undefined
@@ -130,7 +130,7 @@ function play(): void {
       ...(props.blur > 0 && {
         filter: 'blur(0px)',
         // The last bit of blur is invisible but costs as much as the rest.
-        modifiers: { filter: (value: string) => parseFloat(value.slice(5)) < 0.3 ? 'none' : value },
+        modifiers: { filter: (value: string) => parseFloat(value.slice(5)) < 0.5 ? 'none' : value },
       }),
       duration: props.duration,
       ease: 'power3.out',
@@ -144,13 +144,13 @@ function play(): void {
 
 /** Stop everything and remove the copy. */
 function reset(): void {
-  trigger?.kill()
+  stopWaiting?.()
   tween?.kill()
   resizeObserver?.disconnect()
   split?.revert()
   copy.value?.replaceChildren()
   text.value?.style.removeProperty('opacity')
-  trigger = tween = resizeObserver = split = undefined
+  stopWaiting = tween = resizeObserver = split = undefined
 }
 
 function showText(): void {
@@ -162,20 +162,12 @@ function prepare(): void {
   if (reduced.value) return showText()
   reset()
   hidden.value = true
-  if (props.wait) return
-  trigger = ScrollTrigger.create({
-    trigger: root.value,
-    // clamp: text at the bottom of the page may never reach `start`.
-    start: `clamp(${props.start})`,
-    once: true,
-    onEnter: play,
-    // At the top of the page there is nothing to scroll past, so no onEnter.
-    onRefresh: (self) => { if (self.start <= 0) play() },
-  })
+  if (props.wait || !root.value) return
+  stopWaiting = whenReached(root.value, props.start, play)
 }
 
 onMounted(() => {
-  gsap.registerPlugin(ScrollTrigger, SplitText)
+  gsap.registerPlugin(SplitText)
   prepare()
   watch([() => ({ ...props }), reduced], prepare, { flush: 'post' })
 })
@@ -183,7 +175,8 @@ onBeforeUnmount(reset)
 </script>
 
 <template>
-  <component :is="tag" ref="root" class="remco-letter-reveal">
+  <!-- Tabbing to a link inside text that is still hidden shows it at once. -->
+  <component :is="tag" ref="root" class="remco-letter-reveal" @focusin="showText">
     <span ref="text" class="text" :class="{ 'is-hidden': hidden }"><slot /></span>
     <!-- Filled with loose letters during the reveal, on top of the real text. -->
     <span ref="copy" class="copy" aria-hidden="true" inert />
@@ -209,5 +202,15 @@ onBeforeUnmount(reset)
 /* Keeps links underlined; inline blocks don't get this from their parent. */
 .copy :deep(:is(.word, .letter)) {
   text-decoration: inherit;
+}
+
+@media print {
+  .text {
+    opacity: 1 !important;
+  }
+
+  .copy {
+    display: none;
+  }
 }
 </style>

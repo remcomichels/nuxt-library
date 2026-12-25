@@ -106,7 +106,7 @@ test('settings replay the effect, and wait holds it back', async () => {
 })
 
 test('text at the very bottom of the page is still revealed', async () => {
-  await withItem({ settings: { duration: 0.2, stagger: 0, start: 'top 10%' } }, async (page) => {
+  await withItem({ settings: { duration: 0.2, stagger: 0, start: 10 } }, async (page) => {
     await page.evaluate(() => {
       document.querySelector('main').nextElementSibling.remove()
       dispatchEvent(new Event('resize'))

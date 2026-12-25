@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { gsap } from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useReducedMotion } from '../_shared/useReducedMotion'
+import { whenReached } from '../_shared/whenReached'
 
 const props = withDefaults(defineProps<{
   /** The HTML element to render. */
@@ -13,14 +13,14 @@ const props = withDefaults(defineProps<{
   stagger?: number
   /** Any GSAP ease. */
   ease?: string
-  /** When the reveal starts, as a ScrollTrigger position. */
-  start?: string
+  /** Plays when the top edge is this far down the screen, in % of its height. */
+  start?: number
 }>(), {
   tag: 'p',
   duration: 0.9,
   stagger: 0.09,
   ease: 'power3.out',
-  start: 'top 85%',
+  start: 85,
 })
 
 // However many lines there are, the last one starts within this many seconds.
@@ -34,15 +34,15 @@ const copy = ref<HTMLElement>()
 // 'shown' on the server, so the text is visible without JavaScript.
 const phase = ref<'shown' | 'waiting' | 'playing'>('shown')
 
-let trigger: ScrollTrigger | undefined
+let stopWaiting: (() => void) | undefined
 let observer: ResizeObserver | undefined
 let tween: gsap.core.Tween | undefined
 
 function stop(): void {
-  trigger?.kill()
+  stopWaiting?.()
   observer?.disconnect()
   tween?.kill()
-  trigger = observer = tween = undefined
+  stopWaiting = observer = tween = undefined
   copy.value?.replaceChildren()
 }
 
@@ -55,13 +55,7 @@ function wait(): void {
   finish()
   if (reduced.value || !root.value) return
   phase.value = 'waiting'
-  trigger = ScrollTrigger.create({
-    trigger: root.value,
-    // clamp() keeps the start reachable for text at the very end of a page.
-    start: `clamp(${props.start || 'top 85%'})`,
-    once: true,
-    onEnter: play,
-  })
+  stopWaiting = whenReached(root.value, props.start, play)
 }
 
 // Vue keeps control of the real text. A copy is cut into lines and animated on
@@ -147,10 +141,7 @@ function splitLines(element: HTMLElement): Node[] {
   })
 }
 
-onMounted(() => {
-  gsap.registerPlugin(ScrollTrigger)
-  wait()
-})
+onMounted(wait)
 onBeforeUnmount(stop)
 
 watch(reduced, (isReduced) => { if (isReduced) finish() })

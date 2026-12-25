@@ -5,14 +5,14 @@
   "howItWorks": "Your real text stays on the page, but is invisible until you scroll to it. At that moment the component looks where the browser breaks the lines, and puts a copy of each line in its own mask. GSAP slides the lines up inside their masks, one after the other. When the last line is done, the copy is removed and your real text is shown, so it wraps normally when the window changes.",
   "useWhen": "Use it for headings, quotes and short paragraphs that deserve attention. Don't use it for every text on a page, or for long articles: people want to read those right away. Put only text and inline elements such as links or <em> inside.",
   "dependencies": { "gsap": "^3.14.2" },
-  "shared": ["useReducedMotion"],
+  "shared": ["useReducedMotion", "whenReached"],
   "slot": "Every good story begins slowly, line by line",
   "settings": [
     { "name": "tag", "type": "choice", "default": "p", "options": ["h1", "h2", "h3", "p", "span"], "description": "The HTML element around the text. Choose the one that fits your page structure." },
     { "name": "duration", "type": "number", "default": 0.9, "min": 0.2, "max": 3, "step": 0.1, "description": "How many seconds one line takes to slide up." },
     { "name": "stagger", "type": "number", "default": 0.09, "min": 0, "max": 0.5, "step": 0.01, "description": "Seconds between one line and the next. With many lines it gets shorter, so the last line never waits longer than 2 seconds." },
     { "name": "ease", "type": "choice", "default": "power3.out", "options": ["power2.out", "power3.out", "expo.out", "power3.inOut", "none"], "description": "How the movement speeds up and slows down. In your code you can use every GSAP ease." },
-    { "name": "start", "type": "text", "default": "top 85%", "description": "When the reveal starts. \"top 85%\" means: when the top of the text is at 85% of the window height. A lower number starts later." }
+    { "name": "start", "type": "number", "default": 85, "min": 10, "max": 100, "step": 1, "description": "How high the top edge must come before it plays, in % of the screen height. 100 is the bottom of the screen, 50 the middle." }
   ],
   "cssVariables": []
 }

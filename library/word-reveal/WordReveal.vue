@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { SplitText } from 'gsap/SplitText'
 import { onBeforeUnmount, onMounted, onUpdated, ref, watch } from 'vue'
 import { useReducedMotion } from '../_shared/useReducedMotion'
+import { whenReached } from '../_shared/whenReached'
 
 const props = withDefaults(defineProps<{
   tag?: 'h1' | 'h2' | 'h3' | 'p' | 'span'
@@ -11,14 +11,15 @@ const props = withDefaults(defineProps<{
   stagger?: number
   offset?: number
   rotate?: number
-  start?: string
+  /** Plays when the top edge is this far down the screen, in % of its height. */
+  start?: number
 }>(), {
   tag: 'p',
   duration: 0.9,
   stagger: 0.3,
   offset: 20,
   rotate: 5,
-  start: 'top 90%',
+  start: 90,
 })
 
 // The last word of a long text starts at most this many seconds after the first.
@@ -34,6 +35,7 @@ let playing = false
 let copiedText = ''
 let copy: HTMLElement | undefined
 let context: gsap.Context | undefined
+let stopWaiting: (() => void) | undefined
 
 // Only a copy is split. The real text stays untouched, so Vue can update it,
 // its links keep working and it wraps normally once the copy is gone.
@@ -66,7 +68,6 @@ function setUp(): void {
   finish()
   if (!fontsReady || reduced.value || !root.value || !text.value?.textContent?.trim()) return
 
-  const trigger = root.value
   const element = createCopy(text.value)
   const positions = wordPositions(text.value)
   copy = element
@@ -74,9 +75,10 @@ function setUp(): void {
   split.value = true
   // Also swap at once, before Vue's next update: the words are measured below.
   text.value.classList.add('is-split')
-  trigger.append(element)
+  root.value.append(element)
 
-  gsap.registerPlugin(ScrollTrigger, SplitText)
+  gsap.registerPlugin(SplitText)
+  let tween: gsap.core.Tween | undefined
   context = gsap.context(() => {
     const { words } = SplitText.create(element, {
       type: 'words',
@@ -92,7 +94,7 @@ function setUp(): void {
       const shift = (positions[i] ?? 0) - word.getBoundingClientRect().left
       return positions.length === words.length && Math.abs(shift) < 20 ? shift : 0
     })
-    const tween = gsap.fromTo(words, { x: i => shifts[i] ?? 0, opacity: 0, y: props.offset, rotation: props.rotate }, {
+    tween = gsap.fromTo(words, { x: i => shifts[i] ?? 0, opacity: 0, y: props.offset, rotation: props.rotate }, {
       x: i => shifts[i] ?? 0,
       opacity: 1,
       y: 0,
@@ -104,26 +106,18 @@ function setUp(): void {
       immediateRender: true,
       onComplete: finish,
     })
-    const play = () => {
-      playing = true
-      tween.play()
-    }
-    ScrollTrigger.create({
-      trigger,
-      // Clamped, so text at the very bottom of a page can still be reached…
-      start: `clamp(${props.start})`,
-      once: true,
-      onEnter: play,
-      // …but then text at the top of a page would wait for the first scroll.
-      onRefresh: self => { if (self.start <= 0) play() },
-    })
+  })
+  stopWaiting = whenReached(root.value, props.start, () => {
+    playing = true
+    tween?.play()
   })
 }
 
 /** Show the real text and remove everything the reveal added. */
 function finish(): void {
+  stopWaiting?.()
   context?.revert()
-  context = undefined
+  stopWaiting = context = undefined
   copy?.remove()
   copy = undefined
   playing = false
@@ -171,5 +165,16 @@ onBeforeUnmount(() => {
   z-index: 1;
   overflow: hidden;
   opacity: 0;
+}
+
+@media print {
+  .remco-word-reveal__text.is-split {
+    position: static;
+    opacity: 1;
+  }
+
+  .remco-word-reveal :deep(.remco-word-reveal__copy) {
+    display: none;
+  }
 }
 </style>

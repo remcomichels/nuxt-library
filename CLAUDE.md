@@ -35,6 +35,8 @@ Rules:
 - `withDefaults(defineProps<{…}>(), {…})`, and settings respond when they change.
 - Settings with the same name mean the same thing in every item. `smoothing` is the seconds until 95%
   of the distance is covered (0 follows exactly): `1 - Math.exp(-3 * deltaTime / (smoothing * 1000))`.
+  `start` is how far down the screen the top edge is when it plays, in % of the screen height: use
+  `whenReached`. `ease` as text is a CSS easing (check it with `CSS.supports`); as a choice it lists its options.
 - Scoped plain CSS. No LESS, Tailwind or UI library. Variables are named `--remco-<name>-*` and
   always have a fallback.
 - Use the browser's own features first; add `gsap` only when it earns its place.

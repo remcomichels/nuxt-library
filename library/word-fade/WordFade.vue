@@ -10,15 +10,17 @@ gsap.registerPlugin(ScrollTrigger, SplitText)
 const props = withDefaults(defineProps<{
   tag?: 'h1' | 'h2' | 'h3' | 'p' | 'span'
   opacityFrom?: number
-  start?: string
-  end?: string
+  /** Starts when the top of the text is this far down the screen, in % of its height. */
+  start?: number
+  /** Ends when the bottom of the text is this far down the screen, in % of its height. */
+  end?: number
   scrub?: number
   softness?: number
 }>(), {
   tag: 'p',
   opacityFrom: 0.2,
-  start: 'top 70%',
-  end: 'bottom 70%',
+  start: 70,
+  end: 70,
   scrub: 0,
   softness: 1,
 })
@@ -94,8 +96,8 @@ function build(): void {
   timeline = gsap.timeline({
     scrollTrigger: {
       trigger: root.value,
-      start: props.start,
-      end: props.end,
+      start: `top ${props.start}%`,
+      end: `bottom ${props.end}%`,
       scrub: props.scrub > 0 ? props.scrub : true,
       onRefresh: keepReachable,
     },

@@ -207,3 +207,23 @@ test('smoothing is the time the dot needs to catch up: 0 follows exactly, 2 trai
   assert.ok(await distanceAfterJump(0) < 1)
   assert.ok(await distanceAfterJump(2) > 100)
 })
+
+test('the native cursor returns in a modal dialog, which covers the dot', async () => {
+  await page.evaluate(() => window.remco.set({ hideNative: true }))
+  await hover(page, '.remco-cursor .row')
+  await page.waitForFunction(DOT => document.querySelector(DOT).getBoundingClientRect().width > 0.5, DOT)
+  await page.evaluate(() => {
+    const dialog = document.createElement('dialog')
+    dialog.id = 'modal'
+    dialog.innerHTML = '<p style="width:300px;height:200px">Hello</p>'
+    document.querySelector('.remco-cursor').append(dialog)
+    dialog.showModal()
+  })
+  try {
+    await hover(page, '#modal p')
+    await dotIsGone(page)
+    assert.notEqual(await nativeCursor(page, '#modal p'), 'none')
+  } finally {
+    await page.evaluate(() => document.querySelector('#modal').remove())
+  }
+})

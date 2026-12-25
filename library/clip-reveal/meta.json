@@ -5,7 +5,7 @@
   "howItWorks": "The content is always at its final place and size, but clip-path hides it. When the component reaches the start line, the hidden part shrinks to nothing while the content zooms out to its normal size. When it is done, all these styles are removed, so shadows and pop-ups inside the content work again. For rounded corners, give the component itself a border-radius and overflow: hidden.",
   "useWhen": "Use it for a few large images or panels that deserve attention. Don't use it for long text or for every image on a page, because visitors then keep waiting for content. For an image at the top of the page, know that the server shows it first, so it can be visible for a moment before it plays.",
   "dependencies": {},
-  "shared": ["useReducedMotion"],
+  "shared": ["useReducedMotion", "whenReached"],
   "slot": "<img src=\"/photo.jpg\" alt=\"A photo\">",
   "settings": [
     { "name": "direction", "type": "choice", "default": "up", "options": ["up", "down", "left", "right"], "description": "The way the opening moves. Up starts at the bottom, right starts at the left side." },

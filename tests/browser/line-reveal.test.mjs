@@ -111,12 +111,13 @@ test('lines match the browser at every width, with balanced text and an <em>', (
 
 test('a resize before, during and after the reveal gives correct lines', () => withItem({ settings: SLOW }, async (page) => {
   await page.setViewportSize({ width: 700, height: 900 })
-  await scrollToText(page)
+  // Narrower means longer, so scroll further to reach the second text.
+  await page.evaluate(() => scrollTo(0, innerHeight * 0.8))
   await waitFor(page, 'playing')
-  const [before] = await assertSameLines(page)
+  const [before, secondBefore] = await assertSameLines(page)
 
   await page.setViewportSize({ width: 390, height: 900 })
-  await page.waitForFunction(count => lr.splitLines(lr.roots()[1]).length > count, (await page.evaluate(() => lr.splitLines(lr.roots()[1]).length)))
+  await page.waitForFunction(count => lr.splitLines(lr.roots()[1]).length > count, secondBefore)
   await assertSameLines(page)
   assert.ok(before > 1)
 
@@ -157,15 +158,13 @@ test('unmounting halfway leaves nothing running', () => withItem({ settings: SLO
   const count = () => page.evaluate(async () => {
     const urls = performance.getEntriesByType('resource').map(entry => entry.name)
     const load = part => import(urls.find(url => url.includes(part)))
-    const { ScrollTrigger } = await load('ScrollTrigger')
     const { gsap } = await load('/gsap.js')
-    return { triggers: ScrollTrigger.getAll().length, tweens: gsap.globalTimeline.getChildren(true, true, false).filter(tween => tween.vars.yPercent !== undefined).length }
+    return gsap.globalTimeline.getChildren(true, true, false).filter(tween => tween.vars.yPercent !== undefined).length
   })
-  assert.equal((await count()).triggers, 2)
   await scrollToText(page)
   await waitFor(page, 'playing')
-  assert.equal((await count()).tweens, 2)
+  assert.equal(await count(), 2)
   await page.evaluate(() => remco.show(false))
-  assert.deepEqual(await count(), { triggers: 0, tweens: 0 })
+  assert.equal(await count(), 0)
   assert.equal(await page.evaluate(() => document.querySelector('main').children.length), 0)
 }))

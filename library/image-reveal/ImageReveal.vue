@@ -38,7 +38,7 @@ function reveal(): void {
   animation = content.value?.animate([
     { filter: `blur(${props.blur}px)`, transform: `scale(${props.scale})` },
     { filter: 'blur(0px)', transform: 'scale(1)' },
-  ], { duration: props.duration * 1000, easing: props.ease })
+  ], { duration: props.duration * 1000, easing: CSS.supports('transition-timing-function', props.ease) ? props.ease : 'ease-out' })
 }
 
 function revealIfLoaded(): void {

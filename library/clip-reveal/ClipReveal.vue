@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useReducedMotion } from '../_shared/useReducedMotion'
+import { whenReached } from '../_shared/whenReached'
 
 type Direction = 'up' | 'down' | 'left' | 'right'
 
@@ -43,13 +44,13 @@ const content = ref<HTMLElement>()
 const state = ref<'covered' | 'playing' | 'open'>('open')
 const { reduced } = useReducedMotion()
 
-let observers: IntersectionObserver[] = []
+let stopWaiting: (() => void) | undefined
 let animations: Animation[] = []
 
 function stop(): void {
-  for (const observer of observers) observer.disconnect()
+  stopWaiting?.()
   for (const animation of animations) animation.cancel()
-  observers = []
+  stopWaiting = undefined
   animations = []
 }
 
@@ -79,23 +80,7 @@ function waitForScroll(): void {
   stop()
   if (!root.value) return
   state.value = 'covered'
-
-  // The large top margin also counts content that was scrolled past.
-  const atStart = new IntersectionObserver(([entry]) => {
-    if (entry?.isIntersecting) play()
-  }, { rootMargin: `1000000px 0px ${props.start - 100}% 0px` })
-
-  // Content at the end of the page may never get as high as the start line.
-  // Then open it as soon as all of it is visible.
-  const atPageEnd = new IntersectionObserver(([entry]) => {
-    if (!entry || entry.intersectionRatio < 0.99) return
-    const scrollLeft = document.documentElement.scrollHeight - window.innerHeight - window.scrollY
-    const highest = entry.boundingClientRect.top - scrollLeft
-    if (highest > window.innerHeight * props.start / 100) play()
-  }, { threshold: 0.99 })
-
-  observers = [atStart, atPageEnd]
-  for (const observer of observers) observer.observe(root.value)
+  stopWaiting = whenReached(root.value, props.start, play)
 }
 
 // Keyboard focus must never land on something invisible.

@@ -45,6 +45,8 @@ export function useThinkingOrb(canvasRef: Ref<HTMLCanvasElement | null | undefin
   let ctx: CanvasRenderingContext2D | null = null
   let rafId: number | null = null
   let startTime: number | null = null
+  // Two seconds in, every motion has taken shape: a good first or only frame.
+  let lastTime = 2
   let dpr = 1
   let isIntersecting = true
   let isDocumentVisible = typeof document === 'undefined' || document.visibilityState !== 'hidden'
@@ -111,8 +113,10 @@ export function useThinkingOrb(canvasRef: Ref<HTMLCanvasElement | null | undefin
   function frame(now: number): void {
     rafId = null
     if (!shouldAnimate()) return
-    if (startTime == null) startTime = now
-    paint((now - startTime) / 1000)
+    // Goes on from where it was drawn last, also after a pause.
+    if (startTime == null) startTime = now - lastTime * 1000
+    lastTime = (now - startTime) / 1000
+    paint(lastTime)
     schedule()
   }
 
@@ -127,18 +131,19 @@ export function useThinkingOrb(canvasRef: Ref<HTMLCanvasElement | null | undefin
       cancelAnimationFrame(rafId)
       rafId = null
     }
+    startTime = null
   }
 
-  /** Reduced motion still needs *something* on screen — one settled-looking still frame (a fixed point in the animation) rather than a blank canvas. */
+  /** Paused or with reduced motion there is still an orb to see, in its current colours. */
   function paintStillFrame(): void {
-    paint(2)
+    paint(lastTime)
   }
 
   function sync(): void {
     stop()
     if (shouldAnimate()) {
       schedule()
-    } else if (reducedMotionQuery?.matches) {
+    } else {
       paintStillFrame()
     }
   }

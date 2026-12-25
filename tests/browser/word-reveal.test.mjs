@@ -101,14 +101,12 @@ test('unmounting halfway leaves nothing running', () => withItem({}, async (page
   const running = () => page.evaluate(async () => {
     const urls = performance.getEntriesByType('resource').map(entry => entry.name)
     const { default: gsap } = await import(urls.find(url => /\/gsap\.js/.test(url)))
-    const { ScrollTrigger } = await import(urls.find(url => /\/gsap_ScrollTrigger\.js/.test(url)))
-    // ScrollTrigger keeps a paused refresh timer of its own; that one has no elements.
+    // Only tweens of elements: GSAP keeps some timers of its own.
     const tweens = gsap.globalTimeline.getChildren(true, true, false).filter(tween => tween.targets().some(target => target instanceof Element))
-    return { tweens: tweens.length, triggers: ScrollTrigger.getAll().length }
+    return tweens.length
   })
-  const before = await running()
-  assert.ok(before.tweens > 0 && before.triggers > 0)
+  assert.ok(await running() > 0)
   await page.evaluate(() => window.remco.show(false))
   await page.waitForFunction(selector => !document.querySelector(selector), FIRST)
-  assert.deepEqual(await running(), { tweens: 0, triggers: 0 })
+  assert.equal(await running(), 0)
 }))

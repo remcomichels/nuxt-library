@@ -96,6 +96,8 @@ function onPointer(event: PointerEvent): void {
     || target.closest(TEXT_FIELD)
     || (target instanceof HTMLElement && target.isContentEditable)
     || target.tagName === 'IFRAME'
+    // A modal dialog is drawn above everything, so also above the dot.
+    || !(target.closest('dialog:modal')?.contains(layer.value ?? null) ?? true)
   ) return hide()
 
   pointer.x = event.clientX
