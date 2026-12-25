@@ -107,3 +107,13 @@ test('list prints every item with its description', () => {
   assert.match(said(), /marquee.*An endless strip\./)
   assert.doesNotMatch(said(), /_shared/)
 })
+
+test('add takes several names; one that fails does not stop the others', () => {
+  write(join(root, 'tilt/Tilt.vue'), 'tilt v1')
+  write(join(root, 'tilt/meta.json'), JSON.stringify({ title: 'Tilt', description: 'Leans.', shared: [], dependencies: {} }))
+  assert.equal(remco('add', 'marquee', 'nope', 'tilt'), 1)
+  assert.ok(existsSync(copied('marquee/Marquee.vue')))
+  assert.ok(existsSync(copied('tilt/Tilt.vue')))
+  assert.match(said(), /"nope" is not in the library/)
+  assert.equal(remco('add', 'marquee', 'tilt'), 0)
+})

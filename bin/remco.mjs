@@ -6,8 +6,8 @@ import { fileURLToPath } from 'node:url'
 import { filesToCopy, listItems, SHARED } from '../scripts/items.mjs'
 
 const USAGE = `remco list                   show everything in the library
-remco add <name>             copy an item into this website
-remco add <name> --force     replace the copy that is already there`
+remco add <name…>            copy one or more items into this website
+remco add <name…> --force    replace the copy that is already there`
 
 function npmInstall(cwd, packages) {
   const { status } = spawnSync('npm', ['install', ...packages], { cwd, stdio: 'inherit' })
@@ -65,9 +65,12 @@ function add(name, force, { cwd, root, install, log }) {
 
 export function run(argv, { cwd, root, install = npmInstall, log = console.log }) {
   const force = argv.includes('--force')
-  const [command, name] = argv.filter(arg => !arg.startsWith('--'))
+  const [command, ...names] = argv.filter(arg => !arg.startsWith('--'))
   if (command === 'list') return list(root, log)
-  if (command === 'add' && name) return add(name, force, { cwd, root, install, log })
+  if (command === 'add' && names.length > 0) {
+    const results = names.map(name => add(name, force, { cwd, root, install, log }))
+    return Math.max(...results)
+  }
   log(USAGE)
   return 1
 }
