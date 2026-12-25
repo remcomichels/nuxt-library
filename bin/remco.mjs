@@ -21,6 +21,14 @@ function list(root, log) {
   return 0
 }
 
+/** Compares the version numbers in two ranges, such as ^3.12.0 and ^3.14.2. */
+function isOlder(range, needed) {
+  const [a, b] = [range, needed].map(text => text.match(/^[\^~>=v\s]*(\d+)\.(\d+)\.(\d+)/)?.slice(1).map(Number))
+  if (!a || !b) return false
+  const i = a.findIndex((part, index) => part !== b[index])
+  return i >= 0 && a[i] < b[i]
+}
+
 function add(name, force, { cwd, root, install, log }) {
   const items = listItems(root)
   const item = items.find(candidate => candidate.name === name)
@@ -40,7 +48,7 @@ function add(name, force, { cwd, root, install, log }) {
   const editedOwn = edited.filter(file => !isShared(file))
   if (editedOwn.length > 0 && !force) {
     log(`${name} is already here and differs from the library:`)
-    for (const { to } of editedOwn) log(`  ${to}`)
+    for (const file of edited) log(`  ${file.to}${isShared(file) ? ' (also used by other components)' : ''}`)
     log(`Nothing changed. To replace it: remco add ${name} --force`)
     return 1
   }
@@ -52,6 +60,7 @@ function add(name, force, { cwd, root, install, log }) {
     }
     mkdirSync(dirname(file.target), { recursive: true })
     copyFileSync(file.from, file.target)
+    if (edited.includes(file)) log(`replaced your version of ${file.to}`)
   }
   log(`✓ added app/components/remco/${name}`)
 
@@ -60,6 +69,13 @@ function add(name, force, { cwd, root, install, log }) {
     .filter(([pkg]) => !dependencies[pkg] && !devDependencies[pkg])
     .map(([pkg, range]) => `${pkg}@${range}`)
   if (missing.length > 0) install(cwd, missing)
+
+  // The website decides which version it uses, so an older one is only reported.
+  for (const [pkg, needed] of Object.entries(item.meta.dependencies ?? {})) {
+    const present = dependencies[pkg] ?? devDependencies[pkg]
+    if (!present || !isOlder(present, needed)) continue
+    log(`! ${name} needs ${pkg} ${needed}, but this website has ${present}. Update it: npm install ${pkg}@${needed}`)
+  }
   return 0
 }
 

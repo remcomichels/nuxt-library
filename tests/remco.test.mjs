@@ -117,3 +117,37 @@ test('add takes several names; one that fails does not stop the others', () => {
   assert.match(said(), /"nope" is not in the library/)
   assert.equal(remco('add', 'marquee', 'tilt'), 0)
 })
+
+test('--force names the shared helper it replaces', () => {
+  remco('add', 'marquee')
+  write(copied('_shared/useRaf.ts'), 'my raf')
+  output.length = 0
+  assert.equal(remco('add', 'marquee', '--force'), 0)
+  assert.match(said(), /replaced your version of app\/components\/remco\/_shared\/useRaf\.ts/)
+})
+
+test('without --force an edited shared helper is named next to the edited item', () => {
+  remco('add', 'marquee')
+  write(copied('_shared/useRaf.ts'), 'my raf')
+  write(copied('marquee/Marquee.vue'), 'mine')
+  output.length = 0
+  assert.equal(remco('add', 'marquee'), 1)
+  assert.match(said(), /_shared\/useRaf\.ts \(also used by other components\)/)
+})
+
+test('an older dependency is kept, but named', () => {
+  write(join(site, 'package.json'), '{"dependencies":{"gsap":"^3.12.0"}}')
+  assert.equal(remco('add', 'marquee'), 0)
+  assert.deepEqual(installs, [])
+  assert.match(said(), /marquee needs gsap \^3\.14\.2, but this website has \^3\.12\.0/)
+  assert.match(said(), /npm install gsap@\^3\.14\.2/)
+})
+
+test('a newer or unreadable dependency version is not mentioned', () => {
+  for (const range of ['^3.15.0', '4.0.0', 'latest']) {
+    write(join(site, 'package.json'), JSON.stringify({ dependencies: { gsap: range } }))
+    output.length = 0
+    remco('add', 'marquee')
+    assert.doesNotMatch(said(), /needs/, range)
+  }
+})
