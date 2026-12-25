@@ -1,9 +1,9 @@
 // Prose styling shared by every docs page (introduction, installation,
 // accessibility, component doc pages) plus the small layout helpers
-// (eyebrow label, orb preview grid) those pages compose with.
+// (eyebrow label, lead) those pages compose with.
 
 .docs-content {
-  padding-bottom: max(80px, @vw80);
+  padding-bottom: max(24px, @vw24);
 }
 
 .docs-content .docs-eyebrow {
@@ -36,7 +36,8 @@
   margin-bottom: max(16px, @vw16);
 }
 
-.docs-content ul {
+.docs-content ul,
+.docs-content ol {
   margin: 0 0 max(16px, @vw16);
   padding-left: max(20px, @vw20);
   color: var(--docs-text-muted);
@@ -68,26 +69,3 @@
   color: var(--docs-text);
 }
 
-.docs-orb-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(max(120px, @vw120), 1fr));
-  gap: max(16px, @vw16);
-  margin-top: max(8px, @vw8);
-}
-
-.docs-orb-grid-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: max(10px, @vw10);
-  padding: max(20px, @vw20) max(12px, @vw12);
-  border: 1px solid var(--docs-border);
-  border-radius: var(--docs-radius);
-  background: var(--docs-bg-elevated);
-
-  span {
-    font-size: max(12px, @vw12);
-    color: var(--docs-text-muted);
-    text-transform: capitalize;
-  }
-}

@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url'
+
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   compatibilityDate: '2026-05-15',
@@ -120,6 +122,8 @@ export default defineNuxtConfig({
 	 * Vite (LESS)
 	 * ----------------------------- */
 	vite: {
+		// The docs render the items in library/, outside this app.
+		server: { fs: { allow: [fileURLToPath(new URL('../..', import.meta.url))] } },
 		css: {
 			preprocessorOptions: {
 				less: {
@@ -206,6 +210,7 @@ export default defineNuxtConfig({
 	* ----------------------------- */
 	nitro: {
 		routeRules: {
+			'/docs/components/thinking-orbs': { redirect: '/docs/components/thinking-orb' },
 			// JS/CSS bundles — hashed filenames, safe to cache forever
 			'/_nuxt/**': {
 			headers: {

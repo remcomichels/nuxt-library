@@ -1,56 +1,64 @@
-# nuxt-library monorepo
+# nuxt-library
 
-An npm-workspaces monorepo: a Vue component library published as several
-independently-installable `@remco/*` packages, plus a docs/showcase site
-that demos all of them.
+A personal library of Vue components for award-level websites, plus a docs site that shows them.
+Components are **copied** into websites as editable source with `remco add <name>`. They are not
+npm packages.
 
 ```
-apps/docs/         # Nuxt 4 docs & showcase site — see apps/docs/CLAUDE.md
-packages/*/         # One npm package per component family (e.g. thinking-orbs)
+library/<name>/     # One component ("item")
+library/_shared/    # Helpers that items may import
+bin/remco.mjs       # `remco list`, `remco add <name…> [--force]`
+scripts/            # new, check, measure, browser (opens one item for tests)
+tests/              # node:test; tests/browser/<name>.test.mjs runs in Chrome
+apps/docs/          # Nuxt 4 docs site, see apps/docs/CLAUDE.md
 ```
 
-## The core rule: packages are independent
+## The core rule: an item works anywhere
 
-Each `packages/<name>` is its own publishable unit (`@remco/<name>`). It must
-never import from another package or from `apps/docs`. `npm install
-@remco/thinking-orbs` must pull in exactly that package's code plus its
-declared `peerDependencies` (just `vue`) — nothing else in this repo.
-`apps/docs` is the only place allowed to depend on every package at once.
+An item is copied into websites this repo knows nothing about. So it may only import `vue`, the
+packages in its own `meta.json`, its own files (`./*`) and helpers (`../_shared/*`). Never from
+another item or `apps/docs`. `npm run check` enforces this.
 
-## Package shape (follow `packages/thinking-orbs`)
+## An item
 
-- `src/index.ts` — the package's only public entry point; re-export from
-  internal files, don't let consumers deep-import.
-- Plain `.ts` files, not `.vue` SFCs — components are `defineComponent` +
-  a render function (`h()`). This keeps the package's own build (`unbuild`)
-  free of Vue SFC compiler plugins.
-- No CSS/LESS files and no Nuxt/VueUse auto-imports — inline styles where
-  needed (`style: 'display:block'` etc.) and plain Vue APIs
-  (`ref`/`watch`/`toValue`/`onScopeDispose`) only. `vue` is a
-  `peerDependency`, never a `dependency`.
-- `build.config.ts` (unbuild) → `dist/` as ESM + CJS + `.d.ts`.
-- Package-local `tsconfig.json` (`noEmit`, `noUncheckedIndexedAccess`) — not
-  the Nuxt app's tsconfig.
-- A `README.md` with install/usage — this doubles as the source the docs
-  site's "Install & usage" tab is written from.
+- `PascalName.vue`: must match the folder (`tilt-card/TiltCard.vue`), so Nuxt names it `<RemcoTiltCard>`.
+  Prefer this single file.
+- `demo.vue`: shown on the docs page. Takes `settings?: Record<string, unknown>` and passes it on.
+  Not copied to websites.
+- `meta.json`: texts, settings, CSS variables and dependencies. The docs page, playground and menu
+  are generated from it. Write plain English in short sentences.
+
+Rules:
+
+- Import everything explicitly, including from `vue`. No Nuxt or VueUse auto-imports.
+- `withDefaults(defineProps<{…}>(), {…})`, and settings respond when they change.
+- Scoped plain CSS. No LESS, Tailwind or UI library. Variables are named `--remco-<name>-*` and
+  always have a fallback.
+- Use the browser's own features first; add `gsap` only when it earns its place.
+- Content is in the server HTML and visible without JavaScript.
+- With reduced motion, show the content and skip the movement (`useReducedMotion`).
+- Frame loops go through `useRaf`, stop off-screen, and everything is cleaned up on unmount.
+- Under 3 ms per frame (`npm run measure <name>`).
 
 ## apps/docs
 
-The showcase/docs site. It's a full Nuxt 4 app with its own stack
-(Storyblok, Supabase, LESS, GSAP/Lenis) and its own conventions — see
-[apps/docs/CLAUDE.md](apps/docs/CLAUDE.md) and `apps/docs/.claude/skills/*`.
-Those skills are Nuxt/Storyblok/LESS-specific and intentionally live under
-`apps/docs/.claude/` rather than at the repo root, so they don't fire when
-editing framework-agnostic `packages/*` code.
+A Nuxt 4 app with its own stack (LESS, Storyblok, Supabase, GSAP, Lenis, Reka UI) and conventions:
+see [apps/docs/CLAUDE.md](apps/docs/CLAUDE.md) and `apps/docs/.claude/skills/*`. Those rules are for
+the docs site only, not for `library/`.
 
-## Commands (run from the repo root)
+## Commands (from the repo root)
 
 ```bash
-npm install         # installs + links every workspace
-npm run dev          # apps/docs dev server
-npm run build         # every workspace's own build script (--if-present)
-npm run lint          # every workspace's own lint script (--if-present)
-npm run typecheck     # every workspace's own typecheck script (--if-present)
+npm install
+npm run new <name>       # create an item
+npm run check [<name>]
+npm run measure <name>
+npm test
+npm run test:browser
+npm run dev              # docs site
+npm run lint
+npm run typecheck
+npm run build
 ```
 
-Package manager: **npm only** (workspaces), not pnpm or yarn.
+Package manager: **npm only** (workspaces).

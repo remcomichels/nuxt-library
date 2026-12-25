@@ -111,33 +111,3 @@
     }
   }
 }
-
-// The planned/"Soon" roadmap under "Components" — flat (no sub-items)
-// entries first, then categories that expand into their own sub-items (see
-// docsNav.ts). A little breathing room between every entry, with categories
-// getting extra space above so each one reads as its own set.
-.docs-sidebar-planned {
-  display: flex;
-  flex-direction: column;
-  gap: max(4px, @vw4);
-}
-
-// A planned category (e.g. "Text", "Charts") — a plain title sitting above
-// its sub-items, always visible (no expand/collapse). Sub-items render as
-// regular .is-soon rows, same as any flat item.
-.docs-sidebar-category {
-  margin-top: max(18px, @vw18);
-}
-
-.docs-sidebar-subheading {
-  // No horizontal padding/margin — aligns flush with .docs-sidebar-link's
-  // text, which cancels its own padding with an equal negative margin (see
-  // above) to net out at the same start position.
-  font-size: max(13px, @vw13);
-  font-weight: @semiBold;
-  // Regular case, not uppercase like .docs-sidebar-heading — that treatment
-  // is reserved for the top-level "Getting Started"/"Components" sections.
-  text-transform: none;
-  color: var(--docs-text-faint);
-  margin-bottom: max(4px, @vw4);
-}

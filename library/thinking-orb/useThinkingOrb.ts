@@ -6,10 +6,6 @@
 // 'auto'` via prefers-color-scheme, respects prefers-reduced-motion
 // (paints one still frame instead of animating), and pauses drawing while
 // the canvas is off-screen, the document is hidden, or `paused` is set.
-//
-// Framework-minimal on purpose: this only depends on Vue itself (refs,
-// watch, toValue). No Nuxt auto-imports, no VueUse — so the package stays
-// usable in any Vue 3 app, and installing it never pulls in anything else.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import type { MaybeRefOrGetter, Ref } from 'vue'

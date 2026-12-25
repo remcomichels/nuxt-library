@@ -24,8 +24,23 @@
     outline-offset: -2px;
   }
 
-  &.is-active {
+  &[data-state='active'] {
     color: var(--docs-text);
     border-bottom-color: var(--docs-text);
+  }
+}
+
+.docs-tabs-panel:focus-visible {
+  outline-offset: 6px;
+}
+
+// The stage a library item plays on. No overflow: hidden here, it would break
+// items that use position: sticky.
+.docs-demo {
+  margin: max(24px, @vw24) 0 max(48px, @vw48);
+
+  // Undo the site-wide pre-line, so demos look as they will elsewhere.
+  p {
+    white-space: normal;
   }
 }

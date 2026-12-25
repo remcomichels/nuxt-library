@@ -1,0 +1,23 @@
+{
+  "title": "Intro",
+  "category": "Page",
+  "description": "A cover over the whole screen that waits a moment and then slides away to show the page.",
+  "howItWorks": "The cover is part of the server HTML, so it is there from the first paint. A plain CSS animation holds it, slides it out and hides it, so it also leaves when JavaScript fails to load. Vue only listens for the end: it removes the cover and emits `done`, which is the moment to start your own animations. The methods `skip()` and `replay()` are available through a template ref.",
+  "useWhen": "Use it once, in app.vue, for a short branded start of a website. In app.vue it does not play again when visitors move between pages. Keep it short, because it delays the content. Don't use it for page transitions or as a loading screen: it does not wait for images or data.",
+  "dependencies": {},
+  "shared": [],
+  "slot": "Your logo",
+  "settings": [
+    { "name": "delay", "type": "number", "default": 0.3, "min": 0, "max": 3, "step": 0.1, "description": "How long the cover stays still before it moves, in seconds." },
+    { "name": "duration", "type": "number", "default": 1, "min": 0.2, "max": 3, "step": 0.1, "description": "How long the slide takes, in seconds." },
+    { "name": "direction", "type": "choice", "default": "up", "options": ["up", "down", "left", "right"], "description": "The side through which the cover leaves." },
+    { "name": "once", "type": "choice", "default": "load", "options": ["load", "session"], "description": "load plays it on every page load. session plays it only on the first page load, until the visitor closes the tab. It uses a small inline script, so the cover does not flash on later loads." },
+    { "name": "ease", "type": "advanced", "default": "cubic-bezier(0.76, 0, 0.24, 1)", "description": "The speed curve of the slide. Any CSS easing works. The default feels like power3.inOut in GSAP." },
+    { "name": "contained", "type": "advanced", "default": false, "description": "Cover the parent element instead of the whole screen. Give that parent position: relative." }
+  ],
+  "cssVariables": [
+    { "name": "--remco-intro-background", "default": "#0e0e0e", "description": "Background of the cover. Gradients and images work too." },
+    { "name": "--remco-intro-color", "default": "#f1f2ee", "description": "Text colour on the cover." },
+    { "name": "--remco-intro-z-index", "default": "9999", "description": "Raise it if something on your page sits above the cover." }
+  ]
+}

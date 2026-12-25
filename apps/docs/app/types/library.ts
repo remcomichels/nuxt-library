@@ -1,0 +1,28 @@
+/** The shape of `library/<name>/meta.json`; `npm run check` validates it. */
+export interface LibrarySetting {
+  name: string
+  /** advanced = documented, but without a control in the playground. */
+  type: 'number' | 'boolean' | 'choice' | 'color' | 'text' | 'advanced'
+  description: string
+  default?: unknown
+  min?: number
+  max?: number
+  step?: number
+  options?: string[]
+}
+
+export interface LibraryMeta {
+  title: string
+  category: string
+  description: string
+  howItWorks: string
+  useWhen: string
+  dependencies: Record<string, string>
+  shared: string[]
+  /** Example slot text for the usage snippet. */
+  slot?: string
+  settings: LibrarySetting[]
+  cssVariables: Array<{ name: string, default: string, description: string }>
+}
+
+export type LibraryValues = Record<string, unknown>

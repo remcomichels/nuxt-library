@@ -22,7 +22,7 @@ be easy to get wrong without knowing how this boilerplate is actually wired.
 
 ```
 app/
-├── app.vue                  # Root — initialises global useState only, renders <NuxtLayout />
+├── app.vue                  # Root — intro overlay and <NuxtLayout />
 ├── router.options.ts        # Router config (scroll behaviour etc.)
 ├── components/
 │   ├── *.vue                # Auto-imported as <NuxtXxx /> (Nuxt prefix applied)
@@ -67,10 +67,10 @@ server/
 `app/pages/[...slug].vue` handles every marketing/CMS URL via Storyblok. Do NOT create new
 top-level pages for CMS content — that still routes through the catch-all.
 
-The docs site (component library docs — introduction, installation, accessibility, and each
-`packages/*` component's doc page) is the exception: it is plain, code-driven Vue, not CMS
+The docs site (component library docs — introduction, installation, accessibility, and one generated page per
+`library/` item) is the exception: it is plain, code-driven Vue, not CMS
 content, and lives under `app/pages/docs/**` as real pages (e.g. `app/pages/docs/introduction.vue`,
-`app/pages/docs/components/thinking-orbs.vue`), using `definePageMeta({ layout: 'docs' })`. Nuxt's
+`app/pages/docs/components/[name].vue`), using `definePageMeta({ layout: 'docs' })`. Nuxt's
 router already prefers these specific routes over the `[...slug]` catch-all, so there's no
 conflict. `app/pages/index.vue` redirects `/` to `/docs/introduction`.
 
@@ -148,7 +148,7 @@ The key question is **scope of reuse**:
 | Pure function, no Vue state | ❌ | ❌ | ✅ |
 | Auto-imported by Nuxt | ✅ | ❌ (explicit import) | ✅ |
 
-- `useLetterAnimation`, `useInview`, `useMarquee` → `composables/` — reused across many Storyblok components
+- `useRaf`, `useReducedMotion` → `composables/` — reused across components and plugins
 - `useHeader` → `assets/js/components/header.ts` — only ever used by `header.vue`
 - `resolveStoryblokLink` → `utils/` — pure string transform, no Vue state
 
@@ -162,14 +162,7 @@ The supabase plugin is deliberately NOT `.client.ts` so the client is available 
 ### 7. Shared reactive state across components
 
 Use `useState` (Nuxt's SSR-safe global ref) for state that must be shared between
-unrelated components without a prop chain. Two built-in state keys:
-
-```ts
-const introComplete     = useState('introComplete', () => false)
-const pageTransitioning = useState('pageTransitioning', () => false)
-```
-
-Composables read these to know when it is safe to run animations. Do not pass these as props.
+unrelated components without a prop chain, such as `useState('docsSidebarOpen', () => false)`.
 
 ### 8. TypeScript types
 

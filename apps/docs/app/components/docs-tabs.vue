@@ -1,27 +1,21 @@
 <template>
-  <div class="docs-tabs" role="tablist">
-    <button
-      v-for="tab in tabs"
-      :key="tab"
-      type="button"
-      role="tab"
-      class="docs-tabs-btn"
-      :class="{ 'is-active': tab === modelValue }"
-      :aria-selected="tab === modelValue"
-      @click="$emit('update:modelValue', tab)"
-    >
-      {{ tab }}
-    </button>
-  </div>
+  <!-- One slot per tab; Reka handles arrow keys, focus and aria. -->
+  <TabsRoot v-model="active">
+    <TabsList class="docs-tabs">
+      <TabsTrigger v-for="tab in tabs" :key="tab.id" :value="tab.id" class="docs-tabs-btn">
+        {{ tab.label }}
+      </TabsTrigger>
+    </TabsList>
+    <TabsContent v-for="tab in tabs" :key="tab.id" :value="tab.id" class="docs-tabs-panel">
+      <slot :name="tab.id" />
+    </TabsContent>
+  </TabsRoot>
 </template>
 
 <script setup lang="ts">
-defineProps<{
-  tabs: string[]
-  modelValue: string
-}>()
+import { TabsContent, TabsList, TabsRoot, TabsTrigger } from 'reka-ui'
 
-defineEmits<{
-  'update:modelValue': [value: string]
-}>()
+const props = defineProps<{ tabs: Array<{ id: string, label: string }> }>()
+
+const active = ref(props.tabs[0]?.id)
 </script>

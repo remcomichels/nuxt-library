@@ -15,12 +15,18 @@
     text-align: left;
     padding: max(10px, @vw10) max(16px, @vw16);
     border-bottom: 1px solid var(--docs-border);
-    white-space: nowrap;
+    vertical-align: top;
   }
 
-  th:last-child,
+  // Long option lists wrap here instead of pushing the description away.
+  td:nth-child(2) {
+    min-width: max(110px, @vw110);
+    max-width: max(210px, @vw210);
+    overflow-wrap: break-word;
+  }
+
   td:last-child {
-    white-space: normal;
+    min-width: max(220px, @vw220);
   }
 
   th {

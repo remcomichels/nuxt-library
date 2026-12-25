@@ -4,8 +4,7 @@
   "type": "module",
   "description": "A personal library of Vue components, copied into websites with `remco add`, plus the docs site that shows them.",
   "workspaces": [
-    "apps/*",
-    "packages/*"
+    "apps/*"
   ],
   "scripts": {
     "dev": "npm run dev --workspace apps/docs",

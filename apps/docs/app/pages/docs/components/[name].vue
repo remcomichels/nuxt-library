@@ -1,0 +1,85 @@
+<script setup lang="ts">
+definePageMeta({ layout: 'docs' })
+
+const route = useRoute()
+const item = LIBRARY.find(({ name }) => name === route.params.name)
+if (!item) throw createError({ status: 404, statusText: 'This component does not exist', fatal: true })
+
+const { name, meta } = item
+const dependencies = Object.keys(meta.dependencies)
+
+useSeoMeta({ title: `${meta.title} | remco/ui`, description: meta.description })
+
+const tabs = [
+  { id: 'preview', label: 'Preview' },
+  { id: 'usage', label: 'Install & Usage' },
+  { id: 'settings', label: 'Settings' },
+  { id: 'playground', label: 'Playground' },
+]
+
+const settingRows = meta.settings.map(setting => ({
+  name: setting.name,
+  type: setting.type === 'choice' ? setting.options!.join(' | ') : setting.type,
+  default: setting.default === undefined || setting.default === null ? undefined : String(setting.default),
+  description: setting.description,
+}))
+const variableRows = meta.cssVariables.map(variable => ({ ...variable, type: 'CSS value' }))
+const variableCode = `:root {\n${meta.cssVariables.map(variable => `  ${variable.name}: ${variable.default};`).join('\n')}\n}`
+</script>
+
+<template>
+  <div>
+    <div class="docs-content">
+      <p class="docs-eyebrow">{{ meta.category }}</p>
+      <h1>{{ meta.title }}</h1>
+      <p class="docs-lead">{{ meta.description }}</p>
+    </div>
+
+    <NuxtDocsTabs :tabs="tabs">
+      <template #preview>
+        <!-- Outside .docs-content, so the docs' text styles don't reach the demo. -->
+        <div class="docs-demo"><component :is="item.demo" /></div>
+        <div class="docs-content">
+          <h2>How it works</h2>
+          <p>{{ meta.howItWorks }}</p>
+          <h2>When to use it</h2>
+          <p>{{ meta.useWhen }}</p>
+        </div>
+      </template>
+
+      <template #usage>
+        <div class="docs-content">
+          <h2>Add it to a website</h2>
+          <p>Run this in the root of the website:</p>
+          <NuxtDocsCodeBlock :code="`remco add ${name}`" label="Terminal" />
+          <p>
+            The files appear in <code>app/components/remco/{{ name }}</code> and are yours to edit.
+            <template v-if="dependencies.length > 0">
+              It also installs <code>{{ dependencies.join(', ') }}</code> if the website doesn't have it yet.
+            </template>
+          </p>
+          <h2>Use it</h2>
+          <p>No import needed in Nuxt:</p>
+          <NuxtDocsCodeBlock :code="usageSnippet(name, meta, {})" label="app.vue" />
+        </div>
+      </template>
+
+      <template #settings>
+        <div class="docs-content">
+          <NuxtDocsPropsTable v-if="settingRows.length > 0" :rows="settingRows" />
+          <p v-else>This component has no settings.</p>
+          <template v-if="variableRows.length > 0">
+            <h2>CSS variables</h2>
+            <p>Set these in your own CSS, for the whole site or for one element:</p>
+            <NuxtDocsPropsTable :rows="variableRows" />
+            <NuxtDocsCodeBlock :code="variableCode" label="CSS" />
+          </template>
+        </div>
+      </template>
+
+      <template #playground>
+        <NuxtDocsPlayground :item="item" />
+      </template>
+    </NuxtDocsTabs>
+  </div>
+</template>

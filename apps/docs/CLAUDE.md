@@ -1,4 +1,9 @@
-# Nuxt 4 Boilerplate
+# Docs site
+
+Shows every component in `library/` (repo root). `app/utils/library.ts` finds them, and
+`app/pages/docs/components/[name].vue` builds each page from the item's `meta.json` and `demo.vue`.
+Adding an item needs no change here. Reka UI is for this site's own tabs and controls only.
+The site is built on this boilerplate:
 
 Nuxt 4 starter with Storyblok as the CMS, Supabase for auth/database, a LESS design system with
 viewport-unit constants, GSAP + Lenis for animations, and `@nuxtjs/seo` for SEO and sitemap.
@@ -24,6 +29,7 @@ app/
   composables/         # Shared Vue composables
   assets/less/         # LESS design system (main.less is the entry point)
   assets/js/components/# Per-component TS logic (when script gets complex)
+  pages/docs/          # Docs pages; components/[name].vue is generated from library/
   pages/[...slug].vue  # Catch-all route — all CMS pages render here
   plugins/             # $gsap, $lenis, $supabase — client-side only
   types/storyblok.ts   # Shared Storyblok blok interfaces
@@ -39,7 +45,7 @@ These fire automatically when relevant — read them before writing code in thei
 - **`code-structure-conventions`** — where files live, import rules, when to use composables vs component TS
 - **`less-design-system`** — vw constants, design tokens, mixins, responsive breakpoints
 - **`storyblok-patterns`** — block components, v-editable, rich text, multilink, config story fetching
-- **`animation-patterns`** — GSAP/ScrollTrigger composables, Lenis, cleanup lifecycle, state gating
+- **`animation-patterns`** — library components first, GSAP/ScrollTrigger, Lenis, cleanup
 - **`page-and-seo-patterns`** — `useSeoMeta`, `[...slug].vue` fetch flow, sitemap, robots, draft mode
 - **`component-creation`** — scaffold a new regular component or Storyblok block end-to-end
 - **`image-and-media-patterns`** — `<NuxtAppImage>`, SVG bypass, alt fallback chain, sizes strings

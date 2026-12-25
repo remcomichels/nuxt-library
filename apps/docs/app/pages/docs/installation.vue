@@ -3,17 +3,22 @@ definePageMeta({ layout: 'docs' })
 
 useSeoMeta({
   title: 'Installation | remco/ui',
-  description: 'How to install and use components from the library — one npm install per package, Vue 3 as the only peer dependency.',
+  description: 'Set up the remco command once, then add any component to a Nuxt website.',
 })
 
-const installCode = 'npm install @remco/thinking-orbs'
-const usageCode = `<script setup lang="ts">
-import { ThinkingOrb } from '@remco/thinking-orbs'
-</` + `script>
-
-<template>
-  <ThinkingOrb state="searching" :size="64" />
-</template>`
+const setupCode = `cd path/to/nuxt-library
+npm install
+npm link`
+const addCode = `cd path/to/my-website
+remco list
+remco add marquee`
+const filesCode = `my-website/
+  app/components/remco/
+    marquee/Marquee.vue
+    _shared/useRaf.ts`
+const viteCode = `<script setup lang="ts">
+import Marquee from '@/components/remco/marquee/Marquee.vue'
+</` + `script>`
 </script>
 
 <template>
@@ -21,28 +26,29 @@ import { ThinkingOrb } from '@remco/thinking-orbs'
     <p class="docs-eyebrow">Getting Started</p>
     <h1>Installation</h1>
     <p class="docs-lead">
-      Every component is its own npm package — install only the ones you use.
+      Set up the <code>remco</code> command once per computer. A website itself needs no setup.
     </p>
 
-    <h2>Requirements</h2>
-    <ul>
-      <li>Vue 3.3 or later</li>
-      <li>npm (this repo's own tooling; the packages themselves work with any package manager)</li>
-    </ul>
+    <h2>Once per computer</h2>
+    <p>This makes the command available in every folder:</p>
+    <NuxtDocsCodeBlock :code="setupCode" label="Terminal" />
 
-    <h2>Install a package</h2>
-    <p>Pick a component and install it directly — for example, Thinking Orbs:</p>
-    <NuxtDocsCodeBlock :code="installCode" label="Terminal" />
+    <h2>In a website</h2>
+    <p>Go to the root of the website, see what there is, and add what you need:</p>
+    <NuxtDocsCodeBlock :code="addCode" label="Terminal" />
+    <p>The component is now part of your website, with the small helpers it uses:</p>
+    <NuxtDocsCodeBlock :code="filesCode" label="Result" />
+    <p>If a component needs a package such as GSAP, the command installs it too.</p>
 
-    <h2>Use it</h2>
-    <p>Import the component and drop it in a template like any other Vue component:</p>
-    <NuxtDocsCodeBlock :code="usageCode" label="app.vue" />
-
-    <h2>That's it</h2>
+    <h2>Getting a newer version</h2>
     <p>
-      No global CSS to import, no build-tool plugin to configure — <code>vue</code> is the only
-      peer dependency. See <NuxtLink to="/docs/components/thinking-orbs">Thinking Orbs</NuxtLink>
-      for the full prop reference and a live playground.
+      Run the same command again. If your copy differs from the library, it lists the files and
+      changes nothing. Add <code>--force</code> to replace them. That also replaces your own edits,
+      so commit your work first.
     </p>
+
+    <h2>Without Nuxt</h2>
+    <p>The components work in any Vue 3 project. Import them yourself:</p>
+    <NuxtDocsCodeBlock :code="viteCode" label="App.vue" />
   </div>
 </template>
