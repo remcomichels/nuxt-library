@@ -1,0 +1,20 @@
+{
+  "title": "Marquee",
+  "category": "Motion",
+  "description": "An endless moving strip of text, logos or images that reacts to scrolling.",
+  "howItWorks": "Your content is repeated until it fills the container, plus one extra copy. The whole strip slides sideways. After exactly one copy it jumps back, and because all copies look the same you don't see the jump. The scroll speed is measured every frame and added to the marquee speed, and every change of speed is eased.",
+  "useWhen": "Use it for a line of large text, client logos or small images that add energy between sections. Don't use it for text that people must read, or for buttons and forms: the copies can't be clicked. For links, turn on pauseOnHover.",
+  "dependencies": {},
+  "shared": ["useRaf", "useReducedMotion"],
+  "slot": "Design, motion and code",
+  "settings": [
+    { "name": "speed", "type": "number", "default": 20, "description": "Speed in pixels per second when nobody scrolls.", "min": 0, "max": 400, "step": 5 },
+    { "name": "direction", "type": "choice", "default": "left", "description": "The side it moves to.", "options": ["left", "right"] },
+    { "name": "scrollBoost", "type": "number", "default": 8, "description": "How many times faster it can go while the visitor scrolls. 1 turns this off.", "min": 1, "max": 20, "step": 0.5 },
+    { "name": "flipOnScroll", "type": "boolean", "default": true, "description": "Scrolling up turns the marquee around. Scrolling down turns it back." },
+    { "name": "pauseOnHover", "type": "boolean", "default": false, "description": "Slows down to a stop while the mouse is on it." }
+  ],
+  "cssVariables": [
+    { "name": "--remco-marquee-gap", "default": "2rem", "description": "Space between the items, and between the copies. Every direct child in the slot is one item, so put mixed text in one span." }
+  ]
+}
