@@ -1,0 +1,23 @@
+{
+  "title": "Video scrub",
+  "category": "Scroll",
+  "description": "A video that plays forward and backward as the visitor scrolls, and stays in view while it does.",
+  "howItWorks": "The outer block is taller than the screen and the video inside is `position: sticky`, so it stays in place while the block scrolls past. How far the block has scrolled, from 0 to 1, becomes the playback time of the video. The next jump in time only starts when the previous one is ready, so the picture never freezes. Make the video ready with: `ffmpeg -i in.mp4 -an -vf scale=1920:-2 -c:v libx264 -crf 23 -g 5 -pix_fmt yuv420p -movflags +faststart out.mp4`",
+  "useWhen": "Use it for a short clip of 3 to 10 seconds that tells something step by step, such as a product that turns or opens. The video needs many keyframes (complete pictures, here one in every 5 frames), or scrolling looks jerky. Don't use it for long films or video with sound. It can't stay in view inside a parent with `overflow: hidden`; use `overflow: clip` there.",
+  "dependencies": {},
+  "shared": ["useRaf", "useReducedMotion"],
+  "slot": "Text on top of the video",
+  "settings": [
+    { "name": "src", "type": "text", "default": "", "description": "Address of the video file, such as /film.mp4." },
+    { "name": "poster", "type": "text", "default": "", "description": "Image shown until the video has loaded, and to visitors who asked for less motion. The first frame of the video works best." },
+    { "name": "length", "type": "number", "default": 2, "description": "How many screen heights of scrolling the video takes. Higher is slower.", "min": 0.5, "max": 6, "step": 0.5 },
+    { "name": "smoothing", "type": "number", "default": 0.2, "description": "Seconds the video needs to catch up with the scrolling. 0 follows exactly; use that together with Lenis.", "min": 0, "max": 2, "step": 0.05 },
+    { "name": "label", "type": "text", "default": "", "description": "Describes the video to screen readers. Leave it empty when the video is only decoration." }
+  ],
+  "cssVariables": [
+    { "name": "--remco-video-scrub-height", "default": "100vh", "description": "Height of the video while it stays in view." },
+    { "name": "--remco-video-scrub-top", "default": "0px", "description": "Distance from the top of the screen, for example the height of a fixed header." },
+    { "name": "--remco-video-scrub-fit", "default": "cover", "description": "cover fills the block and crops the video; contain shows all of it." },
+    { "name": "--remco-video-scrub-radius", "default": "0", "description": "Rounded corners of the video." }
+  ]
+}
