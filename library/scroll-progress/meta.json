@@ -1,0 +1,22 @@
+{
+  "title": "Scroll progress",
+  "category": "Scroll",
+  "description": "A thin bar on the edge of the screen that shows how far you have scrolled, in the whole page or in one piece of content.",
+  "howItWorks": "On every scroll, the component compares its content with an invisible line across the screen, the reading line. The bar is empty when the top of the content reaches that line, and full when the bottom does. If the content has no height, or there is none, it follows the whole page instead. The bar is stretched with scaleX and glides to its new value; the same value goes to the slot as progress, from 0 to 1.",
+  "useWhen": "Use it for long texts, such as articles, cases and guides, where people want to know how much is left. Don't use it on short pages. It follows the scroll of the page, not of a box that scrolls by itself. Don't place it inside an element with a transform or filter: the bar then sticks to that element instead of the screen.",
+  "dependencies": {},
+  "shared": ["useRaf", "useReducedMotion"],
+  "slot": "Your article",
+  "settings": [
+    { "name": "position", "type": "choice", "default": "top", "options": ["top", "bottom"], "description": "The edge of the screen where the bar sits." },
+    { "name": "smoothing", "type": "number", "default": 0.3, "min": 0, "max": 2, "step": 0.05, "description": "Seconds the bar needs to catch up with your scrolling. 0 means no delay." },
+    { "name": "readingLine", "type": "number", "default": 50, "min": 0, "max": 100, "step": 5, "description": "Where on the screen content counts as read: 0 is the top, 50 the middle, 100 the bottom. Only used when there is content." },
+    { "name": "showBar", "type": "boolean", "default": true, "description": "Shows the bar. Turn it off to draw your own version with the progress value from the slot." }
+  ],
+  "cssVariables": [
+    { "name": "--remco-scroll-progress-size", "default": "3px", "description": "Thickness of the bar." },
+    { "name": "--remco-scroll-progress-color", "default": "currentColor", "description": "Colour of the filled part. A gradient also works." },
+    { "name": "--remco-scroll-progress-track", "default": "transparent", "description": "Colour behind the bar, over the full width." },
+    { "name": "--remco-scroll-progress-layer", "default": "50", "description": "The z-index of the bar. Raise it if your header covers the bar." }
+  ]
+}
