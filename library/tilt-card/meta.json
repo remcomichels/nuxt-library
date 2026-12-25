@@ -1,0 +1,20 @@
+{
+  "title": "Tilt card",
+  "category": "Pointer",
+  "description": "A card that leans towards the mouse in 3D, with a soft light that follows along.",
+  "howItWorks": "An outer box stays still and measures where the pointer is. The card inside it turns towards that point, and each frame closes part of the remaining distance, so it moves smoothly. When the card has arrived, the frame loop stops. To let parts float above the card, give the first element in the slot transform-style: preserve-3d and give its children a translateZ().",
+  "useWhen": "Use it for a few cards that deserve attention, such as projects, products or tickets. Don't use it for long text, forms or a page full of cards. It does nothing on touch screens, so never hide information behind it.",
+  "dependencies": {},
+  "shared": ["useRaf", "useReducedMotion"],
+  "slot": "Your card",
+  "settings": [
+    { "name": "max", "type": "number", "default": 12, "min": 0, "max": 30, "step": 1, "description": "How many degrees the card leans when the pointer is at its edge." },
+    { "name": "perspective", "type": "number", "default": 1000, "min": 300, "max": 2000, "step": 50, "description": "Distance to the viewer in pixels. A lower number gives a stronger 3D effect." },
+    { "name": "scale", "type": "number", "default": 1.02, "min": 0.9, "max": 1.2, "step": 0.01, "description": "Size of the card while the pointer is on it. 1 keeps it the same." },
+    { "name": "smoothing", "type": "number", "default": 0.1, "min": 0, "max": 0.6, "step": 0.01, "description": "How far the card trails behind the pointer, in seconds. Higher is slower and softer, 0 follows exactly." },
+    { "name": "glare", "type": "number", "default": 0.2, "min": 0, "max": 1, "step": 0.05, "description": "Strength of the light that follows the pointer. 0 turns it off." }
+  ],
+  "cssVariables": [
+    { "name": "--remco-tilt-card-glare", "default": "#fff", "description": "Colour of the light." }
+  ]
+}
