@@ -38,9 +38,14 @@
 // items that use position: sticky.
 .docs-demo {
   margin: max(24px, @vw24) 0 max(48px, @vw48);
+}
 
-  // Undo the site-wide pre-line, so demos look as they will elsewhere.
-  p {
-    white-space: normal;
-  }
+// Undo this site's own text styles, so demos look as they will elsewhere.
+// :where() keeps these as weak as the rules they undo, so a demo's CSS wins.
+:where(.docs-demo) p {
+  white-space: normal;
+}
+
+:where(.docs-demo) :is(h1, h2, h3, h4, h5, h6) {
+  color: inherit;
 }
