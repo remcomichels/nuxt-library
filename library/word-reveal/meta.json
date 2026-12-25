@@ -1,0 +1,19 @@
+{
+  "title": "Word reveal",
+  "category": "Text",
+  "description": "Text that appears word by word when it scrolls into view.",
+  "howItWorks": "GSAP SplitText splits a copy of your text into words. Each word starts lower, rotated and transparent, and moves to its place one after the other. The real text stays in the page for screen readers and links, but is invisible during the reveal. When the last word is in place, the copy is removed and you see the real text again, so it wraps normally at every window size.",
+  "useWhen": "Use it for headings and short statements. For a paragraph, use a small stagger such as 0.05. Don't use it for long articles or for text that people need immediately.",
+  "dependencies": { "gsap": "^3.14.2" },
+  "shared": ["useReducedMotion"],
+  "slot": "Good work takes its time",
+  "settings": [
+    { "name": "tag", "type": "choice", "default": "p", "options": ["h1", "h2", "h3", "p", "span"], "description": "The HTML element around the text. Choose the heading level that fits your page." },
+    { "name": "duration", "type": "number", "default": 0.9, "min": 0.1, "max": 3, "step": 0.1, "description": "How long one word moves, in seconds." },
+    { "name": "stagger", "type": "number", "default": 0.3, "min": 0, "max": 0.6, "step": 0.01, "description": "Time between two words, in seconds. In a long text it becomes shorter, so the last word starts within 4 seconds." },
+    { "name": "offset", "type": "number", "default": 20, "min": -100, "max": 100, "step": 1, "description": "How far below its place a word starts, in pixels. A negative number starts above it." },
+    { "name": "rotate", "type": "number", "default": 5, "min": -45, "max": 45, "step": 1, "description": "How much a word is rotated at the start, in degrees." },
+    { "name": "start", "type": "text", "default": "top 90%", "description": "When the reveal starts, as a ScrollTrigger position. \"top 90%\" means: when the top of the text is at 90% of the window height." }
+  ],
+  "cssVariables": []
+}
