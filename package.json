@@ -12,10 +12,23 @@
     "build": "npm run build --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
     "lint:fix": "npm run lint:fix --workspaces --if-present",
-    "typecheck": "npm run typecheck --workspaces --if-present",
-    "test": "node --test tests/*.test.mjs"
+    "typecheck": "vue-tsc --noEmit -p library/tsconfig.json && npm run typecheck --workspaces --if-present",
+    "test": "node --test tests/*.test.mjs",
+    "check": "node scripts/check.mjs",
+    "new": "node scripts/new.mjs",
+    "measure": "node scripts/measure.mjs",
+    "test:browser": "node --test --test-concurrency=3 tests/browser/*.test.mjs"
   },
   "bin": {
     "remco": "./bin/remco.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1",
+    "@vitejs/plugin-vue": "^6.0.8",
+    "vite": "^8.2.2",
+    "vue": "^3.5.42",
+    "vue-tsc": "^3.3.11",
+    "typescript": "^6.0.3",
+    "gsap": "^3.15.0"
   }
 }

@@ -1,11 +1,8 @@
 name: CI
 
-# Runs on every push to main and on every pull request, so broken lint,
-# types, or a broken package build are caught automatically before they're
-# merged. This is an npm-workspaces monorepo (apps/docs + packages/*) — one
-# `npm ci` at the repo root installs every workspace, then lint/typecheck/
-# build run in whichever workspaces define that script (--if-present), so
-# adding a new package under packages/* picks up CI automatically.
+# Runs on every push to main and on every pull request: lint and types for the
+# docs app (which imports every library item's demo), then the tests and the
+# library check. A new folder under library/ is picked up automatically.
 on:
   push:
     branches: [main]
@@ -19,7 +16,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
 
       # Installs every workspace and runs each one's own postinstall (e.g.
@@ -34,8 +31,11 @@ jobs:
       - name: Type check
         run: npm run typecheck
 
-      - name: Build packages
-        run: npm run build --workspace packages/thinking-orbs
+      - name: Test the remco command and scripts
+        run: npm test
+
+      - name: Check every library item
+        run: npm run check
 
       # Optional — uncomment to also verify the docs app compiles.
       # Add any build-time env as repo secrets first.

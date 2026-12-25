@@ -24,3 +24,8 @@ export function filesToCopy(root, name) {
   const shared = (meta.shared ?? []).map(helper => join(SHARED, `${helper}.ts`))
   return [...own, ...shared].map(path => ({ from: join(root, path), to: join('app/components/remco', path) }))
 }
+
+/** `tilt-card` → `TiltCard`, the name of its component file. */
+export function pascalCase(name) {
+  return name.split('-').map(part => part.charAt(0).toUpperCase() + part.slice(1)).join('')
+}
