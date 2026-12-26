@@ -58,8 +58,12 @@ function layout(): void {
   const elements = [...root.value.children].filter(child => child instanceof HTMLElement)
   const heights = elements.map(element => element.offsetHeight)
   const pileHeight = Math.max(0, ...heights.map((height, index) => index * props.offset + height))
-  // A pile too tall to centre stays at the top.
-  pileTop = props.position === 'center' ? Math.max(props.top, (screen - pileHeight) / 2) : props.top
+  // A pile too tall to centre stays at the top. A list that starts above the middle
+  // piles up where it starts, otherwise the cards are pushed down before any scrolling.
+  const listTop = root.value.getBoundingClientRect().top + window.scrollY
+  pileTop = props.position === 'center'
+    ? Math.max(props.top, Math.min(listTop, (screen - pileHeight) / 2))
+    : props.top
 
   let flow = 0
   cards = elements.map((element, index) => {
@@ -144,6 +148,8 @@ function start(list: HTMLElement): void {
   const observeSizes = () => {
     sizes.disconnect()
     for (const child of list.children) sizes.observe(child)
+    // Content above the list can move it.
+    sizes.observe(document.body)
     layout()
     setRunning(removeFrame !== undefined)
   }

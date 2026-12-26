@@ -82,6 +82,23 @@ test('a centred pile follows the screen height and never goes above top', async 
   }
 })
 
+test('a list high on the page is not pushed down to the middle', async () => {
+  const spacer = height => page.evaluate((value) => { document.querySelector('main').previousElementSibling.style.height = value }, height)
+  await page.evaluate(() => remco.set({}))
+  try {
+    // The content above can also change later, so without touching the cards.
+    await spacer('120px')
+    await page.waitForFunction(root => document.querySelector(root).children[0].style.top === '120px', ROOT, { timeout: 5000 })
+    const [first, second] = await cards()
+    assert.equal(first.top, 120)
+    assert.equal(second.top - first.bottom, 24)
+  }
+  finally {
+    await spacer('120vh')
+  }
+  await page.waitForFunction(root => document.querySelector(root).children[0].style.top === '196px', ROOT, { timeout: 5000 })
+})
+
 test('the finished pile leaves the screen as one', async () => {
   await scrollToPile()
   await page.waitForFunction(firstIsShrunk, ROOT)
