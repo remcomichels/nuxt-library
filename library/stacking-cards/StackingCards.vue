@@ -4,7 +4,9 @@ import { useRaf } from '../_shared/useRaf'
 import { useReducedMotion } from '../_shared/useReducedMotion'
 
 const props = withDefaults(defineProps<{
-  /** Distance between the top of the screen and the first stuck card, in px. */
+  /** Where the cards pile up: in the middle of the screen or at the top. */
+  position?: 'center' | 'top'
+  /** Smallest distance between the top of the screen and the pile, in px. */
   top?: number
   /** How much of each earlier card stays visible, in px. */
   offset?: number
@@ -17,6 +19,7 @@ const props = withDefaults(defineProps<{
   /** Degrees a covered card twists, alternating left and right. */
   rotateZ?: number
 }>(), {
+  position: 'center',
   top: 80,
   offset: 16,
   gap: 24,
@@ -39,6 +42,8 @@ const { reduced } = useReducedMotion()
 const raf = useRaf()
 
 let cards: Card[] = []
+/** Distance from the top of the screen to the first stuck card. */
+let pileTop = 0
 let lastTop: number | undefined
 let removeFrame: (() => void) | undefined
 let stop: (() => void) | undefined
@@ -50,16 +55,20 @@ function layout(): void {
   if (!root.value) return
   // clientHeight, unlike innerHeight, stays the same when a phone hides its address bar.
   const screen = document.documentElement.clientHeight
+  const elements = [...root.value.children].filter(child => child instanceof HTMLElement)
+  const heights = elements.map(element => element.offsetHeight)
+  const pileHeight = Math.max(0, ...heights.map((height, index) => index * props.offset + height))
+  // A pile too tall to centre stays at the top.
+  pileTop = props.position === 'center' ? Math.max(props.top, (screen - pileHeight) / 2) : props.top
+
   let flow = 0
-  cards = [...root.value.children]
-    .filter(child => child instanceof HTMLElement)
-    .map((element, index) => {
-      const height = element.offsetHeight
-      // A card that doesn't fit sticks later, when its bottom edge is in view.
-      const card = { element, height, flow, stick: Math.min(props.top + index * props.offset, screen - height) }
-      flow += height + props.gap
-      return card
-    })
+  cards = elements.map((element, index) => {
+    const height = heights[index]!
+    // A card that doesn't fit sticks later, when its bottom edge is in view.
+    const card = { element, height, flow, stick: Math.min(pileTop + index * props.offset, screen - height) }
+    flow += height + props.gap
+    return card
+  })
 
   // A sticky card lets go when its bottom margin reaches the end of the list.
   // These margins make all cards let go together; the negative one on the next
@@ -107,7 +116,7 @@ function paint({ element, stick }: Card, index: number, covered: number): void {
   }
   const twist = props.rotateZ * clamp(covered) * (index % 2 === 0 ? 1 : -1)
   // Shrink towards the visible top edge, which is lower down on very tall cards.
-  style.transformOrigin = `50% ${props.top + index * props.offset - stick}px`
+  style.transformOrigin = `50% ${pileTop + index * props.offset - stick}px`
   style.transform = `rotate(${twist}deg) scale(${props.scale ** covered})`
   style.filter = props.dim > 0 ? `brightness(${(1 - props.dim) ** covered})` : ''
 }

@@ -1,14 +1,15 @@
 {
   "title": "Stacking cards",
   "category": "Gallery",
-  "description": "A list of cards that stick to the top of the screen and pile up on each other while you scroll.",
-  "howItWorks": "Every direct child in the slot is a card. The browser holds the cards in place with CSS position: sticky, and each card sticks a little lower than the one before it. A small script then looks how far the later cards cover a card, and makes it smaller and darker by that amount. A card that is taller than the screen first scrolls to its end and then sticks, so all of it can be read.",
+  "description": "A list of cards that stick in the middle of the screen and pile up on each other while you scroll.",
+  "howItWorks": "Every direct child in the slot is a card. The browser holds the cards in place with CSS position: sticky, and each card sticks a little lower than the one before it. The pile sits in the middle of the screen, or at the top when it is too tall for that. A small script then looks how far the later cards cover a card, and makes it smaller and darker by that amount. A card that is taller than the screen first scrolls to its end and then sticks, so all of it can be read.",
   "useWhen": "Use it for three to six cards that each deserve attention, such as projects, services or steps. Don't use it for long lists, or for cards that people want to compare side by side. No parent of this component may have overflow: hidden, auto or scroll, because then the cards don't stick. Use overflow: clip on the parent instead. Cards look best with a solid background and about the same height. The component sets position, top, vertical margin, transform and filter on the cards, so put your own hover effects on an element inside the card.",
   "dependencies": {},
   "shared": ["useRaf", "useReducedMotion"],
   "slot": "<article>First card</article>\n<article>Second card</article>\n<article>Third card</article>",
   "settings": [
-    { "name": "top", "type": "number", "default": 80, "min": 0, "max": 240, "step": 4, "description": "Distance from the top of the screen where the first card sticks, in pixels. Make it larger than a fixed header." },
+    { "name": "position", "type": "choice", "default": "center", "options": ["center", "top"], "description": "Where the cards pile up. center is the middle of the screen, so cards start stacking sooner. top is the distance set with top." },
+    { "name": "top", "type": "number", "default": 80, "min": 0, "max": 240, "step": 4, "description": "The pile never gets closer to the top of the screen than this, in pixels. Make it larger than a fixed header." },
     { "name": "offset", "type": "number", "default": 16, "min": 0, "max": 60, "step": 1, "description": "How much of each earlier card stays visible above the next one, in pixels." },
     { "name": "gap", "type": "number", "default": 24, "min": 0, "max": 400, "step": 4, "description": "Space between the cards before they stack, in pixels. More space gives more time to read each card." },
     { "name": "scale", "type": "number", "default": 0.94, "min": 0.7, "max": 1, "step": 0.01, "description": "Size of a card when one card lies on top of it. Every next card makes it smaller again by the same amount. 1 means no shrinking." },

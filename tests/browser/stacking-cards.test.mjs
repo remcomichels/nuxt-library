@@ -3,7 +3,8 @@ import { after, before, beforeEach, test } from 'node:test'
 import { openItem, renderOnServer } from '../../scripts/browser.mjs'
 
 const ROOT = '.remco-stacking-cards'
-const DEFAULTS = { top: 80, offset: 16, gap: 24 }
+// Most tests use fixed places on the screen, so they pile up at the top.
+const DEFAULTS = { position: 'top', top: 80, offset: 16, gap: 24 }
 
 let item
 let page
@@ -56,6 +57,31 @@ test('cards pile up, each a little lower, with covered cards smaller and darker'
   assert.equal(pile.at(-1).filter, 'none')
 })
 
+test('without settings the pile forms in the middle of the screen', async () => {
+  await page.evaluate(() => remco.set({}))
+  // Four cards of 460px, each 16px lower: 508px on a screen of 900px.
+  await page.waitForFunction(root => document.querySelector(root).children[0].style.top === '196px', ROOT, { timeout: 5000 })
+  await scrollToPile()
+  await page.waitForFunction(firstIsShrunk, ROOT)
+  const pile = await cards()
+  const above = pile[0].top
+  const below = 900 - pile.at(-1).bottom
+  assert.ok(Math.abs(above - below) < 2, `${above}px above and ${below}px below the pile`)
+})
+
+test('a centred pile follows the screen height and never goes above top', async () => {
+  await page.evaluate(() => remco.set({ position: 'center', top: 80 }))
+  try {
+    await page.setViewportSize({ width: 1440, height: 1200 })
+    await page.waitForFunction(root => document.querySelector(root).children[0].style.top === '346px', ROOT, { timeout: 5000 })
+    await page.setViewportSize({ width: 1440, height: 600 })
+    await page.waitForFunction(root => document.querySelector(root).children[0].style.top === '80px', ROOT)
+  }
+  finally {
+    await page.setViewportSize({ width: 1440, height: 900 })
+  }
+})
+
 test('the finished pile leaves the screen as one', async () => {
   await scrollToPile()
   await page.waitForFunction(firstIsShrunk, ROOT)
@@ -67,7 +93,7 @@ test('the finished pile leaves the screen as one', async () => {
 
 test('settings respond while the page is open', async () => {
   await scrollToPile()
-  await page.evaluate(() => remco.set({ top: 40, offset: 30, scale: 1, dim: 0 }))
+  await page.evaluate(() => remco.set({ position: 'top', top: 40, offset: 30, scale: 1, dim: 0 }))
   await page.waitForFunction(root => document.querySelector(root).children[1].style.top === '70px', ROOT)
   await page.waitForFunction(root => getComputedStyle(document.querySelector(root).children[0]).filter === 'none', ROOT)
   const [first, second] = await cards()
