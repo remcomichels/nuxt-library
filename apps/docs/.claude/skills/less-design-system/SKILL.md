@@ -56,6 +56,10 @@ or `2.777778vw` is wrong — find or use the constant.
 The full constant table is in `references/tokens.md`. Available range: `@vw1` through `@vw300`
 at all three breakpoints.
 
+Sizes without a suffix stop growing at `@max-screen` (1440px, top of `_constants.less`), so large
+screens get the 1440px design, centred. Change that one number to scale large screens. For a negative
+size write `calc(-1 * @vw40)`: `-@vw40` doesn't compile.
+
 ### Responsive pattern
 
 Write the baseline styles first, then override inside media queries using the matching suffix:
@@ -218,7 +222,7 @@ writing `transition:` by hand.
 Do not re-declare these in component styles — they're global:
 
 - CSS reset (via `_reset.less`)
-- `body`: font-family `@body`, font-size `clamp(16px, 1.2vw, 21px)`, color `@text`, background `@background`
+- `body`: font-family `@body`, font-size `clamp(16px, 1.2vw, 0.012 * @max-screen)`, color `@text`, background `@background`
 - `h1–h6`: font-family `@heading`, color `@title`, line-height 1.2
 - `h1` font-size: `clamp(2rem, @vw64, 4rem)`
 - `p`: white-space `pre-line`, line-height 1.4

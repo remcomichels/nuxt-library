@@ -123,7 +123,7 @@ Available range: `@vw1` through `@vw300` at all three breakpoints.
 
 ### How the math works
 
-`@vw40` = `40 / 1440 * 100vw` = `2.778vw`  
+`@vw40` = `40 / 1440 * 100vw` = `2.778vw`, at most `40px` (see `@max-screen`)  
 `@vw40-1080` = `40 / 1080 * 100vw` = `3.704vw`  
 `@vw40-580` = `40 / 580 * 100vw` = `6.897vw`
 

@@ -31,8 +31,9 @@
   // everything on the page lives inside one consistent frame. One variable,
   // three consumers (docs-topbar.less, and .docs-body/.docs-main below) —
   // change it here and all three stay in sync. Dialed down twice now from
-  // an initial @vw300.
-  --docs-gutter: @vw220;
+  // an initial @vw300. Past @max-screen the extra width is split over both
+  // sides, so the page stays centred.
+  --docs-gutter: calc(@vw220 + max(0px, (100vw - @max-screen) / 2));
   // Gap between the sidebar and .docs-main next to it — also read by
   // .docs-main's bottom fade below, so its left edge lines up with where
   // the sidebar actually ends.
@@ -108,7 +109,7 @@
   // computed with the same N/1440*100vw formula those constants use, capped
   // with clamp() the same way @row-gap/@column-gap already are in
   // _variables.less — this is a content measure, not a UI element size.
-  max-width: clamp(320px, 50vw, 760px);
+  max-width: clamp(320px, 50vw, min(760px, (0.5 * @max-screen)));
 
   // No sidebar next to it here, so use the width that's available.
   @media (max-width: 1080px) {
