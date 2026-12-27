@@ -1,0 +1,23 @@
+{
+  "title": "Particle image",
+  "category": "Image",
+  "description": "An image made of thousands of small particles. They fly together when you reach it, and make room for the pointer.",
+  "howItWorks": "The image is drawn very small, with one pixel for every particle, to find out which colour each particle gets. Transparent parts get no particles. The graphics card then does all the moving (WebGL 2, see particles.ts): it remembers where each particle is, pushes it away from the pointer and lets it flow back. When nothing moves, nothing is drawn. The real <img> stays in the page for screen readers. It is also what people see without JavaScript, without WebGL or with reduced motion.",
+  "useWhen": "Use it for one striking image, such as a portrait, a product or a logo. Clear shapes on a transparent background work best. Don't use it when the small details matter, because a particle is larger than a pixel. The image keeps its own proportions, or give the component an aspect-ratio with your own class and the image fills it. An image from another website must allow reading with CORS headers, otherwise the ordinary image shows. Particles also fly outside the image, so don't put it in a parent that hides its overflow. Browsers allow about 16 of these on the screen at once, fewer on phones. Any more show the ordinary image.",
+  "dependencies": {},
+  "shared": ["useRaf", "useReducedMotion", "whenReached"],
+  "slot": "",
+  "settings": [
+    { "name": "src", "type": "text", "example": "/photo.jpg", "description": "Address of the image. When it changes, the particles fly away and come back as the new image." },
+    { "name": "alt", "type": "text", "example": "A photo", "description": "Describes the image to screen readers. Use an empty text when it is only decoration." },
+    { "name": "gap", "type": "number", "default": 3, "min": 2, "max": 12, "step": 0.5, "description": "Space from one particle to the next, in pixels. Lower shows more detail. Very large images get a wider gap by themselves, with at most 90,000 particles." },
+    { "name": "size", "type": "number", "default": 2.4, "min": 0.5, "max": 16, "step": 0.1, "description": "Diameter of a particle, in pixels. Larger than the gap makes them overlap, so the image looks solid." },
+    { "name": "duration", "type": "number", "default": 2.4, "min": 0.3, "max": 8, "step": 0.1, "description": "Seconds until every particle has landed." },
+    { "name": "scatter", "type": "number", "default": 160, "min": 0, "max": 400, "step": 10, "description": "How far away the particles start, in pixels. 0 makes them appear in place." },
+    { "name": "radius", "type": "number", "default": 110, "min": 20, "max": 300, "step": 10, "description": "How far around the pointer particles move, in pixels." },
+    { "name": "strength", "type": "number", "default": 45, "min": 0, "max": 150, "step": 5, "description": "How far the pointer pushes them, in pixels. 0 turns it off." },
+    { "name": "smoothing", "type": "number", "default": 1.4, "min": 0, "max": 4, "step": 0.1, "description": "Seconds the particles need to flow back. Higher is slower and softer." },
+    { "name": "start", "type": "number", "default": 80, "min": 10, "max": 100, "step": 1, "description": "How high the top edge must come before it plays, in % of the screen height. 100 is the bottom of the screen, 50 the middle." }
+  ],
+  "cssVariables": []
+}
