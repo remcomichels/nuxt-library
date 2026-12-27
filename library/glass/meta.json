@@ -1,0 +1,25 @@
+{
+  "title": "Glass",
+  "category": "Backgrounds",
+  "description": "A panel of thick glass that bends what is behind it at the edges, with a fine light edge.",
+  "howItWorks": "A layer behind your content uses the CSS property backdrop-filter to blur what is behind the glass. In Chrome, Edge and other Chromium browsers an SVG filter also moves the pixels near the rim, the way a round glass edge does. That filter reads a small picture of the rim, which is drawn again only when the size, radius or depth changes. Safari and Firefox can't bend a backdrop, so they show frosted glass with more blur. The panel is almost solid when a browser has no backdrop-filter, or when the visitor asks for less transparency. The light only moves while the pointer moves.",
+  "useWhen": "Use it for one or two small panels over a picture or a lively page, such as a menu bar, a player or a caption. Over a plain background there is nothing to bend. Don't cover the whole screen with it, because every pixel costs time while scrolling. Bending also needs a secure page (https or localhost). Keep text away from the rim, with padding of at least the depth. The glass only sees what is behind it up to the nearest parent with opacity, filter, mask, clip-path or its own backdrop-filter, so don't fade in a parent of the glass. Lower the tint only when the background is calm and dark enough for your text.",
+  "dependencies": {},
+  "shared": ["useRaf", "useReducedMotion"],
+  "slot": "<p style=\"margin: 0; padding: 32px; color: #fff\">Your content</p>",
+  "settings": [
+    { "name": "blur", "type": "number", "default": 1, "min": 0, "max": 30, "step": 0.5, "description": "Blur behind the glass in pixels. Low is clear glass. Browsers that can't bend get 10 pixels more." },
+    { "name": "bend", "type": "number", "default": 48, "min": 0, "max": 120, "step": 2, "description": "How far the rim bends what is behind it, in pixels. 0 turns bending off. Works in Chrome and Edge." },
+    { "name": "depth", "type": "number", "default": 30, "min": 4, "max": 80, "step": 1, "description": "Width of the rim that bends, in pixels. A higher number looks like thicker glass." },
+    { "name": "radius", "type": "number", "default": 32, "min": 0, "max": 100, "step": 1, "description": "Rounding of the corners in pixels. Half the height gives a pill." },
+    { "name": "tint", "type": "number", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "description": "How much colour the glass has. From 0.6, white text is readable on any background." },
+    { "name": "saturation", "type": "number", "default": 1.5, "min": 0, "max": 3, "step": 0.1, "description": "Colour strength of what is behind the glass. 1 leaves it as it is, 0 makes it grey." },
+    { "name": "highlight", "type": "number", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "description": "Strength of the light that follows the pointer. 0 turns it off." },
+    { "name": "smoothing", "type": "number", "default": 0.25, "min": 0, "max": 2, "step": 0.05, "description": "Seconds the light needs to catch up with the pointer. Higher is slower and softer, 0 follows exactly." }
+  ],
+  "cssVariables": [
+    { "name": "--remco-glass-tint", "default": "#0d1016", "description": "Colour of the glass. Use a light colour under dark text." },
+    { "name": "--remco-glass-light", "default": "#fff", "description": "Colour of the edge and of the light that follows the pointer." },
+    { "name": "--remco-glass-shadow", "default": "rgb(0 0 0 / 45%)", "description": "Colour of the shadow under the glass." }
+  ]
+}
