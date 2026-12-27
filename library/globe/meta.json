@@ -1,0 +1,32 @@
+{
+  "title": "Globe",
+  "category": "Backgrounds",
+  "description": "A dotted globe that turns slowly, can be dragged and thrown, and shows places with markers, labels and lines.",
+  "howItWorks": "The small cobe package draws the globe with WebGL on a canvas. The component decides which point is in the middle: it turns at a steady speed, follows your drag, and after a throw it slows down to its own speed again. The labels are normal text, placed over the canvas every frame. The lines grow the first time the globe is on screen. It pauses when it is off-screen. Without WebGL you see a simple still globe, without places. To turn to a place from your own code, put a ref on the component and call globe.value.turnTo(latitude, longitude).",
+  "useWhen": "Use it to show where a company works or where its customers are. Up to about ten labels stay readable. Also write the places in normal text next to it, because half of them are always at the back. Use one globe per page. Don't use it when people need to find an exact address: use a map for that. The globe keeps turning, so set speed to 0 if it sits next to a long text. Every label and line makes it a little heavier.",
+  "dependencies": { "cobe": "^2.2.1" },
+  "shared": ["useRaf", "useReducedMotion"],
+  "slot": "",
+  "settings": [
+    { "name": "markers", "type": "advanced", "description": "List of places, such as { location: [52.37, 4.9], label: 'Amsterdam', size: 0.05, color: '#ff5b2e' }. A location is latitude, then longitude. Only location is needed." },
+    { "name": "arcs", "type": "advanced", "description": "List of lines between two places, such as { from: [52.37, 4.9], to: [40.71, -74.01], color: '#ff5b2e' }. The colour is optional." },
+    { "name": "speed", "type": "number", "default": 5, "min": -60, "max": 60, "step": 1, "description": "Degrees the globe turns per second. A negative number turns it the other way, 0 lets it stand still." },
+    { "name": "longitude", "type": "number", "default": 5, "min": -180, "max": 180, "step": 1, "description": "The longitude in the middle at the start. East is positive. When you change it, the globe turns there." },
+    { "name": "latitude", "type": "number", "default": 24, "min": -70, "max": 70, "step": 1, "description": "The latitude in the middle at the start. Higher shows more of the north, lower more of the south." },
+    { "name": "tilt", "type": "number", "default": 12, "min": -45, "max": 45, "step": 1, "description": "How many degrees the axis leans to the right. 0 puts it straight up." },
+    { "name": "smoothing", "type": "number", "default": 0.3, "min": 0, "max": 2, "step": 0.05, "description": "Seconds the globe needs to catch up with the pointer. Higher is slower and softer, 0 follows exactly." },
+    { "name": "inertia", "type": "number", "default": 2, "min": 0, "max": 6, "step": 0.1, "description": "Seconds until a throw has faded away. 0 stops the throw at once." },
+    { "name": "dots", "type": "number", "default": 18000, "min": 2000, "max": 60000, "step": 1000, "description": "Number of dots over the whole globe. You only see the ones on land. Use fewer on a small globe." },
+    { "name": "color", "type": "color", "default": "#d9d2c5", "description": "Colour of the globe, as #rgb or #rrggbb. On a dark globe this is the land, on a light globe the sea." },
+    { "name": "markerColor", "type": "color", "default": "#ff5b2e", "description": "Colour of the markers and lines, as #rgb or #rrggbb." },
+    { "name": "glowColor", "type": "color", "default": "#4a4038", "description": "Colour of the light around the edge, as #rgb or #rrggbb. Darker is softer." },
+    { "name": "dark", "type": "number", "default": 1, "min": 0, "max": 1, "step": 0.05, "description": "1 is a dark globe with light land. 0 is a light globe with dark land, for light pages." },
+    { "name": "brightness", "type": "number", "default": 1.8, "min": 0.2, "max": 8, "step": 0.1, "description": "How strongly the land stands out. High numbers turn the land white." },
+    { "name": "label", "type": "text", "description": "Text for screen readers. By default it names the places that have a label." }
+  ],
+  "cssVariables": [
+    { "name": "--remco-globe-label-size", "default": "13px", "description": "Text size of the labels." },
+    { "name": "--remco-globe-label-color", "default": "#fff", "description": "Colour of the labels. Dark by itself when dark is below 0.5." },
+    { "name": "--remco-globe-label-outline", "default": "#171614", "description": "Colour of the outline around the labels. Use the colour of the sea. White by itself when dark is below 0.5." }
+  ]
+}
