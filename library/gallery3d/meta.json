@@ -1,0 +1,26 @@
+{
+  "title": "Gallery 3D",
+  "category": "Gallery",
+  "description": "Slides on a curved wall that you drag, swipe or scroll sideways. They roll on and settle on one slide.",
+  "howItWorks": "Every direct child in the slot is a slide. A script places the slides on a circle with CSS 3D transforms, so they stay ordinary HTML with working links. The gallery goes round: after the last slide comes the first. While you drag, the slides follow the pointer. When you let go, a spring takes over that speed and stops exactly on a slide. The frame loop only runs while something moves. Vertical swipes still scroll the page. The arrow keys, Home and End also work, and Tab brings a slide to the front. A click on a slide at the side does that too. For your own buttons, put a ref on the component and call next(), previous() or goTo(index). The change event gives the index of the front slide, and that slide has aria-current=\"true\" for your own styling. Without JavaScript and with reduced motion it is a plain row that scrolls sideways.",
+  "useWhen": "Use it for five to twelve pictures, projects or products that people browse for pleasure. Give it the full width of the page. Don't use it for content that everyone must read, because most slides are out of sight. Slides look best with the same height. Pictures need alt text. Give the gallery its own name with aria-label. When you turn on autoplay, also add a pause button that sets paused. The component sets transform, opacity, filter and visibility on the slides, so put your own hover effects on an element inside the slide.",
+  "dependencies": {},
+  "shared": ["useRaf", "useReducedMotion"],
+  "slot": "<article>First slide</article>\n<article>Second slide</article>\n<article>Third slide</article>\n<article>Fourth slide</article>\n<article>Fifth slide</article>",
+  "settings": [
+    { "name": "slideWidth", "type": "number", "default": 320, "min": 120, "max": 800, "step": 10, "description": "Width of a slide in pixels. On a narrow screen a slide is never wider than 70% of the gallery." },
+    { "name": "gap", "type": "number", "default": 24, "min": 0, "max": 160, "step": 4, "description": "Space between the slides, in pixels." },
+    { "name": "curve", "type": "choice", "default": "in", "options": ["in", "out"], "description": "Which way the wall bends. With in, the sides come towards you, as if you stand inside a round room. With out, the sides turn away, like a drum." },
+    { "name": "radius", "type": "number", "default": 900, "min": 400, "max": 3000, "step": 50, "description": "Size of the circle in pixels. A lower number bends the wall more. When slides get narrower on a small screen, the circle shrinks along." },
+    { "name": "perspective", "type": "number", "default": 1200, "min": 500, "max": 3000, "step": 50, "description": "Distance to the viewer in pixels. A lower number gives a stronger 3D effect." },
+    { "name": "tilt", "type": "number", "default": 0, "min": -30, "max": 30, "step": 1, "description": "How far the circle leans, in degrees. The slides at the sides sit higher, or lower with a negative number." },
+    { "name": "dim", "type": "number", "default": 0.25, "min": 0, "max": 0.8, "step": 0.05, "description": "How much darker a slide gets for every step away from the front. 0 means no darkening." },
+    { "name": "smoothing", "type": "number", "default": 0.9, "min": 0, "max": 3, "step": 0.1, "description": "Seconds the slides need to settle. Higher is softer and rolls on further after a swipe. 0 jumps to the slide." },
+    { "name": "autoplay", "type": "number", "default": 0, "min": 0, "max": 12, "step": 0.5, "description": "Seconds until the next slide comes to the front by itself. 0 turns it off. It waits while the mouse or the keyboard focus is on the gallery, and never plays with reduced motion." },
+    { "name": "paused", "type": "boolean", "default": false, "description": "Stops autoplay. Connect it to your own pause button." }
+  ],
+  "cssVariables": [
+    { "name": "--remco-gallery3d-space", "default": "32px", "description": "Space above and below the slides. Raise it when the slides at the sides touch other content." },
+    { "name": "--remco-gallery3d-focus", "default": "currentColor", "description": "Colour of the line around the front slide when the gallery has keyboard focus." }
+  ]
+}
