@@ -1,0 +1,21 @@
+{
+  "title": "Stagger reveal",
+  "category": "Text",
+  "description": "Shows the parts of a block one after another when you scroll to it: a heading, a paragraph, a button, or the rows of a list.",
+  "howItWorks": "Every direct child of the block is animated by the browser itself, and waits hidden until the block is reached. The order setting gives each child its turn. With center, the component measures where the children are, so a grid opens up in a circle. When the last child is done, all animations are removed and your content is untouched.",
+  "useWhen": "Use it for a block with several parts, such as an intro text, a list or a small grid. Use Reveal for one image or card, and Line reveal or Word reveal for one text. Put each part in its own block element: loose text does not animate, and inline elements such as a plain link may only fade. Use blur for a few small parts, because blurring large images is heavy. Children that you add later are visible right away.",
+  "dependencies": {},
+  "shared": ["useReducedMotion", "whenReached"],
+  "slot": "<h2>A night of quiet music</h2>\n<p>Six pieces, one long evening.</p>\n<p>The doors stay open until the birds start.</p>",
+  "settings": [
+    { "name": "effect", "type": "choice", "default": "rise", "options": ["rise", "blur", "clip", "scale"], "description": "How each child comes in. Rise moves up and fades in, blur comes into focus, clip slides out from behind an edge, scale grows to full size." },
+    { "name": "order", "type": "choice", "default": "first", "options": ["first", "last", "center", "random"], "description": "Which child starts. Center spreads out from the middle. Random looks mixed, but is the same every time." },
+    { "name": "stagger", "type": "number", "default": 0.1, "min": 0, "max": 0.5, "step": 0.01, "description": "Seconds between one child and the next. With many children it gets shorter, so the last one never waits longer than 2 seconds." },
+    { "name": "duration", "type": "number", "default": 1, "min": 0.1, "max": 3, "step": 0.1, "description": "How many seconds one child takes." },
+    { "name": "distance", "type": "number", "default": 40, "min": 0, "max": 200, "step": 5, "description": "How far a child moves up, in pixels. Only for rise and clip." },
+    { "name": "ease", "type": "text", "default": "cubic-bezier(0.22, 1, 0.36, 1)", "description": "The rhythm of the movement, as a CSS easing. The default starts fast and lands softly." },
+    { "name": "start", "type": "number", "default": 85, "min": 10, "max": 100, "step": 1, "description": "How high the top edge must come before it plays, in % of the screen height. 100 is the bottom of the screen, 50 the middle." },
+    { "name": "tag", "type": "advanced", "default": "div", "description": "The HTML element to use for the outside, such as ul or section." }
+  ],
+  "cssVariables": []
+}
