@@ -17,7 +17,8 @@ const waitForOpacity = (page, which, value) => page.waitForFunction(([selector, 
 }, [TEXT, which, value], { timeout: 4000 })
 
 async function withItem(options, run) {
-  const item = await openItem('word-fade', options)
+  // The demo has its own start and end; these tests are about the defaults.
+  const item = await openItem('word-fade', { ...options, settings: { start: 70, end: 70, ...options.settings } })
   try {
     await run(item)
     assert.deepEqual(item.errors, [])

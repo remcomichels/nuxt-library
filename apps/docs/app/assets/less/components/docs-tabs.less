@@ -49,3 +49,13 @@
 :where(.docs-demo) :is(h1, h2, h3, h4, h5, h6) {
   color: inherit;
 }
+
+:where(.docs-demo) :is(header, footer) {
+  margin: 0;
+  padding: 0;
+}
+
+// The browser centres a pop-up with this margin, and _reset.less removes it.
+:where(.docs-demo) dialog {
+  margin: auto;
+}

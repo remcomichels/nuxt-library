@@ -32,9 +32,7 @@ defineProps<{ settings?: Record<string, unknown> }>()
 }
 
 .demo__part {
-  display: grid;
-  align-content: center;
-  min-height: 70vh;
+  padding: 56px 0;
 }
 
 .demo__large {
