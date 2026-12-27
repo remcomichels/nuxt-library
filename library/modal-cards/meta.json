@@ -1,0 +1,28 @@
+{
+  "title": "Modal cards",
+  "category": "Motion",
+  "description": "A card that grows from its place in the page into a large view with details, and shrinks back when you close it.",
+  "howItWorks": "Use one component per card. Put the card in the card slot and the details in the default slot. The details sit in the browser's own dialog element, which keeps the keyboard inside, closes with Escape and gives focus back to the card. When it opens, the panel starts exactly on top of the card, with a copy of the card in it. It then grows at one scale for width and height, so text and corners never stretch, while the copy fades into the details. You can close it before it is fully open: it turns around from where it is. The default slot gets a close function for your own buttons: <template #default=\"{ close }\">. From outside, a template ref has open() and close().",
+  "useWhen": "Use it for projects, products or people: a small card with more to tell. It looks best when the card and the details start with the same picture in the same shape, because then it seems to be one picture that grows. Put one element in the card slot, and give it its own background and rounded corners. Don't use it for content that needs its own address or that visitors must be able to find in a search engine as a page. A canvas in the card stays empty while the card moves, because the browser can't copy its picture. Without JavaScript the details are shown below the card.",
+  "dependencies": {},
+  "shared": ["useReducedMotion"],
+  "slot": "<template #card>\n  <article>Your card</article>\n</template>\n<h2>Your details</h2>",
+  "settings": [
+    { "name": "label", "type": "advanced", "example": "Project name", "description": "The name of the card, such as the project title. Screen readers use it for the button that opens the card and for the dialog. Required." },
+    { "name": "duration", "type": "number", "default": 0.7, "min": 0.1, "max": 2, "step": 0.05, "description": "Seconds the card needs to open or close. Turning around halfway takes less." },
+    { "name": "ease", "type": "text", "default": "cubic-bezier(0.32, 0.72, 0, 1)", "description": "The rhythm of the movement, as a CSS easing. The default starts fast and lands softly." },
+    { "name": "backdrop", "type": "number", "default": 0.75, "min": 0, "max": 1, "step": 0.05, "description": "How much the page behind the details darkens. 0 keeps it as it is, 1 hides it." },
+    { "name": "maxWidth", "type": "number", "default": 880, "min": 320, "max": 1400, "step": 20, "description": "Largest width of the details in pixels. On a small screen they take the space there is." },
+    { "name": "radius", "type": "number", "default": 24, "min": 0, "max": 60, "step": 1, "description": "How round the corners of the details are, in pixels. The card keeps its own corners, and the shape changes from one to the other." },
+    { "name": "closeLabel", "type": "advanced", "default": "Close", "description": "The name of the close button for screen readers. Change it on a website in another language." }
+  ],
+  "cssVariables": [
+    { "name": "--remco-modal-cards-background", "default": "#171717", "description": "Background of the details." },
+    { "name": "--remco-modal-cards-color", "default": "#f1f2ee", "description": "Text colour of the details." },
+    { "name": "--remco-modal-cards-backdrop", "default": "#000", "description": "Colour that covers the page behind the details." },
+    { "name": "--remco-modal-cards-margin", "default": "clamp(12px, 3vw, 40px)", "description": "Smallest space between the details and the edge of the screen." },
+    { "name": "--remco-modal-cards-close-background", "default": "#171717", "description": "Background of the close button." },
+    { "name": "--remco-modal-cards-close-color", "default": "#f1f2ee", "description": "Colour of the cross in the close button." },
+    { "name": "--remco-modal-cards-focus", "default": "currentColor", "description": "Colour of the outline when the card or the close button has keyboard focus." }
+  ]
+}
