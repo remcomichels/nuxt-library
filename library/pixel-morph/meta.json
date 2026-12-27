@@ -1,0 +1,20 @@
+{
+  "title": "Pixel morph",
+  "category": "Image",
+  "description": "One image falls apart into sliding blocks that turn into the next image.",
+  "howItWorks": "Your images lie on top of each other, and only the active one is visible. During a change, a small WebGL program draws both images as blocks. The blocks double in size until halfway, let the new colours grow from their middle, and then become smaller until the new image is sharp. Dark parts change first, so every pair of images looks different. After that the real image is back and nothing runs. If you change your mind halfway, the blocks turn around, or go on to a third image from where they are.",
+  "useWhen": "Use it for a before and after, a product in two versions, or a project image that changes on hover. Put two or more images inside, each as <img>, <picture> or <NuxtImg>. The first one sets the shape of the frame, and the others are cropped to fit. You can also give the component its own height or aspect-ratio. Inside a link or button, all of that link or button reacts. Images from another website need CORS and crossorigin on the <img>. Without that, without WebGL, or when a visitor asked for less motion, the images fade softly. CSS filters on the images are not visible during the change.",
+  "dependencies": {},
+  "shared": ["useRaf", "useReducedMotion"],
+  "slot": "<img src=\"/before.jpg\" alt=\"The house before\" width=\"1200\" height=\"800\">\n<img src=\"/after.jpg\" alt=\"The house after\" width=\"1200\" height=\"800\">",
+  "settings": [
+    { "name": "active", "type": "number", "default": 0, "min": 0, "max": 2, "step": 1, "description": "Which image is shown. 0 is the first one. Change it from your own buttons or timer. After the last image it starts again at the first." },
+    { "name": "trigger", "type": "choice", "default": "hover", "options": ["hover", "none"], "description": "With hover, pointing at the image, reaching it with the Tab key or tapping it shows the next one. With none, only active changes the image." },
+    { "name": "duration", "type": "number", "default": 1.4, "min": 0.2, "max": 5, "step": 0.1, "description": "How long the change takes, in seconds." },
+    { "name": "pixelSize", "type": "number", "default": 56, "min": 8, "max": 160, "step": 4, "description": "Size of the largest blocks, in pixels." },
+    { "name": "shift", "type": "number", "default": 2, "min": 0, "max": 6, "step": 0.5, "description": "How far the blocks slide along, counted in blocks. 0 keeps them in place." },
+    { "name": "direction", "type": "choice", "default": "right", "options": ["right", "left", "up", "down", "center", "scatter"], "description": "The way the change moves across the image. Center starts in the middle, scatter starts everywhere at once." },
+    { "name": "ease", "type": "advanced", "default": "cubic-bezier(0.35, 0.15, 0.5, 0.95)", "description": "The rhythm of the change. Any CSS easing, such as ease-out or linear." }
+  ],
+  "cssVariables": []
+}
