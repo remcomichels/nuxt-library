@@ -19,6 +19,10 @@ export function usageSnippet(name: string, meta: Pick<LibraryMeta, 'settings' | 
 function tagSnippet(name: string, meta: Pick<LibraryMeta, 'settings' | 'slot'>, values: LibraryValues): string {
   const attributes: string[] = []
   for (const setting of meta.settings) {
+    if (setting.bind) {
+      attributes.push(`:${kebabCase(setting.name)}="${setting.bind}"`)
+      continue
+    }
     let value = values[setting.name]
     if (value === undefined || value === null || value === '' || value === setting.default) value = setting.example
     if (value === undefined || (setting.type === 'advanced' && value !== setting.example)) continue

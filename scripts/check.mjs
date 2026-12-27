@@ -2,7 +2,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { compileScript, parse } from 'vue/compiler-sfc'
-import { filesToCopy, listItems, pascalCase, SHARED } from './items.mjs'
+import { filesToCopy, listItems, pascalCase, SHARED, sharedFile } from './items.mjs'
 
 const TEXTS = ['title', 'category', 'description', 'howItWorks', 'useWhen']
 const TYPES = ['number', 'boolean', 'choice', 'color', 'text', 'advanced']
@@ -24,7 +24,7 @@ export function validateItem(root, name) {
   for (const key of TEXTS) if (!meta[key]?.trim()) problems.push(`"${key}" is empty`)
   for (const pkg of dependencies) if (UI_LIBRARIES.test(pkg)) problems.push(`${pkg}: items don't use a UI library`)
   for (const helper of shared) {
-    if (!existsSync(join(root, SHARED, `${helper}.ts`))) problems.push(`shared helper ${helper} does not exist`)
+    if (!existsSync(join(root, sharedFile(root, helper)))) problems.push(`shared helper ${helper} does not exist`)
   }
   if (!existsSync(join(dir, 'demo.vue'))) problems.push('demo.vue is missing')
 
@@ -46,9 +46,9 @@ export function validateItem(root, name) {
     const props = Object.keys(bindings).filter(key => bindings[key] === 'props')
     const names = settings.map(setting => setting.name)
     for (const prop of props) if (!names.includes(prop)) problems.push(`prop ${prop} is not described in settings`)
-    for (const { name: setting, example } of settings) {
+    for (const { name: setting, example, bind } of settings) {
       const required = new RegExp(`\\b${setting}: \\{[^}]*required: true`).test(content)
-      if (required && example === undefined) problems.push(`${setting} is required, so it needs an "example"`)
+      if (required && example === undefined && !bind) problems.push(`${setting} is required, so it needs an "example" or a "bind"`)
     }
     for (const setting of names) if (!props.includes(setting)) problems.push(`setting ${setting} is not a prop of the component`)
   }
@@ -62,7 +62,7 @@ export function validateItem(root, name) {
     const { script, scriptSetup } = file.endsWith('.vue') ? parse(source).descriptor : { script: { content: source } }
     const scripts = withoutComments(`${script?.content ?? ''}\n${scriptSetup?.content ?? ''}`)
     for (const specifier of importsOf(scripts)) {
-      const helper = specifier.match(file.startsWith(SHARED) ? /^\.\/(\w+)$/ : /^\.\.\/_shared\/(\w+)$/)?.[1]
+      const helper = specifier.match(file.startsWith(SHARED) ? /^\.\/(\w+)(?:\.vue)?$/ : /^\.\.\/_shared\/(\w+)(?:\.vue)?$/)?.[1]
       if (helper) {
         if (!shared.includes(helper)) problems.push(`${file} uses ${helper}, which is not listed in "shared"`)
       } else if (!specifier.startsWith('./') && specifier !== 'vue' && !dependencies.includes(packageOf(specifier))) {

@@ -15,13 +15,19 @@ export function listItems(root) {
     })
 }
 
+/** `useRaf` → `_shared/useRaf.ts`, `ChartFrame` → `_shared/ChartFrame.vue`. */
+export function sharedFile(root, helper) {
+  const component = join(SHARED, `${helper}.vue`)
+  return existsSync(join(root, component)) ? component : join(SHARED, `${helper}.ts`)
+}
+
 /** The files `remco add` copies; `to` is relative to the website. */
 export function filesToCopy(root, name) {
   const { dir, meta } = listItems(root).find(item => item.name === name)
   const own = readdirSync(dir, { recursive: true, withFileTypes: true })
     .filter(entry => entry.isFile() && !entry.name.startsWith('.') && !LIBRARY_ONLY.includes(entry.name))
     .map(entry => relative(root, join(entry.parentPath, entry.name)))
-  const shared = (meta.shared ?? []).map(helper => join(SHARED, `${helper}.ts`))
+  const shared = (meta.shared ?? []).map(helper => sharedFile(root, helper))
   return [...own, ...shared].map(path => ({ from: join(root, path), to: join('app/components/remco', path) }))
 }
 

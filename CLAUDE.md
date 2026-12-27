@@ -28,7 +28,8 @@ another item or `apps/docs`. `npm run check` enforces this.
   Not copied to websites.
 - `meta.json`: texts, settings, CSS variables and dependencies. The docs page, playground and menu
   are generated from it. Give a setting an `example` when the component is useless without it, so the
-  usage code works when pasted, and a `usage` (`script`, `after`) when the tag alone is not enough. Write plain English in short sentences.
+  usage code works when pasted, and a `usage` (`script`, `after`) when the tag alone is not enough. `bind` shows a setting as `:data="data"`, a variable
+  from that script. Write plain English in short sentences.
 
 Rules:
 
@@ -46,6 +47,9 @@ Rules:
 - Frame loops go through `useRaf`, stop off-screen, and everything is cleaned up on unmount.
 - Other people's code: this repo is public. Reuse only MIT or similarly free code, with its full copyright and
   licence notice in a comment at the top of the file. Never copy or port React Bits or Vue Bits: their licence forbids it.
+- Charts share `ChartFrame` (size, entrance, legend, tooltip, keyboard, table), `ChartAxes`, `chart` (maths), `chartColors`
+  and `useSmooth` in `_shared`; `library/line-chart` shows how. They share the `--remco-chart-*` variables too, and settings
+  with the same name (`data`, `x`, `series`, `label`, `height`, `grid`, `legend`, `duration`, `start`, `format`) mean the same.
 - Under 3 ms per frame on top of the empty page (`npm run measure <name>`).
 
 ## apps/docs

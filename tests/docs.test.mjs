@@ -77,3 +77,11 @@ const { show } = useToast()
   <button>Save</button>
 </template>`)
 })
+test('a setting can be bound to a variable from the script', () => {
+  const chart = { slot: '', settings: [{ name: 'chartData', type: 'advanced', bind: 'data' }] }
+  assert.equal(usageSnippet('chart', chart, {}), '<RemcoChart :chart-data="data" />')
+})
+test('a planned chart disappears when an item has its title', () => {
+  const nav = componentNav([{ name: 'line-chart', title: 'Line', category: 'Charts' }], [{ category: 'Charts', labels: ['Line', 'Bar'] }])
+  assert.deepEqual(nav[0].planned, ['Bar'])
+})

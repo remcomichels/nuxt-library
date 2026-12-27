@@ -7,12 +7,12 @@ export interface ComponentNavGroup {
 
 const slug = (label: string) => label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
-/** Groups the library by category. A planned idea disappears once an item with its name exists. */
+/** Groups the library by category. A planned idea disappears once an item with its name or title exists. */
 export function componentNav(
   items: Array<{ name: string, title: string, category: string }>,
   planned: Array<{ category: string, labels: string[] }>,
 ): ComponentNavGroup[] {
-  const names = new Set(items.map(item => item.name))
+  const names = new Set(items.flatMap(item => [item.name, slug(item.title)]))
   const categories = [...new Set([...items.map(item => item.category), ...planned.map(group => group.category)])]
   return categories.map(title => ({
     title,

@@ -36,7 +36,7 @@ else createApp({ render: () => [
 export async function openItem(name, { settings, width = 1440, height = 900, reducedMotion = false, touch = false, hydrate = false } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'remco-page-'))
   writeFileSync(join(dir, 'index.html'), `<!doctype html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${name}</title><link rel="icon" href="data:,">
-<style>body{margin:0;background:#0e0e0e;color:#f1f2ee;font:18px/1.5 system-ui}</style></head>
+<style>html{color-scheme:dark}body{margin:0;background:#0e0e0e;color:#f1f2ee;font:18px/1.5 system-ui}</style></head>
 <div id="app">${hydrate ? await renderOnServer(name) : ''}</div><script>window.__settings = ${JSON.stringify(settings ?? null)} ?? undefined</script>
 <script type="module" src="/main.js"></script>`)
   writeFileSync(join(dir, 'main.js'), main(name, hydrate))

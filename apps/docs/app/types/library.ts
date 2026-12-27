@@ -7,6 +7,8 @@ export interface LibrarySetting {
   default?: unknown
   /** Shown in the usage code, for a setting the component can't do without. */
   example?: unknown
+  /** The name of a variable from `usage.script`, shown as `:data="data"`. */
+  bind?: string
   min?: number
   max?: number
   step?: number
