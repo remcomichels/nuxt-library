@@ -1,0 +1,25 @@
+{
+  "title": "Pixel reveal",
+  "category": "Image",
+  "description": "An image that comes into view in large square blocks, which get smaller until the image is sharp.",
+  "howItWorks": "The real image is there from the start, but hidden until the reveal is done. When it is loaded and scrolls into view, a canvas on top draws small, blocky copies of it. Every block starts as one flat color and is cut into four, again and again, until it is sharp. The `pattern` decides which blocks go first. Only blocks that change are drawn. At the end the canvas is removed and the plain image is left.",
+  "useWhen": "Use it for a few large images that deserve attention, such as a project cover. Always add the width and height of the file, as on any image, so the page does not jump: `width=\"1600\" height=\"1000\"`. Other image attributes, such as srcset and loading, work too. Give the component a height to crop the image. Don't use it for logos, icons, long lists, or an image that must be readable at once. A website can call `play()` to show the reveal again.",
+  "dependencies": {},
+  "shared": ["useRaf", "useReducedMotion", "whenReached"],
+  "slot": "",
+  "settings": [
+    { "name": "src", "type": "text", "default": "", "example": "/photo.jpg", "description": "Address of the image. Required. When it changes, the new image is revealed too." },
+    { "name": "alt", "type": "text", "default": "", "example": "A photo", "description": "Describes the image to screen readers. Leave it empty when the image is only decoration." },
+    { "name": "pattern", "type": "choice", "default": "random", "options": ["random", "center", "sweep", "sharpen"], "description": "Which blocks come first. random: all over the image. center: from the middle outward. sweep: from one side to the other. sharpen: all blocks at once." },
+    { "name": "direction", "type": "choice", "default": "up", "options": ["up", "down", "left", "right"], "description": "The way sweep moves. up starts at the bottom, right starts at the left. Only for sweep." },
+    { "name": "size", "type": "number", "default": 64, "min": 16, "max": 200, "step": 4, "description": "Size of the largest blocks, in pixels." },
+    { "name": "duration", "type": "number", "default": 1.6, "min": 0.2, "max": 5, "step": 0.1, "description": "How long the whole reveal takes, in seconds." },
+    { "name": "start", "type": "number", "default": 80, "min": 10, "max": 100, "step": 1, "description": "How high the top edge must come before it plays, in % of the screen height. 100 is the bottom of the screen, 50 the middle." },
+    { "name": "color", "type": "color", "default": null, "description": "Blocks have this color just before they show the image. Leave empty for no color." }
+  ],
+  "cssVariables": [
+    { "name": "--remco-pixel-reveal-background", "default": "transparent", "description": "What you see in the place of the image before the blocks arrive." },
+    { "name": "--remco-pixel-reveal-fit", "default": "cover", "description": "cover fills the component and crops the image; contain shows all of it." },
+    { "name": "--remco-pixel-reveal-position", "default": "center", "description": "Which part stays in view when the image is cropped, such as top or 20% 50%." }
+  ]
+}
