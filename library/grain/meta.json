@@ -1,0 +1,21 @@
+{
+  "title": "Grain",
+  "category": "Backgrounds",
+  "description": "Fine film grain over a section or the whole page. It gives flat colours and gradients a printed, cinematic feel.",
+  "howItWorks": "A script draws one small tile of random light and dark grains, once, and shares it between every Grain on the page. The browser repeats that tile over your content and fades it in. To make the grain live, a CSS animation jumps the layer to another place a few times per second. Nothing is drawn again, and there is no script running while it moves. Off-screen the browser pauses it. With reduced motion the grain stands still. It is hidden in print and in high contrast mode.",
+  "useWhen": "Use it on gradients, dark sections and large photos, or once for the whole page with cover. Grain also hides the stripes that soft gradients can show. Keep it subtle over text that people have to read, or lift that text above the grain with position: relative and z-index: 2. For rounded corners, put the border-radius on this component. With cover, no parent may have a transform or filter, because then the grain covers that parent instead of the screen. If your site has a Content Security Policy, allow blob: for images.",
+  "dependencies": {},
+  "shared": [],
+  "slot": "<section>Your section</section>",
+  "settings": [
+    { "name": "opacity", "type": "number", "default": 0.2, "min": 0, "max": 1, "step": 0.01, "description": "Strength of the grain. 0.1 is barely there, 0.4 is an old film." },
+    { "name": "size", "type": "number", "default": 1, "min": 0.5, "max": 4, "step": 0.5, "description": "Size of one grain in pixels. 0.5 gives the finest grain on sharp screens. On other screens it looks the same as 1." },
+    { "name": "fps", "type": "number", "default": 12, "min": 0, "max": 30, "step": 1, "description": "How many times per second the grain changes. 0 keeps it still, like print. 24 is as restless as film." },
+    { "name": "monochrome", "type": "boolean", "default": true, "description": "Black and white grain. Turn it off for coloured grain, like a photo taken at night." },
+    { "name": "blendMode", "type": "choice", "default": "normal", "options": ["normal", "overlay", "soft-light"], "description": "How the grain mixes with your content. normal shows on every colour and is the lightest for the browser. overlay and soft-light are softer and leave pure black and white clean, but need a higher opacity." },
+    { "name": "cover", "type": "boolean", "default": false, "description": "Cover the whole screen instead of only the content. Place it once in your layout. It then works without content too." }
+  ],
+  "cssVariables": [
+    { "name": "--remco-grain-z-index", "default": "1", "description": "Which layer the grain is on. With cover the default is 9998." }
+  ]
+}
