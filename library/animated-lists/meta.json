@@ -1,0 +1,21 @@
+{
+  "title": "Animated lists",
+  "category": "Motion",
+  "description": "A list whose items glide to their new places when you add, remove, sort or filter them.",
+  "howItWorks": "Put your own items in the slot with v-for and a unique key, and change your data as usual. Just before the list changes, the component remembers where every item is. Right after, it moves each item from its old place to its new one. New items rise and fade in. Removed items fade where they were, while the others already close the gap. You can change the list again halfway: items turn around smoothly. The first items are simply there and do not animate.",
+  "useWhen": "Use it for feeds, filters, sortable lists, carts and to-do lists. It also works for a grid. Use the id of your data as the key, never the index. Space the items with gap, not with margins, or the list can shift a little when an item is gone. The list takes its new height at once, so give it a min-height if the page below must not move. Don't use it for table rows or for hundreds of items. Screen readers don't hear about changes by themselves, so announce important ones. If you remove the item that has the focus, move the focus to the next one. Give lists that update by themselves a pause button.",
+  "dependencies": {},
+  "shared": ["useReducedMotion"],
+  "slot": "<li v-for=\"item in items\" :key=\"item.id\">{{ item.name }}</li>",
+  "usage": {"script": "const items = ref([{ id: 1, name: 'First' }, { id: 2, name: 'Second' }])\n\nconst add = () => items.value.unshift({ id: Date.now(), name: 'New' })", "after": "<button @click=\"add\">Add</button>"},
+  "settings": [
+    { "name": "from", "type": "choice", "default": "bottom", "options": ["bottom", "top", "left", "right", "none"], "description": "The side new items come from. With none they only fade and grow." },
+    { "name": "distance", "type": "number", "default": 24, "min": 0, "max": 200, "step": 2, "description": "How far new items slide, in pixels." },
+    { "name": "scale", "type": "number", "default": 0.94, "min": 0.5, "max": 1, "step": 0.01, "description": "Size of an item when it starts to arrive and when it has faded away. 1 keeps it the same." },
+    { "name": "duration", "type": "number", "default": 0.7, "min": 0.1, "max": 3, "step": 0.1, "description": "How long the movement takes, in seconds. Items that leave take a little over half of this." },
+    { "name": "stagger", "type": "number", "default": 0.04, "min": 0, "max": 0.5, "step": 0.01, "description": "Time between one item and the next, in seconds. Neighbours that move the same way stay together. The last item never waits more than 0.5 seconds." },
+    { "name": "ease", "type": "advanced", "default": "cubic-bezier(0.22, 1, 0.36, 1)", "description": "The rhythm of the movement. Any CSS easing, such as ease-out or cubic-bezier(…)." },
+    { "name": "tag", "type": "advanced", "default": "ul", "description": "The HTML element to use for the list. Use ol when the order matters, or div when the items are not a list." }
+  ],
+  "cssVariables": []
+}
