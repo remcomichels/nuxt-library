@@ -43,6 +43,8 @@ Rules:
 - Content is in the server HTML and visible without JavaScript.
 - With reduced motion, show the content and skip the movement (`useReducedMotion`).
 - Frame loops go through `useRaf`, stop off-screen, and everything is cleaned up on unmount.
+- Other people's code: this repo is public. Reuse only MIT or similarly free code, with its full copyright and
+  licence notice in a comment at the top of the file. Never copy or port React Bits or Vue Bits: their licence forbids it.
 - Under 3 ms per frame on top of the empty page (`npm run measure <name>`).
 
 ## apps/docs

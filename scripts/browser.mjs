@@ -45,7 +45,7 @@ export async function openItem(name, { settings, width = 1440, height = 900, red
     cacheDir: join(dir, '.vite'),
     logLevel: 'error',
     plugins: [vue()],
-    resolve: { alias: [{ find: /^(vue|gsap)(\/.*)?$/, replacement: `${join(ROOT, 'node_modules')}/$1$2` }] },
+    resolve: { alias: [{ find: /^(vue|gsap|cobe)(\/.*)?$/, replacement: `${join(ROOT, 'node_modules')}/$1$2` }] },
     server: { host: '127.0.0.1', port: 0, hmr: false, watch: null, fs: { allow: [ROOT, dir] } },
   })
   await server.listen()
