@@ -1,0 +1,24 @@
+{
+  "title": "Blinking squares",
+  "category": "Backgrounds",
+  "description": "A grid of small squares that softly light up and fade behind your content. The pointer leaves a trail of light.",
+  "howItWorks": "The squares are drawn on a canvas with one pixel per square. CSS enlarges that canvas and cuts out the gaps, so even a full screen is cheap to draw. Every square has its own rhythm, and slow waves decide where more of them light up. The light therefore gathers in areas that drift, instead of looking like noise. Squares near the pointer light up and go out one by one. The blinking stops when the element is off-screen. With reduced motion, visitors see a still pattern.",
+  "useWhen": "Use it behind a hero, a closing section or a footer with a few large words. Put the background colour on this component, not on the content inside it, because that would cover the squares. The content decides the height. Don't put long text on top. For small text, lower the opacity or place a soft gradient behind the words.",
+  "dependencies": {},
+  "shared": ["useRaf", "useReducedMotion"],
+  "slot": "<h1>Your heading</h1>",
+  "settings": [
+    { "name": "size", "type": "number", "default": 5, "min": 2, "max": 40, "step": 1, "description": "Width and height of a square, in pixels." },
+    { "name": "gap", "type": "number", "default": 11, "min": 1, "max": 40, "step": 1, "description": "Space between the squares, in pixels. A size and gap of less than 8 pixels together is heavy on a large screen." },
+    { "name": "speed", "type": "number", "default": 1, "min": 0, "max": 3, "step": 0.1, "description": "How fast the squares light up and fade. 1 takes 3 to 9 seconds per square. 0 holds them still." },
+    { "name": "amount", "type": "number", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "description": "How many squares light up. 0 is none, 1 is all of them." },
+    { "name": "color", "type": "color", "default": "", "description": "Colour of the squares. Any CSS colour works, also a variable. Leave it empty to use the text colour of this element." },
+    { "name": "pointerColor", "type": "color", "default": "", "description": "Colour of the light that the pointer leaves behind. Leave it empty to use the colour of the squares." },
+    { "name": "opacity", "type": "number", "default": 0.9, "min": 0, "max": 1, "step": 0.05, "description": "How visible the brightest squares are. Lower it when the text on top is hard to read." },
+    { "name": "base", "type": "number", "default": 0.1, "min": 0, "max": 1, "step": 0.02, "description": "How bright a square is when it is not lit, compared to a lit one. 0 hides it." },
+    { "name": "pointerRadius", "type": "number", "default": 130, "min": 0, "max": 400, "step": 10, "description": "How far around the pointer the squares light up, in pixels. 0 turns the reaction off." },
+    { "name": "trail", "type": "number", "default": 1.4, "min": 0, "max": 5, "step": 0.1, "description": "Seconds the light of the pointer needs to fade. Every square first stays lit for half a second to a second." },
+    { "name": "fade", "type": "number", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "description": "How far the squares fade out from the edges. 0 is no fade, 1 fades all the way to the middle." }
+  ],
+  "cssVariables": []
+}
