@@ -5,6 +5,8 @@ import { pascalCase } from './items.mjs'
 
 export function createItem(root, name) {
   if (!/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(name ?? '')) throw new Error('Use a lowercase name with dashes, such as tilt-card')
+  // Nuxt would call gallery-3d <RemcoGallery3dGallery3d>, because it splits names differently there.
+  if (/-\d/.test(name)) throw new Error('A part of the name can\'t start with a number: use gallery3d, not gallery-3d')
   const dir = join(root, name)
   if (existsSync(dir)) throw new Error(`${name} already exists`)
   const component = pascalCase(name)

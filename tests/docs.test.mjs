@@ -61,3 +61,19 @@ test('an example value is shown until the setting has a value of its own', () =>
 test('slot content of several lines goes on its own lines', () => {
   assert.equal(usageSnippet('stack', { settings: [], slot: '<p>1</p>\n<p>2</p>' }, {}), '<RemcoStack>\n  <p>1</p>\n  <p>2</p>\n</RemcoStack>')
 })
+
+test('usage code shows an example of a setting without a playground control', () => {
+  const card = { slot: '', settings: [{ name: 'label', type: 'advanced', example: 'Project' }, { name: 'ease', type: 'advanced', default: 'ease' }] }
+  assert.equal(usageSnippet('card', card, {}), '<RemcoCard label="Project" />')
+})
+test('usage code includes the script and extra template code an item needs', () => {
+  const toast = { slot: '', settings: [], usage: { script: "const { show } = useToast()", after: '<button>Save</button>' } }
+  assert.equal(usageSnippet('toast', toast, {}), `<script setup lang="ts">
+const { show } = useToast()
+</script>
+
+<template>
+  <RemcoToast />
+  <button>Save</button>
+</template>`)
+})

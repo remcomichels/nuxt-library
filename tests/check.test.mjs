@@ -119,6 +119,8 @@ test('new refuses an existing or malformed name', () => {
   assert.throws(() => createItem(root, 'tilt-card'), /already exists/)
   assert.throws(() => createItem(root, 'TiltCard'), /lowercase/)
   assert.throws(() => createItem(root, '../x'), /lowercase/)
+  // Nuxt would name this one RemcoGallery3dGallery3d.
+  assert.throws(() => createItem(root, 'gallery-3d'), /number/)
 })
 
 test('a template attribute called from is not an import', () => {

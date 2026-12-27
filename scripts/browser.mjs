@@ -10,15 +10,16 @@ import { createServer } from 'vite'
 const ROOT = join(import.meta.dirname, '..')
 const LIBRARY = join(ROOT, 'library')
 
-const main = name => `
-import { createApp, h, reactive } from 'vue'
+const main = (name, hydrate) => `
+import { createApp, createSSRApp, h, reactive } from 'vue'
 import Demo from '${join(LIBRARY, name, 'demo.vue')}'
 const state = reactive({ shown: true, settings: window.__settings })
 window.remco = {
   show: value => { state.shown = value },
   set: settings => { state.settings = settings },
 }
-createApp({ render: () => [
+if (${hydrate}) createSSRApp(Demo).mount('#app')
+else createApp({ render: () => [
   h('div', { style: 'height:120vh' }),
   h('main', state.shown ? [h(Demo, { settings: state.settings })] : []),
   h('div', { style: 'height:120vh' }),
@@ -30,14 +31,15 @@ createApp({ render: () => [
  * reach it. In the page: `remco.show(false)` unmounts the demo and
  * `remco.set({ speed: 50 })` changes its settings. `errors` collects page
  * errors and console errors/warnings. Always `await close()`.
+ * With `hydrate`, the page starts with only the server's HTML of the demo, as in Nuxt.
  */
-export async function openItem(name, { settings, width = 1440, height = 900, reducedMotion = false, touch = false } = {}) {
+export async function openItem(name, { settings, width = 1440, height = 900, reducedMotion = false, touch = false, hydrate = false } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'remco-page-'))
-  writeFileSync(join(dir, 'index.html'), `<!doctype html><title>${name}</title><link rel="icon" href="data:,">
-<style>body{margin:0;background:#0e0e0e;color:#f1f2ee;font:18px/1.5 system-ui}</style>
-<div id="app"></div><script>window.__settings = ${JSON.stringify(settings ?? null)} ?? undefined</script>
+  writeFileSync(join(dir, 'index.html'), `<!doctype html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${name}</title><link rel="icon" href="data:,">
+<style>body{margin:0;background:#0e0e0e;color:#f1f2ee;font:18px/1.5 system-ui}</style></head>
+<div id="app">${hydrate ? await renderOnServer(name) : ''}</div><script>window.__settings = ${JSON.stringify(settings ?? null)} ?? undefined</script>
 <script type="module" src="/main.js"></script>`)
-  writeFileSync(join(dir, 'main.js'), main(name))
+  writeFileSync(join(dir, 'main.js'), main(name, hydrate))
 
   const server = await createServer({
     configFile: false,

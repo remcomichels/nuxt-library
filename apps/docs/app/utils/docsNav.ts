@@ -8,7 +8,7 @@ export const DOCS_GUIDES = [
 export const DOCS_PLANNED = [
   { category: 'Motion', labels: ['Animated lists', 'Toast', 'Modal cards'] },
   { category: 'Text', labels: ['Stagger reveal', '???'] },
-  { category: 'Gallery', labels: ['Gallery 3D', 'Infinite gallery'] },
+  { category: 'Gallery', labels: ['Infinite gallery'] },
   { category: 'Image', labels: ['Particle image', 'Pixel reveal', 'Pixel morph'] },
   { category: 'Backgrounds', labels: ['Globe', 'Blinking squares', 'Glass', 'Grain'] },
   {

@@ -4,13 +4,24 @@ const pascalCase = (name: string) => name.split('-').map(part => part.charAt(0).
 const kebabCase = (name: string) => name.replace(/[A-Z]/g, letter => `-${letter.toLowerCase()}`)
 const escapeText = (text: string) => text.replaceAll('&', '&amp;').replaceAll('"', '&quot;')
 
-/** The template code for an item: settings that differ from their default, or that it can't do without. */
-export function usageSnippet(name: string, meta: Pick<LibraryMeta, 'settings' | 'slot'>, values: LibraryValues): string {
+const indent = (code: string) => code.replaceAll(/^(?=.)/gm, '  ')
+
+/** The code to paste: the tag, with a script around it when the item needs one. */
+export function usageSnippet(name: string, meta: Pick<LibraryMeta, 'settings' | 'slot' | 'usage'>, values: LibraryValues): string {
+  const tag = tagSnippet(name, meta, values)
+  if (!meta.usage) return tag
+  const { script, after } = meta.usage
+  const template = after ? `${tag}\n${after}` : tag
+  return `<script setup lang="ts">\n${script}\n</script>\n\n<template>\n${indent(template)}\n</template>`
+}
+
+/** Settings that differ from their default, or that the item can't do without. */
+function tagSnippet(name: string, meta: Pick<LibraryMeta, 'settings' | 'slot'>, values: LibraryValues): string {
   const attributes: string[] = []
   for (const setting of meta.settings) {
     let value = values[setting.name]
     if (value === undefined || value === null || value === '' || value === setting.default) value = setting.example
-    if (setting.type === 'advanced' || value === undefined) continue
+    if (value === undefined || (setting.type === 'advanced' && value !== setting.example)) continue
     const attribute = kebabCase(setting.name)
     if (value === true) attributes.push(attribute)
     else if (typeof value === 'string') attributes.push(`${attribute}="${escapeText(value)}"`)

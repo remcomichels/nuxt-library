@@ -23,11 +23,12 @@ another item or `apps/docs`. `npm run check` enforces this.
 
 - `PascalName.vue`: must match the folder (`tilt-card/TiltCard.vue`), so Nuxt names it `<RemcoTiltCard>`.
   Prefer this single file.
+  No part of the name starts with a number (`gallery3d`, not `gallery-3d`): Nuxt names it differently.
 - `demo.vue`: shown on the docs page. Takes `settings?: Record<string, unknown>` and passes it on.
   Not copied to websites.
 - `meta.json`: texts, settings, CSS variables and dependencies. The docs page, playground and menu
   are generated from it. Give a setting an `example` when the component is useless without it, so the
-  usage code works when pasted. Write plain English in short sentences.
+  usage code works when pasted, and a `usage` (`script`, `after`) when the tag alone is not enough. Write plain English in short sentences.
 
 Rules:
 
