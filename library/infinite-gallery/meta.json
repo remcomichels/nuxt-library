@@ -1,0 +1,24 @@
+{
+  "title": "Infinite gallery",
+  "category": "Gallery",
+  "description": "A wall of pictures that you can drag in every direction and that never ends.",
+  "howItWorks": "Every direct child in the slot is one picture. The pictures are divided over columns, and each has its own place on a large plane. A picture that leaves on one side comes back on the other side, so there is no edge. When there are too few pictures to fill the gallery, they are repeated. The copies can be clicked, but screen readers and the Tab key only find the originals. The plane follows your hand with a small delay and glides on after you let go. While it moves fast it gets a little smaller, and every other column moves a little further. Without JavaScript it is an ordinary grid.",
+  "useWhen": "Use it for work that people like to wander through, such as photos, posters or projects. Eight or more pictures with different heights look best. Don't use it when people must see everything or search for something. The mouse wheel keeps scrolling the page. On a phone, swiping up or down also scrolls the page, and a swipe that starts sideways drags the plane in every direction. Arrow keys move the plane when the gallery has focus. The component sets the position, width, margin and transform of each picture, so put your own hover effects on an element inside it. Images need a width and height or an aspect ratio, so their place is known before they load.",
+  "dependencies": {},
+  "shared": ["useRaf", "useReducedMotion"],
+  "slot": "<img src=\"/one.jpg\" alt=\"First picture\" width=\"600\" height=\"800\" style=\"height: auto\">\n<img src=\"/two.jpg\" alt=\"Second picture\" width=\"600\" height=\"600\" style=\"height: auto\">\n<img src=\"/three.jpg\" alt=\"Third picture\" width=\"600\" height=\"700\" style=\"height: auto\">",
+  "settings": [
+    { "name": "label", "type": "text", "default": "Gallery", "description": "Name of the gallery for screen readers. Say what is in it." },
+    { "name": "itemWidth", "type": "number", "default": 280, "min": 120, "max": 600, "step": 10, "description": "Width of a picture in pixels. It never gets wider than 70% of the gallery, so a phone always shows a part of the next one." },
+    { "name": "gap", "type": "number", "default": 24, "min": 0, "max": 120, "step": 2, "description": "Space between the pictures in pixels." },
+    { "name": "smoothing", "type": "number", "default": 0.8, "min": 0, "max": 2, "step": 0.05, "description": "Seconds the plane needs to catch up with your hand. Higher is softer and glides on longer after you let go. 0 follows exactly and stops at once." },
+    { "name": "drift", "type": "number", "default": 12, "min": -80, "max": 80, "step": 2, "description": "Speed in pixels per second when nobody touches it. It waits while the mouse is on the gallery or a link in it has keyboard focus. A negative number goes the other way, 0 stands still." },
+    { "name": "depth", "type": "number", "default": 0.15, "min": 0, "max": 0.6, "step": 0.05, "description": "How much further every other column moves up and down. 0.15 is 15% further. 0 moves all columns together." },
+    { "name": "scale", "type": "number", "default": 0.94, "min": 0.7, "max": 1, "step": 0.01, "description": "Size of the plane while it moves fast. 1 keeps it the same." },
+    { "name": "wheel", "type": "boolean", "default": false, "description": "The mouse wheel moves the plane instead of the page. Only use this when the gallery is the whole page, because visitors can't scroll past it." }
+  ],
+  "cssVariables": [
+    { "name": "--remco-infinite-gallery-height", "default": "min(80svh, 720px)", "description": "Height of the gallery. Use 100svh to fill the screen." },
+    { "name": "--remco-infinite-gallery-focus", "default": "currentColor", "description": "Colour of the border when the gallery has keyboard focus." }
+  ]
+}
