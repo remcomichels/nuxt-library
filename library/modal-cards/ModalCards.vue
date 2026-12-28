@@ -59,8 +59,70 @@ let animations: Animation[] = []
 let startedAt = 0
 let unlockScroll: (() => void) | undefined
 
-/** The panel's shape when it lies exactly on the card. Also puts a copy of the card in it. */
-function placeOnCard(): Keyframe {
+/** Something that changes between lying on the card and being open. */
+interface Part {
+  element: HTMLElement | SVGElement
+  onCard: Keyframe
+  open: Keyframe
+  /** Which part of the way it changes in, from card (0) to details (1). */
+  span: readonly [number, number]
+}
+
+/** The details without the elements that travel by themselves. Those must stay solid, so their parents can't fade. */
+function fadingParts(parent: Element, travelling: Element[]): HTMLElement[] {
+  return [...parent.children].flatMap((child) => {
+    if (travelling.includes(child)) return []
+    return travelling.some(element => child.contains(element)) ? fadingParts(child, travelling) : [child as HTMLElement]
+  })
+}
+
+/** Box of the first line of text. The box of a heading is often as wide as its parent. */
+function lineOf(element: Element): DOMRect {
+  const range = document.createRange()
+  range.selectNodeContents(element)
+  return range.getClientRects()[0] ?? element.getBoundingClientRect()
+}
+
+/** How an element of the details looks when it lies on its twin in the card. `toPanel` turns a place on the card into one in the panel. */
+function travel(element: HTMLElement | SVGElement, twin: Element, scale: number, toPanel: (x: number, y: number) => [number, number]): Omit<Part, 'element' | 'span'> {
+  const box = element.getBoundingClientRect()
+  const picture = element.matches('img, svg, video, canvas, picture') || !element.textContent?.trim()
+  const goal = picture ? twin.getBoundingClientRect() : lineOf(twin)
+  const [x, y] = toPanel(goal.x, goal.y)
+  const { x: left, y: top } = panel.value!.getBoundingClientRect()
+  const place = (size: number, inner = box) =>
+    `translate(${x - box.x + left - size * (inner.x - box.x)}px, ${y - box.y + top - size * (inner.y - box.y)}px) scale(${size})`
+  const still = { transform: 'translate(0px, 0px) scale(1)', transformOrigin: '0 0' }
+
+  if (!picture) {
+    const cardScale = card.value!.getBoundingClientRect().width / card.value!.offsetWidth
+    const size = parseFloat(getComputedStyle(twin).fontSize) * cardScale / parseFloat(getComputedStyle(element).fontSize) / scale
+    return { onCard: { ...still, transform: place(size, lineOf(element)) }, open: still }
+  }
+
+  const width = goal.width / scale
+  const height = goal.height / scale
+  if (Math.abs(width / height / (box.width / box.height) - 1) < 0.01) {
+    return { onCard: { ...still, transform: place(width / box.width) }, open: still }
+  }
+  // Another shape. Scaling would stretch it, so its real size changes. The margins make up for that: nothing around it moves.
+  const { marginRight, marginBottom } = getComputedStyle(element)
+  const free = { boxSizing: 'border-box', maxWidth: 'none', maxHeight: 'none', minWidth: '0px', minHeight: '0px' }
+  return {
+    onCard: {
+      ...still, ...free,
+      transform: place(1),
+      width: `${width}px`,
+      height: `${height}px`,
+      marginRight: `${parseFloat(marginRight) + box.width - width}px`,
+      marginBottom: `${parseFloat(marginBottom) + box.height - height}px`,
+    },
+    open: { ...still, ...free, width: `${box.width}px`, height: `${box.height}px`, marginRight, marginBottom },
+  }
+}
+
+/** Measures card and details, and puts a copy of the card in the panel. */
+function findParts(opening: boolean): Part[] {
   const from = card.value!.getBoundingClientRect()
   const to = panel.value!.getBoundingClientRect()
   // One scale for width and height, so nothing stretches. What sticks out is clipped.
@@ -71,20 +133,59 @@ function placeOnCard(): Keyframe {
 
   const copy = [...card.value!.childNodes].map(node => node.cloneNode(true))
   ghost.value!.replaceChildren(...copy)
-  for (const image of ghost.value!.querySelectorAll('img')) {
-    image.loading = 'eager'
-    image.decoding = 'sync'
-  }
   Object.assign(ghost.value!.style, {
     left: `${side}px`,
     width: `${card.value!.offsetWidth}px`,
     height: `${card.value!.offsetHeight}px`,
     transform: `scale(${from.width / card.value!.offsetWidth / scale})`,
   })
-  return {
-    transform: `translate(${from.left - side * scale - to.left}px, ${from.top - to.top}px) scale(${scale})`,
-    clipPath: `inset(0px ${side}px ${bottom}px ${side}px round ${corner / scale}px)`,
+
+  // Elements with the same data-shared in the card and the details are one element that travels.
+  const travelling: Part[] = []
+  const copies = ghost.value!.querySelectorAll<HTMLElement>('[data-shared]')
+  card.value!.querySelectorAll('[data-shared]').forEach((twin, index) => {
+    const element = details.value!.querySelector<HTMLElement>(`[data-shared="${CSS.escape(twin.getAttribute('data-shared')!)}"]`)
+    if (!element?.getClientRects().length || !twin.getClientRects().length) return
+    copies[index]!.style.visibility = 'hidden'
+    const toPanel = (x: number, y: number): [number, number] => [side + (x - from.x) / scale, (y - from.y) / scale]
+    travelling.push({ element, span: [0, 1], ...travel(element, twin, scale, toPanel) })
+  })
+  for (const image of ghost.value!.querySelectorAll('img')) {
+    image.loading = 'eager'
+    image.decoding = 'sync'
   }
+
+  const fade = (element: HTMLElement, onCard: number, open: number | string, span: Part['span']): Part =>
+    ({ element, onCard: { opacity: onCard }, open: { opacity: open }, span })
+  return [
+    {
+      element: panel.value!,
+      onCard: {
+        transform: `translate(${from.left - side * scale - to.left}px, ${from.top - to.top}px) scale(${scale})`,
+        clipPath: `inset(0px ${side}px ${bottom}px ${side}px round ${corner / scale}px)`,
+      },
+      open: { transform: 'none', clipPath: `inset(0px round ${corners.value})` },
+      span: [0, 1],
+    },
+    ...travelling,
+    // First the words of the card go, then those of the details come. They are never on top of each other.
+    // When it closes, the details go at once: the title may have to pass them.
+    fade(ghost.value!, 1, 0, [0, 0.3]),
+    ...fadingParts(details.value!, travelling.map(({ element }) => element))
+      .map(element => fade(element, 0, getComputedStyle(element).opacity, opening ? [0.3, 0.75] : [0.8, 1])),
+    fade(closeButton.value!, 0, 1, [0.6, 1]),
+    fade(shade.value!, 0, props.backdrop, [0, 1]),
+    fade(veil.value!, 0, 1, [0, 1]),
+  ]
+}
+
+/** What an animation shows now, to go on from there. */
+function currentLook(animation: Animation): [Element, Keyframe] {
+  const { target } = animation.effect as KeyframeEffect
+  const style = getComputedStyle(target!)
+  const [first] = (animation.effect as KeyframeEffect).getKeyframes()
+  const names = Object.keys(first!).filter(name => !['offset', 'computedOffset', 'easing', 'composite'].includes(name))
+  return [target!, Object.fromEntries(names.map(name => [name, style[name as 'width']]))]
 }
 
 function move(opening: boolean): void {
@@ -92,24 +193,11 @@ function move(opening: boolean): void {
   const progress = animations[0]?.effect?.getComputedTiming().progress
   const goal = opening ? 1 : 0
   const position = progress == null ? 1 - goal : startedAt + (1 - goal - startedAt) * progress
-  const parts = [panel, details, ghost, closeButton, shade, veil].map(part => part.value!)
-  const current = parts.map((part) => {
-    const { transform, clipPath, opacity } = getComputedStyle(part)
-    return part === panel.value ? { transform, clipPath } : { opacity }
-  })
+  const current = new Map(animations.map(currentLook))
   stopAnimations()
 
   // Hidden by a breakpoint, for example: there is nothing to grow from.
   if (reduced.value || !card.value!.offsetWidth) return settle()
-
-  const onCard: Keyframe[] = [placeOnCard(), { opacity: 0 }, { opacity: 1 }, { opacity: 0 }, { opacity: 0 }, { opacity: 0 }]
-  const open: Keyframe[] = [
-    { transform: 'none', clipPath: `inset(0px round ${corners.value})` },
-    { opacity: 1 }, { opacity: 0 }, { opacity: 1 }, { opacity: props.backdrop }, { opacity: 1 },
-  ]
-  // Which part of the way each one changes, from card (0) to details (1). The
-  // details come in behind the copy of the card before that copy fades.
-  const spans = [[0, 1], [0, 0.15], [0.15, 0.5], [0.6, 1], [0, 1], [0, 1]] as const
 
   startedAt = position
   const timing: KeyframeAnimationOptions = {
@@ -117,11 +205,11 @@ function move(opening: boolean): void {
     easing: CSS.supports('transition-timing-function', props.ease) ? props.ease : 'ease-out',
     fill: 'both',
   }
-  animations = parts.map((part, index) => {
-    const [start, end] = spans[index]!
-    const from = progress == null && opening ? onCard[index] : current[index]
-    const to = opening ? open[index] : onCard[index]
-    return part.animate([
+  // Measure everything first: an animation that already runs would change what is measured.
+  animations = findParts(opening).map(({ element, onCard, open, span: [start, end] }) => {
+    const from = current.get(element) ?? (opening ? onCard : open)
+    const to = opening ? open : onCard
+    return element.animate([
       { ...from, offset: 0 },
       { ...from, offset: opening ? start : 1 - end },
       { ...to, offset: opening ? end : 1 - start },
@@ -260,11 +348,12 @@ defineExpose({ open, close })
             <path d="M2.5 2.5l11 11m0-11l-11 11" fill="none" stroke="currentColor" stroke-width="1.5" />
           </svg>
         </button>
+        <div class="remco-modal-cards__fill" />
+        <div ref="ghost" class="remco-modal-cards__ghost" aria-hidden="true" inert />
         <div ref="details" class="remco-modal-cards__details">
           <slot :close="close" />
           <ScrollBar :target="details" />
         </div>
-        <div ref="ghost" class="remco-modal-cards__ghost" aria-hidden="true" inert />
       </div>
     </dialog>
   </div>
@@ -368,14 +457,21 @@ defineExpose({ open, close })
   transform-origin: 0 0;
 }
 
+/* Behind both the copy of the card and the details, so one can fade into the other. */
+.remco-modal-cards__fill {
+  position: absolute;
+  inset: 0;
+  background: var(--remco-modal-cards-background, #171717);
+}
+
 .remco-modal-cards__details {
+  position: relative;
   flex: 1;
   min-width: 0;
   overflow: hidden auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
   color: var(--remco-modal-cards-color, #f1f2ee);
-  background: var(--remco-modal-cards-background, #171717);
 }
 
 /* ScrollBar replaces it. */
@@ -413,7 +509,7 @@ defineExpose({ open, close })
   outline: none;
 }
 
-/* A copy of the card that fades into the details while the panel grows. */
+/* A copy of the card that fades away while the panel grows. */
 .remco-modal-cards__ghost {
   position: absolute;
   top: 0;

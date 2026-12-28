@@ -415,3 +415,78 @@ test('the details open where you want: on the side, below or over the whole scre
     assert.deepEqual(errors, [])
   } finally { await close() }
 })
+
+/** Where the picture and the title of card `index` are: on the page, or in the moving details. */
+const sharedBoxes = (page, index, where) => page.evaluate(([index, where]) => {
+  const root = document.querySelectorAll('.remco-modal-cards')[index].querySelector(where)
+  const box = ({ x, y, width, height }) => ({ x, y, width, height })
+  const title = document.createRange()
+  title.selectNodeContents(root.querySelector('h2, h3'))
+  return { picture: box(root.querySelector('svg.art').getBoundingClientRect()), title: box(title.getClientRects()[0]) }
+}, [index, where])
+
+for (const place of ['center', 'right', 'bottom', 'full']) {
+  test(`the picture and the title travel between card and details without a jump: ${place}`, async () => {
+    const { page, errors, close } = await openCards({ settings: { place, duration: 1.5 } })
+    try {
+      for (const index of [0, 1]) {
+        const card = page.locator('.remco-modal-cards__card').nth(index)
+        await card.evaluate(el => el.scrollIntoView({ block: 'center' }))
+        const onCard = await sharedBoxes(page, index, '.remco-modal-cards__card')
+        const inDetails = () => sharedBoxes(page, index, '.remco-modal-cards__details')
+        const same = (actual, expected, message) => {
+          for (const part of ['picture', 'title']) assertSameBox(actual[part], expected[part], `card ${index}, ${part} ${message}`, 2)
+        }
+        /** Small steps: no step may be much larger than the way divided by the steps. */
+        const travel = async (from, to, message) => {
+          const steps = 20
+          const way = part => Math.max(...['x', 'y', 'width', 'height'].map(key => Math.abs(to[part][key] - from[part][key])))
+          let last = from
+          for (let i = 1; i <= steps; i++) {
+            await page.evaluate((way) => {
+              for (const animation of document.getAnimations()) {
+                animation.effect.updateTiming({ easing: 'linear' })
+                animation.pause()
+                animation.currentTime = animation.effect.getComputedTiming().duration * way
+              }
+            }, i / steps * 0.9999)
+            const now = await inDetails()
+            for (const part of ['picture', 'title']) for (const key of ['x', 'y', 'width', 'height']) {
+              const step = Math.abs(now[part][key] - last[part][key])
+              assert.ok(step <= way(part) / steps * 4 + 2, `card ${index}, ${message}, step ${i}: ${part} ${key} jumps ${step}`)
+            }
+            last = now
+          }
+          same(last, to, message)
+        }
+
+        await card.click()
+        await holdAt(page, 0)
+        same(await inDetails(), onCard, 'start on the card')
+        await letGo(page)
+        await opened(page)
+        const open = await inDetails()
+        await page.keyboard.press('Escape')
+        await holdAt(page, 0)
+        same(await inDetails(), open, 'closing starts where it was')
+        await travel(open, onCard, 'closing')
+        await letGo(page)
+        await closed(page)
+
+        await card.click()
+        await holdAt(page, 0)
+        await travel(onCard, open, 'opening')
+        await letGo(page)
+        await opened(page)
+        // Also after scrolling down in the details.
+        await page.evaluate(() => { document.querySelector('dialog[open] .remco-modal-cards__details').scrollTop = 300 })
+        await page.keyboard.press('Escape')
+        await holdAt(page, 0.9999)
+        same(await inDetails(), onCard, 'end on the card after scrolling')
+        await letGo(page)
+        await closed(page)
+      }
+      assert.deepEqual(errors, [])
+    } finally { await close() }
+  })
+}

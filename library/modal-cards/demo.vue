@@ -114,9 +114,9 @@ const shown = props.title ? projects.slice(1) : projects
     <ModalCards v-for="project in shown" :key="project.title" class="item" v-bind="settings" :label="project.title">
       <template #card>
         <article class="card">
-          <svg class="art" viewBox="0 0 960 600" role="img" :aria-label="project.alt" v-html="project.art" />
+          <svg class="art" data-shared="picture" viewBox="0 0 960 600" role="img" :aria-label="project.alt" v-html="project.art" />
           <div class="caption">
-            <h3 class="name">{{ project.title }}</h3>
+            <h3 class="name" data-shared="title">{{ project.title }}</h3>
             <p class="kind">{{ project.kind }}</p>
             <span class="plus" aria-hidden="true" />
           </div>
@@ -124,10 +124,10 @@ const shown = props.title ? projects.slice(1) : projects
       </template>
 
       <template #default="{ close }">
-        <!-- The same picture in the same shape, so it seems to be one picture that grows. -->
-        <svg class="art large" viewBox="0 0 960 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true" v-html="project.art" />
+        <!-- data-shared: the picture and the title are one element that travels from the card to the details. -->
+        <svg class="art large" data-shared="picture" viewBox="0 0 960 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true" v-html="project.art" />
         <div class="story">
-          <h2 class="title">{{ project.title }}</h2>
+          <h2 class="title" data-shared="title">{{ project.title }}</h2>
           <p class="intro">{{ project.intro }}</p>
           <dl class="facts">
             <div v-for="[name, value] in [...project.facts, ['Year', project.year]]" :key="name">
