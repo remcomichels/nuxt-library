@@ -3,7 +3,11 @@ import { computed, ref } from 'vue'
 import CountUp from './CountUp.vue'
 
 // Absent on the Preview tab, the live values on the Playground tab.
-defineProps<{ settings?: Record<string, unknown> }>()
+defineProps<{
+  settings?: Record<string, unknown>
+  /** What a variant counts. */
+  title?: string
+}>()
 
 const YEARS = [
   { year: 2024, rides: 164, speed: 26.4, climbed: 98200 },
@@ -15,15 +19,15 @@ const stats = computed(() => YEARS.find(({ year }) => year === selected.value) ?
 </script>
 
 <template>
-  <div class="demo">
+  <div class="demo" :class="{ 'is-single': title }">
     <p class="total">
       <CountUp :value="48260" v-bind="settings" />
     </p>
     <p class="label">
-      kilometres cycled together
+      {{ title ?? 'kilometres cycled together' }}
     </p>
 
-    <div class="years" role="group" aria-label="Year">
+    <div v-if="!title" class="years" role="group" aria-label="Year">
       <button
         v-for="{ year } in YEARS" :key="year" type="button"
         :aria-pressed="year === selected" @click="selected = year"
@@ -32,7 +36,7 @@ const stats = computed(() => YEARS.find(({ year }) => year === selected.value) ?
       </button>
     </div>
 
-    <dl class="stats">
+    <dl v-if="!title" class="stats">
       <div>
         <dt>Rides</dt>
         <dd><CountUp :value="stats.rides" /></dd>
@@ -56,6 +60,11 @@ const stats = computed(() => YEARS.find(({ year }) => year === selected.value) ?
   margin: 0 auto;
   padding: 48px 20px;
   box-sizing: border-box;
+}
+
+.is-single {
+  max-width: none;
+  padding: 40px 0;
 }
 
 .total {

@@ -146,3 +146,64 @@ test('unmounting mid-count leaves no frame callbacks or observers', async () => 
     assert.equal(await page.evaluate(() => window.disconnects), numbers)
   })
 })
+
+/** Per rolling digit: which one you see most of, and how far its column is from the real digit. */
+const columns = page => page.evaluate((s) => {
+  const root = document.querySelector(s)
+  const text = root.querySelector('.final').firstChild
+  const real = [...text.data].flatMap((char, i) => {
+    if (!/\d/.test(char)) return []
+    const range = document.createRange()
+    range.setStart(text, i)
+    range.setEnd(text, i + 1)
+    return [range.getBoundingClientRect()]
+  })
+  return [...root.querySelectorAll('.digit')].map((digit, i) => {
+    const box = digit.getBoundingClientRect()
+    const middle = box.top + box.height / 2
+    const away = part => Math.abs(part.getBoundingClientRect().top + part.getBoundingClientRect().height / 2 - middle)
+    const [nearest] = [...digit.querySelectorAll('.part')].sort((a, b) => away(a) - away(b))
+    const range = document.createRange()
+    range.selectNodeContents(digit.querySelector('.room'))
+    const own = range.getBoundingClientRect()
+    return { digit: nearest.textContent, off: Math.max(Math.abs(own.left - real[i].left), Math.abs(own.top - real[i].top)) }
+  })
+}, NUMBER)
+
+test('rolling digits stand exactly on the real ones and end on the final number', () =>
+  withItem({ settings: { effect: 'roll', duration: 1.2 } }, async ({ page }) => {
+    await scrollToNumber(page)
+    await page.waitForSelector(`${NUMBER} .digit`)
+    await page.waitForTimeout(300)
+    const rolling = await columns(page)
+    assert.equal(rolling.length, 5)
+    assert.ok(rolling.every(({ off }) => off < 1.5), JSON.stringify(rolling))
+    // Watch every frame, and keep the last one before the plain number returns.
+    const last = await page.evaluate(s => new Promise((resolve) => {
+      const root = document.querySelector(s)
+      let seen
+      requestAnimationFrame(function step() {
+        const digits = [...root.querySelectorAll('.digit')]
+        if (digits.length === 0) return resolve(seen)
+        seen = digits.map((digit) => {
+          const middle = digit.getBoundingClientRect().top + digit.getBoundingClientRect().height / 2
+          const away = part => Math.abs(part.getBoundingClientRect().top + part.getBoundingClientRect().height / 2 - middle)
+          return [...digit.querySelectorAll('.part')].sort((a, b) => away(a) - away(b))[0].textContent
+        }).join('')
+        requestAnimationFrame(step)
+      })
+    }), NUMBER)
+    assert.equal(last, '48260')
+    assert.equal(await page.$eval(NUMBER, el => el.textContent.trim()), '48,260')
+  }))
+
+test('a prefix with digits does not roll, and a digit that stays the same stands still', () =>
+  withItem({ settings: { effect: 'roll', prefix: '24/7 ', from: 1200, value: 1250, duration: 4, ease: 'none' } }, async ({ page }) => {
+    await scrollToNumber(page)
+    await page.waitForSelector(`${NUMBER} .digit`)
+    await page.waitForTimeout(400)
+    const still = await page.$$eval(`${NUMBER} .digit`, all => all.map(digit => /translateY\(0(%|px)?\)/.test(digit.querySelector('.part').style.transform)))
+    assert.deepEqual(still.slice(0, 2), [true, true])
+    assert.equal(still.length, 4)
+    assert.match(await page.$eval(`${NUMBER} .roll`, el => el.textContent), /^24\/7 /)
+  }))
