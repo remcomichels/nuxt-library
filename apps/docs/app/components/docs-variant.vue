@@ -1,5 +1,5 @@
 <template>
-  <li ref="card" class="docs-variant">
+  <li :id="anchor('variant', variant.name)" ref="card" class="docs-variant">
     <div class="docs-variant-stage">
       <!-- Waits until the card is near: a page full of live examples would load slowly. -->
       <div v-if="near" class="docs-demo"><component :is="item.demo" :key="plays" :settings="variant.settings" :title="variant.title" /></div>

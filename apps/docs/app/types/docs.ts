@@ -3,6 +3,8 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 export interface DocsPropRow {
+  /** To link to this row. */
+  id?: string
   name: string
   type: string
   default?: string

@@ -10,7 +10,7 @@
         </tr>
       </thead>
       <tbody>
-        <tr v-for="row in rows" :key="row.name">
+        <tr v-for="row in rows" :id="row.id" :key="row.name">
           <td><code>{{ row.name }}</code></td>
           <td><code>{{ row.type }}</code></td>
           <td>

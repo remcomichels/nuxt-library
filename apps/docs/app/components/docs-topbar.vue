@@ -27,6 +27,7 @@
       </nav>
 
       <div class="docs-topbar-actions">
+        <NuxtDocsSearch />
         <a
           href="https://github.com/remcomichels/nuxt-library"
           target="_blank"

@@ -31,7 +31,27 @@ async function adjust(settings: LibraryValues) {
 }
 watch(tab, (now) => { if (now !== 'playground') start.value = undefined })
 
+// The search leads to one variant or setting: open its tab, scroll there and light it up for a moment.
+const jump = useState('docsJump', () => 0)
+let jumpTimer: ReturnType<typeof setTimeout> | undefined
+function showAnchor() {
+  const id = route.hash.slice(1)
+  if (!/^(variant|setting)-/.test(id)) return
+  tab.value = id.startsWith('setting') ? 'settings' : 'preview'
+  clearTimeout(jumpTimer)
+  // After Lenis, which puts every new page at its top.
+  jumpTimer = setTimeout(() => {
+    const element = document.getElementById(id)
+    element?.scrollIntoView({ block: 'center' })
+    element?.animate([{ backgroundColor: 'rgb(241 242 238 / 0.2)' }, {}], { duration: 1800, easing: 'ease-in' })
+  }, 100)
+}
+onMounted(showAnchor)
+watch(jump, showAnchor)
+onBeforeUnmount(() => clearTimeout(jumpTimer))
+
 const settingRows = meta.settings.map(setting => ({
+  id: anchor('setting', setting.name),
   name: setting.name,
   type: setting.type === 'choice' ? setting.options!.join(' | ') : setting.type,
   // With an example there is no real default: you have to fill it in yourself.
