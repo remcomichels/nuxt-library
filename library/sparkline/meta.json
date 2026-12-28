@@ -1,0 +1,47 @@
+{
+  "title": "Sparkline",
+  "category": "Charts",
+  "description": "A tiny chart without axes, for in a sentence, a table, a card or a menu.",
+  "howItWorks": "Give it a list of numbers. It draws itself when it comes into view, and glides when the numbers change. A dot with a soft pulse shows where it is now. It is one small drawing however long the list is, so dozens fit on one page. Turn on interactive to show the value while pointing, touching or using the arrow keys. Give several the same sync name to compare them at the same moment. Screen readers hear the first, last, lowest and highest value.",
+  "useWhen": "Use it to show the direction of a number next to that number. When visitors have to read the values themselves, use a line or bar chart.",
+  "dependencies": {},
+  "shared": ["chart", "useGlide", "useRaf", "useReducedMotion", "useSmooth", "whenReached"],
+  "slot": "",
+  "usage": { "script": "const data = [12, 18, 15, 22, 19, 27, 31]" },
+  "variants": [
+    { "name": "Bars", "title": "Five hives, day by day", "settings": { "shape": "bar" } },
+    { "name": "Steps", "title": "Five hives on the scales", "settings": { "shape": "step", "marks": "extremes" } },
+    { "name": "Win or lose", "title": "Good days, hungry days", "settings": { "shape": "winloss", "height": 20 } },
+    { "name": "Synced", "title": "Five hives, the same day", "settings": { "shape": "area", "interactive": true, "sync": "hives" } }
+  ],
+  "settings": [
+    { "name": "data", "type": "advanced", "bind": "data", "description": "The numbers in order. Use null for a missing value: it leaves a gap." },
+    { "name": "label", "type": "advanced", "example": "Visitors per day", "description": "What it shows, in a few words, for screen readers." },
+    { "name": "names", "type": "advanced", "default": [], "description": "The name of every value, such as ['Mon', 'Tue']. The tooltip shows it next to the value." },
+    { "name": "shape", "type": "choice", "default": "line", "options": ["line", "area", "bar", "step", "dots", "winloss"], "description": "What it draws. winloss only shows whether a value is above or below the base, not how much." },
+    { "name": "width", "type": "number", "default": 100, "min": 0, "max": 400, "step": 10, "description": "The width in pixels. 0 fills its place." },
+    { "name": "height", "type": "number", "default": 28, "min": 12, "max": 120, "step": 2, "description": "The height in pixels." },
+    { "name": "thickness", "type": "number", "default": 1.5, "min": 0.5, "max": 6, "step": 0.5, "description": "How thick the line is, in pixels. Dots grow along with it. Bars don't use it." },
+    { "name": "curve", "type": "choice", "default": "smooth", "options": ["natural", "smooth", "straight"], "description": "How the points of a line or area are connected. Natural is the roundest, but can go a little past your values. Smooth never does." },
+    { "name": "fill", "type": "choice", "default": "fade", "options": ["fade", "flat", "solid"], "description": "Fades the colour of an area, uses one soft tint, or fills it strongly. Only for the shape area." },
+    { "name": "endDot", "type": "boolean", "default": true, "description": "Shows a dot with a soft pulse at the last value. Bars don't get one." },
+    { "name": "marks", "type": "choice", "default": "none", "options": ["none", "ends", "extremes"], "description": "Marks the first and last value, or the lowest (an open dot) and the highest (a filled dot). With bars, those bars stand out." },
+    { "name": "base", "type": "advanced", "description": "Draws a quiet line at this value, such as 0 or a goal. What is below it gets the second colour. Bars stand on it, on 0 without it." },
+    { "name": "forecast", "type": "number", "default": 0, "min": 0, "max": 24, "step": 1, "description": "How many of the last values are an expectation. They get a dashed line, open dots or open bars. The end dot stays at the last known value." },
+    { "name": "interactive", "type": "boolean", "default": false, "description": "Shows the value while pointing or touching, and with the arrow keys. Each one is then a stop for the Tab key, so leave it off where nobody needs it." },
+    { "name": "sync", "type": "text", "default": "", "description": "A name of your choice. All sparklines on the page with this name show the same place at once. Needs interactive on the ones people can point at." },
+    { "name": "loading", "type": "boolean", "default": false, "description": "Shows a grey shape that breathes. When it turns off, the entrance plays." },
+    { "name": "duration", "type": "number", "default": 1, "min": 0, "max": 4, "step": 0.1, "description": "How long the entrance takes, in seconds. 0 skips it." },
+    { "name": "start", "type": "number", "default": 90, "min": 0, "max": 100, "step": 5, "description": "Plays when the top is this far down the screen, in % of the screen height." },
+    { "name": "format", "type": "advanced", "description": "A function that turns a value into text, such as value => `€${value}`." },
+    { "name": "words", "type": "advanced", "default": {}, "description": "The words for screen readers in another language: { first, last, lowest, highest, expected, empty }." }
+  ],
+  "cssVariables": [
+    { "name": "--remco-chart-1", "default": "#338ced", "description": "The colour. All charts share these variables." },
+    { "name": "--remco-chart-2", "default": "#e76624", "description": "The colour below the base." },
+    { "name": "--remco-chart-surface", "default": "Canvas", "description": "The background behind it. Dots get a thin edge in this colour." },
+    { "name": "--remco-chart-axis", "default": "32% of the text colour", "description": "Colour of the base line and the line at the pointer." },
+    { "name": "--remco-chart-tooltip-background", "default": "#1f1f1f", "description": "Background of the tooltip." },
+    { "name": "--remco-chart-tooltip-color", "default": "#f5f5f5", "description": "Text colour of the tooltip." }
+  ]
+}
