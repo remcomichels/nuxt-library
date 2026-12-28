@@ -4,8 +4,12 @@ import { useRaf } from '../_shared/useRaf'
 import { useReducedMotion } from '../_shared/useReducedMotion'
 
 const props = withDefaults(defineProps<{
-  /** Edge of the screen the bar sits on. */
-  position?: 'top' | 'bottom'
+  /** A bar along an edge of the screen, a ring, or a large number. */
+  look?: 'bar' | 'ring' | 'number'
+  /** Edge of the screen the bar sits on. A ring or number sits in a corner: left is bottom left, the others are on the right. */
+  position?: 'top' | 'bottom' | 'left' | 'right'
+  /** Cuts the bar into this many pieces. */
+  segments?: number
   /** Seconds the bar needs to catch up with the scroll position. 0 = no delay. */
   smoothing?: number
   /** Height on the screen where content counts as read: 0 = top, 100 = bottom. */
@@ -13,7 +17,9 @@ const props = withDefaults(defineProps<{
   /** Turn off to draw your own version with the slot's `progress`. */
   showBar?: boolean
 }>(), {
+  look: 'bar',
   position: 'top',
+  segments: 1,
   smoothing: 0.3,
   readingLine: 50,
   showBar: true,
@@ -23,6 +29,7 @@ defineSlots<{ default?: (props: { readonly progress: number }) => unknown }>()
 
 const root = ref<HTMLElement>()
 const fill = ref<HTMLElement>()
+const text = ref<HTMLElement>()
 const progress = ref(0)
 const visible = ref(false)
 
@@ -74,8 +81,12 @@ function jump(): void {
   progress.value = target
 }
 
-watch([progress, fill], () => {
-  if (fill.value) fill.value.style.transform = `scaleX(${progress.value})`
+watch([progress, fill, text, () => props.position], () => {
+  if (text.value) text.value.textContent = `${Math.round(progress.value * 100)}%`
+  if (!fill.value) return
+  const upright = props.position === 'left' || props.position === 'right'
+  if (props.look === 'ring') fill.value.style.setProperty('--progress', String(progress.value))
+  else fill.value.style.transform = `${upright ? 'scaleY' : 'scaleX'}(${progress.value})`
 }, { flush: 'post' })
 
 watch([() => props.readingLine, () => props.smoothing, reduced], measure)
@@ -106,22 +117,24 @@ onBeforeUnmount(() => {
     <div
       v-if="showBar"
       class="remco-scroll-progress__bar"
-      :class="[`is-${position}`, { 'is-visible': visible }]"
+      :class="[`is-${look}`, `is-${position}`, { 'is-visible': visible, 'is-cut': look === 'bar' && segments > 1 }]"
+      :style="{ '--segments': segments }"
       aria-hidden="true"
     >
-      <div ref="fill" class="remco-scroll-progress__fill" />
+      <!-- The key gives each look a new element, without the styles of the last one. -->
+      <div v-if="look !== 'number'" :key="look" ref="fill" class="remco-scroll-progress__fill" />
+      <span v-if="look !== 'bar'" ref="text" class="remco-scroll-progress__text">0%</span>
     </div>
   </div>
 </template>
 
 <style scoped>
 .remco-scroll-progress__bar {
+  --thick: var(--remco-scroll-progress-size, 3px);
+  --colour: var(--remco-scroll-progress-color, currentColor);
+  --track: var(--remco-scroll-progress-track, transparent);
   position: fixed;
-  left: 0;
-  right: 0;
   z-index: var(--remco-scroll-progress-layer, 50);
-  height: var(--remco-scroll-progress-size, 3px);
-  background: var(--remco-scroll-progress-track, transparent);
   opacity: 0;
   transition: opacity 0.3s;
   pointer-events: none;
@@ -131,18 +144,93 @@ onBeforeUnmount(() => {
   opacity: 1;
 }
 
-.is-top {
-  top: 0;
+.is-bar {
+  --along: to right;
+  inset: 0;
+  background: var(--track);
 }
 
-.is-bottom {
-  bottom: 0;
+.is-bar.is-top {
+  bottom: auto;
+  height: var(--thick);
+}
+
+.is-bar.is-bottom {
+  top: auto;
+  height: var(--thick);
+}
+
+.is-bar.is-left {
+  --along: to bottom;
+  right: auto;
+  width: var(--thick);
+}
+
+.is-bar.is-right {
+  --along: to bottom;
+  left: auto;
+  width: var(--thick);
+}
+
+.is-cut {
+  --gap: var(--remco-scroll-progress-gap, 6px);
+  --piece: calc((100% + var(--gap)) / var(--segments));
+  mask-image: repeating-linear-gradient(var(--along), #000 0 calc(var(--piece) - var(--gap)), transparent 0 var(--piece));
+}
+
+.is-ring,
+.is-number {
+  --corner: var(--remco-scroll-progress-corner, 64px);
+  right: var(--remco-scroll-progress-margin, 24px);
+  bottom: var(--remco-scroll-progress-margin, 24px);
+  font-variant-numeric: tabular-nums;
+}
+
+.is-ring.is-top,
+.is-number.is-top {
+  top: var(--remco-scroll-progress-margin, 24px);
+  bottom: auto;
+}
+
+.is-ring.is-left,
+.is-number.is-left {
+  right: auto;
+  left: var(--remco-scroll-progress-margin, 24px);
+}
+
+.is-ring {
+  display: grid;
+  place-items: center;
+  width: var(--corner);
+  height: var(--corner);
+  font-size: calc(var(--corner) * 0.24);
+}
+
+.is-ring > * {
+  grid-area: 1 / 1;
+}
+
+.is-number {
+  color: var(--colour);
+  font-size: var(--corner);
+  line-height: 0.8;
+  letter-spacing: -0.04em;
 }
 
 .remco-scroll-progress__fill {
+  width: 100%;
   height: 100%;
-  background: var(--remco-scroll-progress-color, currentColor);
-  transform: scaleX(0);
-  transform-origin: left;
+}
+
+.is-bar > .remco-scroll-progress__fill {
+  background: var(--colour);
+  transform: scale(0);
+  transform-origin: 0 0;
+}
+
+.is-ring > .remco-scroll-progress__fill {
+  border-radius: 50%;
+  background: conic-gradient(var(--colour) calc(var(--progress, 0) * 1turn), var(--track) 0);
+  mask-image: radial-gradient(farthest-side, transparent calc(100% - var(--thick) - 0.5px), #000 calc(100% - var(--thick)));
 }
 </style>

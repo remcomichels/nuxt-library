@@ -63,6 +63,43 @@ test('settings respond live', async () => {
   await waitFilled(page, 0.5)
 })
 
+test('the other looks show the same progress', async () => {
+  const { page } = item
+  const set = async (settings) => {
+    await page.evaluate(settings => remco.set({ smoothing: 0, ...settings }), settings)
+    await scrollArticle(page, 0.2)
+    await scrollArticle(page, 0.5)
+    await page.waitForTimeout(100)
+  }
+  const box = selector => page.evaluate((selector) => {
+    const { left, top, right, bottom, width, height } = document.querySelector(selector).getBoundingClientRect()
+    return { left, top, right: document.documentElement.clientWidth - right, bottom: innerHeight - bottom, width, height }
+  }, selector)
+
+  await set({ position: 'left' })
+  const line = await box('.remco-scroll-progress__fill')
+  assert.equal(line.left, 0)
+  assert.ok(line.width === 4 && Math.abs(line.height - 450) < 5, JSON.stringify(line))
+
+  await set({ look: 'ring', position: 'bottom' })
+  const ring = await box('.remco-scroll-progress__bar')
+  assert.deepEqual([ring.width, ring.height, ring.right, ring.bottom], [64, 64, 24, 24])
+  assert.ok(Math.abs(await page.evaluate(() => Number(document.querySelector('.remco-scroll-progress__fill').style.getPropertyValue('--progress'))) - 0.5) < 0.01)
+
+  await set({ look: 'number', position: 'left' })
+  const number = await box('.remco-scroll-progress__bar')
+  assert.deepEqual([number.left, number.bottom], [24, 24])
+  assert.match(await page.locator('.remco-scroll-progress__text').textContent(), /^(49|50|51)%$/)
+
+  await set({ segments: 4 })
+  assert.match(await page.evaluate(() => getComputedStyle(document.querySelector('.remco-scroll-progress__bar')).maskImage), /repeating-linear-gradient/)
+  // And back: the bar is as it was.
+  await set({})
+  await waitFilled(page, 0.5)
+  assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.remco-scroll-progress__bar')).maskImage), 'none')
+  await page.evaluate(() => remco.set({}))
+})
+
 test('without content it follows the whole page', async () => {
   const { page } = item
   // The article is the only content, so without it the component has no height.

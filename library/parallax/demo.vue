@@ -1,16 +1,80 @@
 <script setup lang="ts">
-import { useId } from 'vue'
+import { computed, useId } from 'vue'
 import Parallax from './Parallax.vue'
 
 // Absent on the Preview tab, the live values on the Playground tab.
-defineProps<{ settings?: Record<string, unknown> }>()
+const props = defineProps<{
+  settings?: Record<string, unknown>
+  /** A variant shows one wide scene that suits it. */
+  title?: string
+}>()
 
 const id = useId()
+const scene = computed(() => {
+  if (props.settings?.layers) return 'mountains'
+  if (!props.title) return 'all'
+  if (props.settings?.zoom) return 'arches'
+  return props.settings?.direction === 'horizontal' ? 'columns' : 'sea'
+})
+
+/** A row of fir trees along the bottom, each a little different. */
+const trees = Array.from({ length: 34 }, (_, index) => {
+  const x = index * 22 - 10 + (index * 7) % 9
+  const top = 340 - (index * 0.618 % 1) * 70 - Math.abs(index - 16) * 5
+  const branches = [0.35, 0.65, 1].map((part, step) => `L${x + 7 + step * 5} ${top + (470 - top) * part}L${x + 4 + step * 2} ${top + (470 - top) * part - 6}`)
+  const mirrored = [1, 0.65, 0.35].map((part, step) => `L${x - 4 - (2 - step) * 2} ${top + (470 - top) * part - 6}L${x - 7 - (2 - step) * 5} ${top + (470 - top) * part}`)
+  return `M${x} ${top}${branches.join('')}${mirrored.join('')}Z`
+}).join('')
 </script>
 
 <template>
-  <div class="scenes">
-    <figure class="scene scene--dunes">
+  <div class="scenes" :class="{ 'is-single': title }">
+    <figure v-if="scene === 'mountains'" class="scene scene--sea">
+      <Parallax class="frame" v-bind="settings">
+        <svg viewBox="0 0 700 466" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Moonrise behind mountains and a dark forest">
+          <defs>
+            <linearGradient :id="`${id}-air`" x2="0" y2="1"><stop stop-color="#1c2350" /><stop offset=".55" stop-color="#c8627a" /><stop offset="1" stop-color="#ffc58a" /></linearGradient>
+          </defs>
+          <rect width="700" height="466" :fill="`url(#${id}-air)`" />
+          <circle cx="455" cy="172" r="58" fill="#ffe9c9" />
+        </svg>
+        <svg viewBox="0 0 700 466" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <path d="M-60 330 60 214 128 268 232 142 330 262 402 204 520 312 610 236 760 340V560H-60Z" fill="#8d4f80" />
+          <path d="M232 142 330 262 402 204 440 239 372 300 296 318 252 240Z" fill="#7a4377" />
+        </svg>
+        <svg viewBox="0 0 700 466" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <path d="M-60 372 40 300 150 356 268 268 366 348 470 282 590 366 760 292V560H-60Z" fill="#4c2f63" />
+          <path d="M268 268 366 348 470 282 520 317 420 400 330 380Z" fill="#412758" />
+        </svg>
+        <svg viewBox="0 0 700 466" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <path d="M-60 410Q120 340 330 392T760 372V560H-60Z" fill="#2a1b45" />
+        </svg>
+        <svg viewBox="0 0 700 466" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <path :d="trees" fill="#120c22" />
+          <path d="M-60 440Q340 408 760 440V560H-60Z" fill="#120c22" />
+        </svg>
+      </Parallax>
+    </figure>
+
+    <figure v-if="scene === 'columns'" class="scene scene--sea">
+      <Parallax class="frame" v-bind="settings">
+        <svg viewBox="0 0 900 600" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A row of arches with the evening sky behind them">
+          <defs>
+            <linearGradient :id="`${id}-evening`" x2="0" y2="1"><stop stop-color="#25386b" /><stop offset=".6" stop-color="#e07f62" /><stop offset="1" stop-color="#ffd59b" /></linearGradient>
+            <linearGradient :id="`${id}-stone`" x2="1" y2="0"><stop stop-color="#f0e2cb" /><stop offset="1" stop-color="#c3a582" /></linearGradient>
+          </defs>
+          <rect width="900" height="600" :fill="`url(#${id}-evening)`" />
+          <circle cx="450" cy="380" r="54" fill="#fff0cf" />
+          <path d="M0 470Q220 430 450 462T900 446V600H0Z" fill="#7a3c4c" />
+          <path fill-rule="evenodd" :fill="`url(#${id}-stone)`" d="M0 0H900V600H0Z M30 560V250a75 75 0 0 1 150 0V560Z M210 560V250a75 75 0 0 1 150 0V560Z M390 560V250a75 75 0 0 1 150 0V560Z M570 560V250a75 75 0 0 1 150 0V560Z M750 560V250a75 75 0 0 1 150 0V560Z" />
+          <g fill="#8a6a52" opacity=".55">
+            <path v-for="column in 5" :key="column" :d="`M${column * 180 - 150} 560V250a75 75 0 0 1 75-75a91 91 0 0 0-57 75V560Z`" />
+          </g>
+        </svg>
+      </Parallax>
+    </figure>
+
+    <figure v-if="scene === 'all'" class="scene scene--dunes">
       <Parallax class="frame" v-bind="settings">
         <svg viewBox="0 0 400 520" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Sun above red dunes">
           <defs>
@@ -30,7 +94,7 @@ const id = useId()
       </Parallax>
     </figure>
 
-    <figure class="scene scene--arches">
+    <figure v-if="scene === 'all' || scene === 'arches'" class="scene scene--arches">
       <Parallax class="frame" v-bind="settings">
         <svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Three arches, one inside the other">
           <defs>
@@ -47,7 +111,7 @@ const id = useId()
       </Parallax>
     </figure>
 
-    <figure class="scene scene--sea">
+    <figure v-if="scene === 'all' || scene === 'sea'" class="scene scene--sea">
       <Parallax class="frame" v-bind="settings">
         <svg viewBox="0 0 700 460" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Moon above a calm sea">
           <defs>
@@ -101,6 +165,18 @@ const id = useId()
 }
 
 .scene--sea .frame {
+  aspect-ratio: 3 / 2;
+}
+
+.is-single {
+  padding-block: 0;
+}
+
+.is-single .scene {
+  grid-column: 1 / -1;
+}
+
+.is-single .frame {
   aspect-ratio: 3 / 2;
 }
 

@@ -2,10 +2,16 @@
   "title": "Parallax",
   "category": "Scroll",
   "description": "An image that moves a little slower than the page, behind a frame that stays in place.",
-  "howItWorks": "The frame hides everything outside its edges. While you scroll, the content inside moves down a little, so it seems to be further away than the page. The content is scaled up by exactly the distance it can travel, so you never see an empty edge. The movement only runs while the frame is on the screen.",
+  "howItWorks": "The frame hides everything outside its edges. While you scroll, the content inside moves down a little, so it seems to be further away than the page. The content is scaled up by exactly the distance it can travel, so you never see an empty edge. With layers, every element inside becomes a layer of its own: the first one is the furthest away and moves the most, the last one stays with the page. The movement only runs while the frame is on the screen.",
   "useWhen": "Use it for photos, videos and illustrations that fill their frame. Give the component a height or an aspect-ratio with your own class, and the image fills it. The scaling cuts off a small part of every side, so don't use it for text or for images where the edges matter.",
   "dependencies": {},
   "shared": ["useRaf", "useReducedMotion"],
+  "variants": [
+    { "name": "Layers", "title": "Mountains with real depth", "settings": { "amount": 20, "layers": true }, "slot": "<img src=\"/sky.jpg\" alt=\"\">\n<img src=\"/mountains.png\" alt=\"\">\n<img src=\"/trees.png\" alt=\"\">" },
+    { "name": "Zoom", "title": "Walking through the arches", "settings": { "amount": 0, "zoom": 50 } },
+    { "name": "Sideways", "title": "Past the columns", "settings": { "amount": 14, "direction": "horizontal" } },
+    { "name": "Against the scroll", "title": "The sea comes towards you", "settings": { "amount": -16 } }
+  ],
   "slot": "<img src=\"/photo.jpg\" alt=\"\">",
   "settings": [
     {
@@ -16,6 +22,28 @@
       "max": 20,
       "step": 1,
       "description": "How far the content moves, in percent of the frame's height. With 5 it goes from 5% above the centre to 5% below it, and is scaled to 110%. A negative number makes the content move faster than the page."
+    },
+    {
+      "name": "direction",
+      "type": "choice",
+      "default": "vertical",
+      "options": ["vertical", "horizontal"],
+      "description": "vertical moves the content up and down, horizontal moves it sideways while you scroll down."
+    },
+    {
+      "name": "zoom",
+      "type": "number",
+      "default": 0,
+      "min": -60,
+      "max": 60,
+      "step": 5,
+      "description": "How much larger the content gets on its way up the screen, in percent. A negative number starts large and shrinks."
+    },
+    {
+      "name": "layers",
+      "type": "boolean",
+      "default": false,
+      "description": "Makes every direct child a layer that fills the frame. The first is the furthest away. Use pictures with a transparent background for all but the first. Give the component a height or an aspect-ratio."
     },
     {
       "name": "smoothing",

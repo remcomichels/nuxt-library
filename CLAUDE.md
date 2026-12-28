@@ -29,7 +29,7 @@ another item or `apps/docs`. `npm run check` enforces this.
 - `meta.json`: texts, settings, CSS variables and dependencies. The docs page, playground and menu
   are generated from it. Give a setting an `example` when the component is useless without it, so the
   usage code works when pasted, and a `usage` (`script`, `after`) when the tag alone is not enough. `bind` shows a setting as `:data="data"`, a variable
-  from that script. `variants` (`name`, `title`, `settings`) are other looks of the same item, shown live below
+  from that script. `variants` (`name`, `title`, `settings`, and a `slot` when its code needs other content) are other looks of the same item, shown live below
   the example. `"new": true` shows a New pill in the docs menu; remove the line when it is no longer new. `"holdHeading": true` keeps the title and tabs of its docs page in view while cards pile up below them. `title` goes to `demo.vue`, which shows it instead of its own heading. Only add one that clearly looks different at about 340px wide. Write plain English in short sentences.
 
 Rules:

@@ -21,6 +21,8 @@ export interface LibraryVariant {
   title: string
   /** Only what differs from the defaults. */
   settings: LibraryValues
+  /** Slot text for its code, when it differs from the one of the item. */
+  slot?: string
 }
 
 export interface LibraryMeta {

@@ -2,7 +2,11 @@
 import ScrollProgress from './ScrollProgress.vue'
 
 // Absent on the Preview tab, the live values on the Playground tab.
-defineProps<{ settings?: Record<string, unknown> }>()
+defineProps<{
+  settings?: Record<string, unknown>
+  /** The heading of a short text for a variant. */
+  title?: string
+}>()
 
 const MINUTES = 4
 const timeLeft = (progress: number) => {
@@ -23,7 +27,28 @@ const rings = Array.from({ length: 13 }, (_, ring) => {
 </script>
 
 <template>
-  <ScrollProgress v-slot="{ progress }" v-bind="settings" class="demo">
+  <!-- A small screen of its own: the transform keeps the bar inside it. -->
+  <div v-if="title" class="screen">
+    <ScrollProgress v-bind="settings" class="demo">
+      <div class="page">
+        <h2>{{ title }}</h2>
+        <p class="intro">
+          Keep scrolling. This card is one piece of content, and it counts as read when it has
+          passed the middle of your screen.
+        </p>
+        <p>
+          Before sonar, sailors measured the ocean one point at a time. They dropped a weight,
+          counted the knots, and wrote down a number. Near the coast this took a minute. In open
+          water it took most of a day.
+        </p>
+        <p>
+          Then ships began to listen. A sound sent down comes back, and the time it takes gives
+          the depth. The flat, quiet plain that people had imagined turned out to have mountains.
+        </p>
+      </div>
+    </ScrollProgress>
+  </div>
+  <ScrollProgress v-else v-slot="{ progress }" v-bind="settings" class="demo">
     <article>
       <h2>The map of the sea floor was drawn with a rope</h2>
       <p class="intro">
@@ -86,6 +111,31 @@ const rings = Array.from({ length: 13 }, (_, ring) => {
   --remco-scroll-progress-color: #ff7a4d;
   --remco-scroll-progress-track: rgb(241 242 238 / 0.12);
   --remco-scroll-progress-size: 4px;
+}
+
+.screen {
+  overflow: hidden;
+  border-radius: 1rem;
+  background: #171815;
+  transform: translateZ(0);
+}
+
+.screen .demo {
+  --remco-scroll-progress-size: 6px;
+  --remco-scroll-progress-corner: 72px;
+}
+
+.page {
+  box-sizing: border-box;
+  min-height: 460px;
+  padding: clamp(2rem, 7vw, 3.5rem) clamp(1.75rem, 7vw, 3.5rem) 8rem;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  color: #c9cbc4;
+}
+
+.page p {
+  max-width: 34rem;
 }
 
 article {

@@ -69,7 +69,7 @@ test('the content moves slower than the page, by `amount` percent each way', asy
 
 test('an empty edge never shows, at any scroll position or setting', async () => {
   const { page } = item
-  for (const settings of [{}, { amount: 20 }, { amount: -20 }, { amount: 20, smoothing: 1 }]) {
+  for (const settings of [{}, { amount: 20 }, { amount: -20 }, { amount: 20, smoothing: 1 }, { amount: 20, direction: 'horizontal' }, { amount: 10, zoom: 50 }, { amount: 0, zoom: -50 }, { amount: 20, layers: true, zoom: 20 }]) {
     await page.evaluate(value => remco.set(value), settings)
     const worst = await page.evaluate(async () => {
       const frames = [...document.querySelectorAll('.remco-parallax')]
@@ -84,8 +84,11 @@ test('an empty edge never shows, at any scroll position or setting', async () =>
           await nextFrame()
           for (const frame of frames) {
             const outer = frame.getBoundingClientRect()
-            const inner = frame.firstElementChild.getBoundingClientRect()
-            gap = Math.max(gap, inner.top - outer.top, outer.bottom - inner.bottom, inner.left - outer.left, outer.right - inner.right)
+            const content = frame.firstElementChild
+            for (const part of content.matches('.is-layered') ? content.children : [content]) {
+              const inner = part.getBoundingClientRect()
+              gap = Math.max(gap, inner.top - outer.top, outer.bottom - inner.bottom, inner.left - outer.left, outer.right - inner.right)
+            }
           }
         }
       }
@@ -108,6 +111,41 @@ test('smoothing makes the content trail behind and then catch up', async () => {
   const late = (await look(page)).drift
   assert.ok(late > 10 && early < late - 10, `${early} → ${late}`)
   await page.evaluate(() => remco.set({}))
+})
+
+test('sideways, zoom and layers', async () => {
+  const { page } = item
+  /** Middle and width of an element inside the first frame, compared with the frame. */
+  const measure = async (settings, position, part = '') => {
+    await page.evaluate(value => remco.set(value), settings)
+    await settle(page)
+    await scrollFrameTo(page, position)
+    await settle(page)
+    return page.evaluate(([selector, part]) => {
+      const frame = document.querySelector(selector).getBoundingClientRect()
+      const box = document.querySelector(`${selector}__content ${part}`).getBoundingClientRect()
+      return { x: (box.left + box.right - frame.left - frame.right) / 2, y: (box.top + box.bottom - frame.top - frame.bottom) / 2, size: box.width / frame.width }
+    }, [FRAME, part])
+  }
+  const sideways = { amount: 15, direction: 'horizontal' }
+  const [low, high] = [await measure(sideways, 0.8), await measure(sideways, 0.2)]
+  assert.ok(low.x < -10 && high.x > 10, `${low.x} → ${high.x}`)
+  assert.ok(Math.abs(low.y) < 0.5 && Math.abs(high.y) < 0.5)
+
+  assert.ok((await measure({ amount: 0, zoom: 40 }, 0.2)).size > (await measure({ amount: 0, zoom: 40 }, 0.8)).size + 0.1)
+  assert.ok((await measure({ amount: 0, zoom: -40 }, 0.2)).size < (await measure({ amount: 0, zoom: -40 }, 0.8)).size - 0.1)
+
+  const layers = { amount: 20, layers: true }
+  const count = await (await measure(layers, 0.2), page.locator(`${FRAME}__content > *`).count())
+  const drifts = []
+  for (let layer = 1; layer <= count; layer++) drifts.push((await measure(layers, 0.2, `> :nth-child(${layer})`)).y)
+  assert.ok(count > 2 && drifts[0] > 20, `${drifts}`)
+  for (let i = 1; i < count; i++) assert.ok(drifts[i] < drifts[i - 1] - 5, `${drifts}`)
+  assert.ok(Math.abs(drifts.at(-1)) < 0.5)
+
+  // Nothing of these stays behind.
+  const { size, x } = await measure({}, 0.5)
+  assert.ok(Math.abs(size - 1.1) < 0.005 && Math.abs(x) < 0.5, `${size} ${x}`)
 })
 
 test('it rests while off-screen, and unmounting leaves nothing running', async () => {

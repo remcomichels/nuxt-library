@@ -6,11 +6,20 @@
   "useWhen": "Use it for a short clip of 3 to 10 seconds that tells something step by step, such as a product that turns or opens. The video needs many keyframes (complete pictures, here one in every 5 frames), or scrolling looks jerky. Don't use it for long films or video with sound. It can't stay in view inside a parent with `overflow: hidden`; use `overflow: clip` there.",
   "dependencies": {},
   "shared": ["useRaf", "useReducedMotion"],
+  "variants": [
+    { "name": "Growing", "title": "Starts small, ends large", "settings": { "length": 1, "grow": 55 } },
+    { "name": "Stop motion", "title": "Twelve still pictures", "settings": { "length": 1, "steps": 12, "smoothing": 0 } },
+    { "name": "There and back", "title": "Forward, and back to the start", "settings": { "length": 1.5, "direction": "back-and-forth" } },
+    { "name": "Backwards", "title": "From the end to the start", "settings": { "length": 1, "direction": "backward" } }
+  ],
   "slot": "Text on top of the video",
   "settings": [
     { "name": "src", "type": "text", "default": "", "example": "/video.mp4", "description": "Address of the video file, such as /film.mp4." },
     { "name": "poster", "type": "text", "default": "", "description": "Image shown until the video has loaded, and to visitors who asked for less motion. The first frame of the video works best." },
     { "name": "length", "type": "number", "default": 2, "description": "How many screen heights of scrolling the video takes. Higher is slower.", "min": 0.5, "max": 6, "step": 0.5 },
+    { "name": "direction", "type": "choice", "default": "forward", "options": ["forward", "backward", "back-and-forth"], "description": "Which way the video plays while you scroll down. back-and-forth plays it to the end halfway, and then back to the start." },
+    { "name": "steps", "type": "number", "default": 0, "min": 0, "max": 60, "step": 1, "description": "Jumps through this many still pictures, like stop motion. 0 plays smoothly." },
+    { "name": "grow", "type": "number", "default": 0, "min": 0, "max": 80, "step": 5, "description": "How much smaller the video starts, in percent. It grows to its full size while it comes into view." },
     { "name": "smoothing", "type": "number", "default": 0.2, "description": "Seconds the video needs to catch up with the scrolling. 0 follows exactly; use that together with Lenis.", "min": 0, "max": 2, "step": 0.05 },
     { "name": "label", "type": "text", "default": "", "description": "Describes the video to screen readers. Leave it empty when the video is only decoration." }
   ],

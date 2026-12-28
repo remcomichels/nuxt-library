@@ -10,6 +10,12 @@ const props = withDefaults(defineProps<{
   poster?: string
   /** How many screen heights of scrolling the video takes. */
   length?: number
+  /** Plays forward, backward, or forward and then back again in one go. */
+  direction?: 'forward' | 'backward' | 'back-and-forth'
+  /** Jumps through this many still pictures, like stop motion. 0 is smooth. */
+  steps?: number
+  /** How much smaller the video starts, in %. It grows to its full size while it comes into view. */
+  grow?: number
   /** Seconds the video needs to catch up with the scrolling. 0 is locked. */
   smoothing?: number
   /** Describes the video to screen readers. Empty means it is decoration. */
@@ -18,6 +24,9 @@ const props = withDefaults(defineProps<{
   src: '',
   poster: '',
   length: 2,
+  direction: 'forward',
+  steps: 0,
+  grow: 0,
   smoothing: 0.2,
   label: '',
 })
@@ -45,29 +54,64 @@ const source = computed(() => {
   return props.poster || props.src.includes('#') ? props.src : `${props.src}#t=0.001`
 })
 
+/** The part of the scroll distance in which the video is still growing. */
+const GROW_UNTIL = 0.3
+
 let shown: number | undefined
+let playing: number | undefined
+let size = 1
 let stopLoop: (() => void) | undefined
 let observer: IntersectionObserver | undefined
+
+const clamp = (value: number) => Math.min(1, Math.max(0, value))
 
 /** How far the sticky stage has travelled through the track, 0 to 1. */
 function scrollProgress(): number {
   if (!track.value || !stage.value) return 0
   const trackBox = track.value.getBoundingClientRect()
-  const stageBox = stage.value.getBoundingClientRect()
-  const distance = trackBox.height - stageBox.height
+  const distance = trackBox.height - stage.value.offsetHeight
   if (distance < 1) return 0
-  return Math.min(1, Math.max(0, (stageBox.top - trackBox.top) / distance))
+  return clamp((stageTop() - trackBox.top) / distance)
+}
+
+/** Without the scale of `grow`, which shrinks towards the middle. */
+function stageTop(): number {
+  const { top, height } = stage.value!.getBoundingClientRect()
+  return top + (height - stage.value!.offsetHeight) / 2
+}
+
+/** 0 when the video enters the screen at the bottom, 1 when it has its full size. */
+function grownSoFar(): number {
+  if (!track.value || !stage.value) return 1
+  const { top, height } = track.value.getBoundingClientRect()
+  const stick = Number.parseFloat(getComputedStyle(stage.value).top) || 0
+  const end = stick - (height - stage.value.offsetHeight) * GROW_UNTIL
+  return clamp((window.innerHeight - top) / Math.max(1, window.innerHeight - end))
+}
+
+/** From how far you scrolled to the place in the video, both 0 to 1. */
+function placeInVideo(scrolled: number): number {
+  const place = props.direction === 'forward' ? scrolled : props.direction === 'backward' ? 1 - scrolled : 1 - Math.abs(scrolled * 2 - 1)
+  return props.steps > 0 ? Math.round(place * props.steps) / props.steps : place
 }
 
 function update(_time: number, deltaTime: number): void {
   const target = scrollProgress()
-  const previous = shown
-  if (shown === undefined || props.smoothing <= 0) shown = target
+  const first = shown === undefined
   // After `smoothing` seconds, 95% of the difference is gone.
-  else shown += (target - shown) * (1 - Math.exp((-3 * deltaTime) / (props.smoothing * 1000)))
+  const step = first || props.smoothing <= 0 ? 1 : 1 - Math.exp((-3 * deltaTime) / (props.smoothing * 1000))
+  shown = (shown ?? target) + (target - (shown ?? target)) * step
   if (Math.abs(target - shown) < 0.0005) shown = target
-  if (shown !== previous) emit('progress', shown)
-  seek(shown)
+
+  const place = placeInVideo(shown)
+  if (place !== playing) emit('progress', place)
+  playing = place
+  seek(place)
+
+  const wanted = props.grow > 0 ? 1 - props.grow / 100 * (1 - grownSoFar()) : 1
+  size += (wanted - size) * step
+  if (Math.abs(wanted - size) < 0.0005) size = wanted
+  if (stage.value) stage.value.style.scale = size === 1 ? '' : String(size)
 }
 
 function seek(progress: number): void {
@@ -95,10 +139,11 @@ watch(scrubbing, (on) => {
   stopLoop?.()
   stopLoop = undefined
   if (on) {
-    shown = undefined
+    shown = playing = undefined
     stopLoop = raf.add(update)
     return
   }
+  if (reduced.value && stage.value) stage.value.style.scale = ''
   // Back to the poster or the first frame.
   if (reduced.value && video.value && video.value.currentTime > MIN_SEEK) video.value.load()
 })

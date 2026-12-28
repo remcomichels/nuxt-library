@@ -1,9 +1,18 @@
+<script lang="ts">
+/** All examples on a page share one recording. */
+let recording: Promise<string> | undefined
+</script>
+
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import VideoScrub from './VideoScrub.vue'
 
 // Absent on the Preview tab, the live values on the Playground tab.
-const props = defineProps<{ settings?: Record<string, unknown> }>()
+const props = defineProps<{
+  settings?: Record<string, unknown>
+  /** The text on the video in a variant. */
+  title?: string
+}>()
 
 // This demo has no video file. It draws a solar eclipse on a canvas and records
 // it. In your website you only need: <VideoScrub src="/film.mp4" poster="/film.jpg" />
@@ -25,9 +34,6 @@ const clock = computed(() => {
   const parts = [17 + Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
   return parts.map(part => String(part).padStart(2, '0')).join(':')
 })
-
-let frame = 0
-let recorder: MediaRecorder | undefined
 
 const stars = Array.from({ length: 90 }, (_, index) => ({
   x: (index * 0.61803) % 1 * WIDTH,
@@ -98,7 +104,36 @@ function draw(context: CanvasRenderingContext2D, time: number): void {
   context.fill()
 }
 
-onMounted(() => {
+/** Plays the eclipse on the canvas once, and records it. Gives nothing where recording is not possible. */
+function record(canvas: HTMLCanvasElement, context: CanvasRenderingContext2D): Promise<string> {
+  if (typeof MediaRecorder === 'undefined' || !canvas.captureStream) return Promise.resolve('')
+  return new Promise((resolve) => {
+    const stream = canvas.captureStream(60)
+    const chunks: Blob[] = []
+    const options: MediaRecorderOptions & { videoKeyFrameIntervalDuration: number } = {
+      videoBitsPerSecond: 12_000_000,
+      videoKeyFrameIntervalDuration: 100,
+    }
+    const recorder = new MediaRecorder(stream, options)
+    recorder.ondataavailable = event => chunks.push(event.data)
+    recorder.onstop = () => {
+      for (const media of stream.getTracks()) media.stop()
+      resolve(URL.createObjectURL(new Blob(chunks, { type: recorder.mimeType })))
+    }
+    recorder.start()
+
+    const start = performance.now()
+    requestAnimationFrame(function step(now) {
+      const time = Math.max(0, now - start) / 1000 / SECONDS
+      draw(context, Math.min(1, time))
+      if (time < 1.03) requestAnimationFrame(step)
+      else recorder.stop()
+    })
+  })
+}
+
+let mounted = true
+onMounted(async () => {
   const canvas = document.createElement('canvas')
   canvas.width = WIDTH
   canvas.height = HEIGHT
@@ -106,44 +141,17 @@ onMounted(() => {
   if (!context) return
   draw(context, 0)
   firstFrame.value = canvas.toDataURL('image/jpeg', 0.9)
-  if (typeof MediaRecorder === 'undefined' || !canvas.captureStream) return
-
-  const stream = canvas.captureStream(60)
-  const chunks: Blob[] = []
-  const options: MediaRecorderOptions & { videoKeyFrameIntervalDuration: number } = {
-    videoBitsPerSecond: 12_000_000,
-    videoKeyFrameIntervalDuration: 100,
-  }
-  recorder = new MediaRecorder(stream, options)
-  recorder.ondataavailable = event => chunks.push(event.data)
-  recorder.onstop = () => {
-    for (const media of stream.getTracks()) media.stop()
-    // The demo may have been removed while it was recording.
-    if (recorder) clip.value = URL.createObjectURL(new Blob(chunks, { type: recorder.mimeType }))
-  }
-  recorder.start()
-
-  const start = performance.now()
-  frame = requestAnimationFrame(function record(now) {
-    const time = Math.max(0, now - start) / 1000 / SECONDS
-    draw(context, Math.min(1, time))
-    if (time < 1.03) frame = requestAnimationFrame(record)
-    else recorder?.stop()
-  })
+  recording ??= record(canvas, context)
+  const url = await recording
+  if (mounted) clip.value = url
 })
-
-onBeforeUnmount(() => {
-  cancelAnimationFrame(frame)
-  const active = recorder
-  recorder = undefined
-  if (active && active.state !== 'inactive') active.stop()
-  if (clip.value) URL.revokeObjectURL(clip.value)
-})
+onBeforeUnmount(() => { mounted = false })
 </script>
 
 <template>
   <VideoScrub
     class="eclipse"
+    :class="{ 'is-variant': title }"
     v-bind="props.settings"
     :src="String(props.settings?.src || clip)"
     :poster="String(props.settings?.poster || firstFrame)"
@@ -151,7 +159,7 @@ onBeforeUnmount(() => {
     @progress="progress = $event"
   >
     <div class="caption">
-      <span>{{ phase }}</span>
+      <span>{{ title ?? phase }}</span>
       <span class="clock" aria-hidden="true">{{ clock }}</span>
     </div>
   </VideoScrub>
@@ -162,6 +170,11 @@ onBeforeUnmount(() => {
   --remco-video-scrub-height: 84vh;
   --remco-video-scrub-top: 8vh;
   --remco-video-scrub-radius: 20px;
+}
+
+.is-variant {
+  --remco-video-scrub-height: 64vh;
+  --remco-video-scrub-top: 18vh;
 }
 
 .caption {

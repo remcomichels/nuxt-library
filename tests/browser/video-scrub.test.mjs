@@ -97,6 +97,36 @@ test('length and smoothing respond while the page is open', async () => {
   await waitForProgress(page, 0.5)
 })
 
+test('backward, back and forth, and in steps', async () => {
+  const cases = [
+    [{ direction: 'backward' }, [[0, 1], [0.25, 0.75], [1, 0]]],
+    [{ direction: 'back-and-forth' }, [[0.25, 0.5], [0.5, 1], [1, 0]]],
+    [{ steps: 4 }, [[0.3, 0.25], [0.45, 0.5]]],
+  ]
+  for (const [settings, places] of cases) {
+    await page.evaluate(settings => window.remco.set({ length: 1, smoothing: 0, ...settings }), settings)
+    for (const [scrolled, place] of places) {
+      await scrollToProgress(page, scrolled)
+      await waitForProgress(page, place)
+    }
+  }
+})
+
+test('with grow the video starts small and ends at its full size, in step with the scroll', async () => {
+  await page.evaluate(() => window.remco.set({ length: 1, smoothing: 0, grow: 50 }))
+  /** Width of the video, compared with its full width, when the top of the track is this far down the screen. */
+  const sizeAt = async (part) => {
+    await page.evaluate(([selector, part]) => scrollBy(0, document.querySelector(selector).getBoundingClientRect().top - innerHeight * part), [TRACK, part])
+    await page.waitForTimeout(120)
+    return page.evaluate(selector => document.querySelector(`${selector} > *`).getBoundingClientRect().width / document.querySelector(selector).offsetWidth, TRACK)
+  }
+  const [entering, halfway, pinned] = [await sizeAt(0.98), await sizeAt(0.4), await sizeAt(-0.4)]
+  assert.ok(entering < 0.53 && halfway > entering + 0.1 && pinned === 1, `${entering} ${halfway} ${pinned}`)
+  await scrollToProgress(page, 0.5)
+  await waitForProgress(page, 0.5)
+  await page.evaluate(() => window.remco.set({}))
+})
+
 test('off-screen nothing runs, and after unmounting nothing is left', async () => {
   const framesRequested = () => page.evaluate(async () => {
     const native = window.requestAnimationFrame

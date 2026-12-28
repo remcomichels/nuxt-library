@@ -1,22 +1,33 @@
 {
   "title": "Scroll progress",
   "category": "Scroll",
-  "description": "A thin bar on the edge of the screen that shows how far you have scrolled, in the whole page or in one piece of content.",
+  "description": "A thin bar, a ring or a number on the edge of the screen that shows how far you have scrolled, in the whole page or in one piece of content.",
   "howItWorks": "On every scroll, the component compares its content with an invisible line across the screen, the reading line. The bar is empty when the top of the content reaches that line, and full when the bottom does. If the content has no height, or there is none, it follows the whole page instead. The bar is stretched with scaleX and glides to its new value; the same value goes to the slot as progress, from 0 to 1.",
   "useWhen": "Use it for long texts, such as articles, cases and guides, where people want to know how much is left. Don't use it on short pages. It follows the scroll of the page, not of a box that scrolls by itself. Don't place it inside an element with a transform or filter: the bar then sticks to that element instead of the screen.",
   "dependencies": {},
   "shared": ["useRaf", "useReducedMotion"],
+  "variants": [
+    { "name": "Ring", "title": "The ring closes when you are done", "settings": { "look": "ring", "position": "bottom" } },
+    { "name": "Large number", "title": "Counting along with you", "settings": { "look": "number", "position": "bottom" } },
+    { "name": "Line at the side", "title": "A line that grows down the page", "settings": { "position": "left" } },
+    { "name": "In pieces", "title": "One piece for every chapter", "settings": { "segments": 5 } }
+  ],
   "slot": "Your article",
   "settings": [
-    { "name": "position", "type": "choice", "default": "top", "options": ["top", "bottom"], "description": "The edge of the screen where the bar sits." },
+    { "name": "look", "type": "choice", "default": "bar", "options": ["bar", "ring", "number"], "description": "A bar along the edge of the screen, a ring with the percentage in it, or only a large percentage." },
+    { "name": "position", "type": "choice", "default": "top", "options": ["top", "bottom", "left", "right"], "description": "The edge of the screen where the bar sits. A ring or number sits in a corner: top is top right, bottom and right are bottom right, left is bottom left." },
+    { "name": "segments", "type": "number", "default": 1, "min": 1, "max": 20, "step": 1, "description": "Cuts the bar into this many pieces, for example one for every chapter. 1 is one long bar." },
     { "name": "smoothing", "type": "number", "default": 0.3, "min": 0, "max": 2, "step": 0.05, "description": "Seconds the bar needs to catch up with your scrolling. 0 means no delay." },
     { "name": "readingLine", "type": "number", "default": 50, "min": 0, "max": 100, "step": 5, "description": "Where on the screen content counts as read: 0 is the top, 50 the middle, 100 the bottom. Only used when there is content." },
     { "name": "showBar", "type": "boolean", "default": true, "description": "Shows the bar. Turn it off to draw your own version with the progress value from the slot." }
   ],
   "cssVariables": [
-    { "name": "--remco-scroll-progress-size", "default": "3px", "description": "Thickness of the bar." },
-    { "name": "--remco-scroll-progress-color", "default": "currentColor", "description": "Colour of the filled part. A gradient also works." },
-    { "name": "--remco-scroll-progress-track", "default": "transparent", "description": "Colour behind the bar, over the full width." },
+    { "name": "--remco-scroll-progress-size", "default": "3px", "description": "Thickness of the bar or the ring." },
+    { "name": "--remco-scroll-progress-color", "default": "currentColor", "description": "Colour of the filled part. For the bar, a gradient also works." },
+    { "name": "--remco-scroll-progress-track", "default": "transparent", "description": "Colour of the part that is not filled yet." },
+    { "name": "--remco-scroll-progress-gap", "default": "6px", "description": "Space between the pieces of the bar." },
+    { "name": "--remco-scroll-progress-corner", "default": "64px", "description": "Size of the ring, or height of the large number." },
+    { "name": "--remco-scroll-progress-margin", "default": "24px", "description": "Space between the ring or number and the edges of the screen." },
     { "name": "--remco-scroll-progress-layer", "default": "50", "description": "The z-index of the bar. Raise it if your header covers the bar." }
   ]
 }

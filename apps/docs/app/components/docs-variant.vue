@@ -8,7 +8,7 @@
     <div class="docs-variant-stage">
       <div v-if="near" class="docs-demo"><component :is="item.demo" :key="plays" :settings="variant.settings" :title="variant.title" /></div>
     </div>
-    <NuxtDocsCodeBlock :code="tagSnippet(item.name, item.meta, variant.settings)" label="app.vue" />
+    <NuxtDocsCodeBlock :code="tagSnippet(item.name, meta, variant.settings)" label="app.vue" />
   </li>
   <li v-else :id="anchor('variant', variant.name)" ref="card" class="docs-variant">
     <div class="docs-variant-stage">
@@ -36,11 +36,12 @@ const props = defineProps<{
 }>()
 defineEmits<{ adjust: [] }>()
 
+const meta = { ...props.item.meta, slot: props.variant.slot ?? props.item.meta.slot }
 const card = useTemplateRef<HTMLElement>('card')
 const near = ref(false)
 const plays = ref(0)
 const canReplay = props.item.meta.settings.some(setting => setting.name === 'duration')
-const { copied, copy } = useCopy(() => usageSnippet(props.item.name, props.item.meta, props.variant.settings))
+const { copied, copy } = useCopy(() => usageSnippet(props.item.name, meta, props.variant.settings))
 
 let observer: IntersectionObserver | undefined
 onMounted(() => {
