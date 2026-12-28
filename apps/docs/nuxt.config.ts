@@ -117,6 +117,8 @@ export default defineNuxtConfig({
 	 * Vite (LESS)
 	 * ----------------------------- */
 	vite: {
+		// library/ is outside this app, so without this a new component only shows up after a restart.
+		plugins: [{ name: 'watch-library', configureServer(server) { server.watcher.add(fileURLToPath(new URL('../../library', import.meta.url))) } }],
 		// The docs render the items in library/, outside this app.
 		server: { fs: { allow: [fileURLToPath(new URL('../..', import.meta.url))] } },
 		css: {

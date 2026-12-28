@@ -1,5 +1,6 @@
 {
   "title": "Violin",
+  "new": true,
   "category": "Charts",
   "description": "Shows how values are spread: each violin swells open where most of them are.",
   "howItWorks": "Give it a list of objects, the key with the names and the keys with lists of numbers. For every list the chart works out how close together the values are and draws that as a smooth, mirrored shape: wide where many values are, thin where there are few. When the chart comes into view, a line grows from the median and the violin swells open from it. New data glides to its new shape. Point at a violin, touch it or use the arrow keys: a thin line shows the value there, and the tooltip shows the median, the quartiles and the number of values. Screen readers get these numbers as a table.",

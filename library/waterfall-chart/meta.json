@@ -1,5 +1,6 @@
 {
   "title": "Waterfall",
+  "new": true,
   "category": "Charts",
   "description": "Floating bars that show, step by step, how a start amount becomes an end amount.",
   "howItWorks": "Give it a list of steps with a name and a change. The chart adds them up: every bar starts where the previous one ended, and thin lines connect them. A row with total: true is a full bar from zero. The steps come in one by one when the chart comes into view, and glide when the data changes. Point at the chart, touch it or use the arrow keys to see a change and the total after it. Screen readers get the same numbers as a table.",

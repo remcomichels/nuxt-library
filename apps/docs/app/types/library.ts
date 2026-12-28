@@ -25,6 +25,8 @@ export interface LibraryVariant {
 
 export interface LibraryMeta {
   title: string
+  /** Shows "New" behind it in the menu, until you remove this line. */
+  new?: true
   category: string
   description: string
   howItWorks: string

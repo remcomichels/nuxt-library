@@ -1,5 +1,6 @@
 {
   "title": "Gantt",
+  "new": true,
   "category": "Charts",
   "description": "A planning on a time axis: tasks as bars, with progress, deadlines, milestones and what waits for what.",
   "howItWorks": "Give it a list of tasks with a first and a last day. The bars grow from their first day in the order of time, and then the lines between them draw. Point at a task, touch it or use the arrow keys to see its dates. The task and everything it waits for stay bright. When the plan is wider than the page, it scrolls sideways and the names stay in place. Screen readers get the plan as a table.",

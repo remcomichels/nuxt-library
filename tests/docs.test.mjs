@@ -98,3 +98,11 @@ test('a planned chart disappears when an item has its title', () => {
   const nav = componentNav([{ name: 'line-chart', title: 'Line', category: 'Charts' }], [{ category: 'Charts', labels: ['Line', 'Bar'] }])
   assert.deepEqual(nav[0].planned, ['Bar'])
 })
+
+test('a new component is marked in the menu', () => {
+  const nav = componentNav([{ name: 'sparkline', title: 'Sparkline', category: 'Charts', isNew: true }, { name: 'line-chart', title: 'Line', category: 'Charts' }], [])
+  assert.deepEqual(nav[0].links, [
+    { label: 'Sparkline', to: '/docs/components/sparkline', isNew: true },
+    { label: 'Line', to: '/docs/components/line-chart' },
+  ])
+})

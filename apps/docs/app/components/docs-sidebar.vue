@@ -17,6 +17,7 @@
           @click="sidebarOpen = false"
         >
           {{ link.label }}
+          <em v-if="'isNew' in link">New</em>
         </NuxtLink>
         <span v-for="label in group.planned" :key="label" class="docs-sidebar-link is-soon">
           {{ label }}
@@ -34,6 +35,6 @@ const sidebarOpen = useState('docsSidebarOpen', () => false)
 
 const groups = [
   { title: 'Getting Started', links: DOCS_GUIDES, planned: [] },
-  ...componentNav(LIBRARY.map(({ name, meta }) => ({ name, title: meta.title, category: meta.category })), DOCS_PLANNED),
+  ...componentNav(LIBRARY.map(({ name, meta }) => ({ name, title: meta.title, category: meta.category, isNew: meta.new })), DOCS_PLANNED),
 ]
 </script>
