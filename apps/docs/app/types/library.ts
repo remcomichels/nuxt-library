@@ -16,6 +16,8 @@ export interface LibrarySetting {
 }
 
 export interface LibraryVariant {
+  /** Variants with the same group stand together under this heading. */
+  group?: string
   name: string
   /** The heading inside the example, so not every card says the same. */
   title: string

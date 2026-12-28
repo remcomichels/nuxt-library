@@ -6,6 +6,20 @@
   "useWhen": "Next to an AI answer, a search or an upload that takes a few seconds. For very short waits, show nothing. Avoid many large orbs on one screen: each one draws hundreds of dots per frame.",
   "dependencies": {},
   "shared": [],
+  "variants": [
+    { "group": "Working it out", "name": "Thinking", "title": "Thinking…", "settings": { "state": "thinking", "size": 80 } },
+    { "group": "Working it out", "name": "Solving", "title": "Solving the problem…", "settings": { "state": "solving", "size": 28 } },
+    { "group": "Working it out", "name": "Planning", "title": "Making a plan…", "settings": { "state": "planning", "size": 28 } },
+    { "group": "Finding out", "name": "Searching", "title": "Searching the web…", "settings": { "state": "searching", "size": 80 } },
+    { "group": "Finding out", "name": "Connecting", "title": "Connecting…", "settings": { "state": "connecting", "size": 28 } },
+    { "group": "Finding out", "name": "Listening", "title": "Listening…", "settings": { "state": "listening", "size": 28 } },
+    { "group": "Making", "name": "Composing", "title": "Writing an answer…", "settings": { "state": "composing", "size": 80 } },
+    { "group": "Making", "name": "Shaping", "title": "Drawing an image…", "settings": { "state": "shaping", "size": 28 } },
+    { "group": "Making", "name": "Weaving", "title": "Putting it together…", "settings": { "state": "weaving", "size": 28 } },
+    { "group": "Calm", "name": "Breathing", "title": "One moment…", "settings": { "state": "breathing", "size": 80 } },
+    { "group": "Calm", "name": "Flowing", "title": "Almost there…", "settings": { "state": "flowing", "size": 28 } },
+    { "group": "Calm", "name": "Twisting", "title": "Still going…", "settings": { "state": "twisting", "size": 28 } }
+  ],
   "slot": "",
   "settings": [
     { "name": "state", "type": "choice", "default": "working", "options": ["working", "searching", "solving", "listening", "connecting", "weaving", "composing", "breathing", "shaping", "thinking", "planning", "flowing", "twisting"], "description": "Which motion to show." },

@@ -53,6 +53,30 @@
   gap: max(72px, @vw72);
 }
 
+// In a group they stand two by two. With an odd number the first one is large.
+.docs-variants.is-grouped {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: max(40px, @vw40) max(24px, @vw24);
+  margin-bottom: max(72px, @vw72);
+
+  > :first-child:nth-last-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .docs-variant.is-wide .docs-variant-stage {
+    min-height: 0;
+  }
+
+  @media (max-width: 700px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.docs-variants-heading {
+  margin: 0 0 max(24px, @vw24);
+  font-size: max(22px, @vw22);
+}
+
 .docs-variant.is-wide {
   border-radius: 0;
   background: none;

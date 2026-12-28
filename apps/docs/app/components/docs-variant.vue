@@ -8,7 +8,7 @@
     <div class="docs-variant-stage">
       <div v-if="near" class="docs-demo"><component :is="item.demo" :key="plays" :settings="variant.settings" :title="variant.title" /></div>
     </div>
-    <NuxtDocsCodeBlock :code="tagSnippet(item.name, meta, variant.settings)" label="app.vue" />
+    <NuxtDocsCodeBlock :code="tagSnippet(item.name, meta, variant.settings, half ? 34 : undefined)" label="app.vue" />
   </li>
   <li v-else :id="anchor('variant', variant.name)" ref="card" class="docs-variant">
     <div class="docs-variant-stage">
@@ -33,6 +33,8 @@ const props = defineProps<{
   variant: LibraryVariant
   /** The full width of the page with its code below it, instead of a card. */
   wide?: boolean
+  /** Next to another one, so the code gets shorter lines. */
+  half?: boolean
 }>()
 defineEmits<{ adjust: [] }>()
 

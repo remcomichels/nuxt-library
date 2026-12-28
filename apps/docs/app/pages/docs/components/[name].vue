@@ -9,7 +9,9 @@ if (!item) throw createError({ status: 404, statusText: 'This component does not
 
 const { name, meta } = item
 // Their variants get the full width with the code below, the others are cards.
-const wideVariants = ['Charts', 'Backgrounds', 'Image', 'Text', 'Pointer', 'Page', 'Gallery', 'Scroll'].includes(meta.category)
+const wideVariants = ['Charts', 'Backgrounds', 'Image', 'Text', 'Pointer', 'Page', 'Gallery', 'Scroll', 'Loaders'].includes(meta.category)
+const variantGroups = [...new Set(meta.variants?.map(({ group }) => group))]
+  .map(title => ({ title, variants: meta.variants!.filter(({ group }) => group === title) }))
 const dependencies = Object.keys(meta.dependencies)
 
 useSeoMeta({ title: `${meta.title} | remco/ui`, description: meta.description })
@@ -92,12 +94,15 @@ const variableCode = `:root {\n${meta.cssVariables.map(variable => `  ${variable
         <div ref="example" class="docs-demo"><component :is="item.demo" :settings="held && { top: held.pile }" /></div>
         <template v-if="meta.variants?.length">
           <div class="docs-content">
-            <h2>Variants</h2>
+            <h2 v-if="!variantGroups[0]?.title">Variants</h2>
             <p v-if="wideVariants && meta.usage">The code shows only the tag. The data that goes with it is under Install &amp; Usage.</p>
           </div>
-          <ul class="docs-variants" :class="{ 'is-wide': wideVariants }">
-            <NuxtDocsVariant v-for="variant in meta.variants" :key="variant.name" :item="item" :variant="variant" :wide="wideVariants" @adjust="adjust(variant.settings)" />
-          </ul>
+          <section v-for="group in variantGroups" :key="group.title">
+            <h2 v-if="group.title" class="docs-variants-heading">{{ group.title }}</h2>
+            <ul class="docs-variants" :class="{ 'is-wide': wideVariants, 'is-grouped': group.title }">
+              <NuxtDocsVariant v-for="(variant, index) in group.variants" :key="variant.name" :half="Boolean(group.title) && (index > 0 || group.variants.length % 2 === 0)" :item="item" :variant="variant" :wide="wideVariants" @adjust="adjust(variant.settings)" />
+            </ul>
+          </section>
         </template>
         <div class="docs-content">
           <h2>How it works</h2>

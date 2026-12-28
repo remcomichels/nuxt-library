@@ -15,11 +15,11 @@ export function usageSnippet(name: string, meta: Pick<LibraryMeta, 'settings' | 
   return `<script setup lang="ts">\n${script}\n</script>\n\n<template>\n${indent(template)}\n</template>`
 }
 
-/** Letters on one line that fit in the code block. */
+/** Letters on one line that fit in a code block of the full width. */
 const MOST = 76
 
 /** Only the tag, with the settings that differ from their default, or that the item can't do without. */
-export function tagSnippet(name: string, meta: Pick<LibraryMeta, 'settings' | 'slot'>, values: LibraryValues): string {
+export function tagSnippet(name: string, meta: Pick<LibraryMeta, 'settings' | 'slot'>, values: LibraryValues, most = MOST): string {
   const attributes: string[] = []
   for (const setting of meta.settings) {
     if (setting.bind) {
@@ -37,10 +37,10 @@ export function tagSnippet(name: string, meta: Pick<LibraryMeta, 'settings' | 's
 
   const tag = `Remco${pascalCase(name)}`
   const line = `<${[tag, ...attributes].join(' ')}`
-  const multiline = attributes.length > 3 || line.length > MOST
+  const multiline = attributes.length > 3 || line.length > most
   const open = multiline ? `<${tag}\n  ${attributes.join('\n  ')}\n` : line
   if (!meta.slot) return multiline ? `${open}/>` : `${open} />`
   const short = `${open}>${meta.slot}</${tag}>`
-  if (!multiline && !meta.slot.includes('\n') && short.length <= MOST) return short
+  if (!multiline && !meta.slot.includes('\n') && short.length <= most) return short
   return `${open}>\n  ${meta.slot.replaceAll('\n', '\n  ')}\n</${tag}>`
 }
