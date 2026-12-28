@@ -19,6 +19,8 @@ const props = withDefaults(defineProps<{
   legend?: ChartLegendItem[]
   /** What to show for the `active` part, or null. */
   tip?: ChartTip | null
+  /** Keeps the tooltip away, while the marker does show. */
+  hideTip?: boolean
   /** How many parts the arrow keys can walk through. */
   count?: number
   /** Which part is at this place in the chart? */
@@ -29,7 +31,7 @@ const props = withDefaults(defineProps<{
   duration?: number
   /** Plays when the top edge is this far down the screen, in % of its height. */
   start?: number
-}>(), { legend: () => [], tip: null, count: 0, locate: undefined, xs: undefined, duration: 1.2, start: 85 })
+}>(), { legend: () => [], tip: null, hideTip: false, count: 0, locate: undefined, xs: undefined, duration: 1.2, start: 85 })
 
 /** The real width in pixels. 640 on the server, where nobody knows it. */
 const width = defineModel<number>('width', { default: 640 })
@@ -174,7 +176,7 @@ watch(() => props.count, (count) => { if (active.value !== null && active.value 
           <slot />
         </svg>
       </div>
-      <ChartTooltip :tip :width :height />
+      <ChartTooltip :tip="hideTip ? null : tip" :width :height />
     </div>
     <p class="hidden" aria-live="polite">{{ spoken }}</p>
     <!-- Only drawn again for new data, not on every frame or pointer move. -->

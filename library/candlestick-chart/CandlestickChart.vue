@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
 import ChartAxes from '../_shared/ChartAxes.vue'
 import ChartFrame from '../_shared/ChartFrame.vue'
 import ChartHover from '../_shared/ChartHover.vue'
 import { enter, formatCompact, formatNumber, labelWidth, linear, niceScale } from '../_shared/chart'
 import { useSmooth } from '../_shared/useSmooth'
+import CandleCross from './CandleCross.vue'
 import { decimalsOf, joinCandles, priceLabels, rectPath, replay, toCandle } from './candles'
 
 const props = withDefaults(defineProps<{
@@ -19,12 +20,16 @@ const props = withDefaults(defineProps<{
   lastPrice?: boolean
   hollow?: 'rising' | 'falling'
   merge?: boolean
+  /** What shows where you point: a light column, or a big cross with the values on the axes. */
+  cursor?: 'column' | 'cross'
+  /** With the cross: seconds to press before all values of a candle show. */
+  hold?: number
   grid?: boolean
   legend?: boolean
   duration?: number
   start?: number
   format?: (value: number) => string
-}>(), { height: 320, volume: true, lastPrice: true, hollow: 'rising', merge: true, grid: true, legend: true, duration: 1.8, start: 85, format: undefined })
+}>(), { height: 320, volume: true, lastPrice: true, hollow: 'rising', merge: true, cursor: 'column', hold: 3, grid: true, legend: true, duration: 1.8, start: 85, format: undefined })
 
 const RISING = 'var(--remco-candlestick-chart-rising, var(--remco-chart-1, #338ced))'
 const FALLING = 'var(--remco-candlestick-chart-falling, var(--remco-chart-2, #e76624))'
@@ -63,7 +68,8 @@ const last = computed(() => known.value.at(-1)?.close)
 const hasVolume = computed(() => props.volume && rows.value.some(row => Number.isFinite(row.volume)))
 const tagWidth = computed(() => props.lastPrice && last.value !== undefined ? labelWidth([show(last.value)]) + 12 : 0)
 const box = computed(() => {
-  const gutter = Math.max(labelWidth(labels.value) + 6, tagWidth.value, hasVolume.value ? 44 : 0) + 6
+  const crossWidth = props.cursor === 'cross' ? labelWidth([show(scale.value.min), show(scale.value.max)]) + 12 : 0
+  const gutter = Math.max(labelWidth(labels.value) + 6, tagWidth.value, crossWidth, hasVolume.value ? 44 : 0) + 6
   const [top, bottom] = [10, props.height - 34]
   const strip = hasVolume.value ? Math.round((bottom - top) * 0.18) : 0
   return { left: 0, right: Math.max(20, width.value - gutter), top, bottom, price: bottom - (strip ? strip + 30 : 0), strip: bottom - strip }
@@ -154,7 +160,10 @@ const xTicks = computed(() => {
 })
 
 const nameOf = ({ from, to }: { from: number, to: number }) => from === to ? names.value[from]! : `${names.value[from]} – ${names.value[to]}`
-const locate = (x: number) => candles.value.length > 0 ? Math.min(candles.value.length - 1, Math.max(0, Math.floor(x / slot.value))) : null
+function locate(x: number, y: number): number | null {
+  mouseY.value = y
+  return candles.value.length > 0 ? Math.min(candles.value.length - 1, Math.max(0, Math.floor(x / slot.value))) : null
+}
 function changeOf(open: number, close: number): string {
   const change = close - open
   const sign = change > 0 ? '+' : change < 0 ? '−' : ''
@@ -179,6 +188,43 @@ const tip = computed(() => {
     ],
   }
 })
+// --- The cross -----------------------------------------------------------------
+/** The height of the mouse or finger. null with the keyboard: then the cross is at the close. */
+const mouseY = ref<number | null>(null)
+const pressing = ref<'no' | 'waiting' | 'held'>('no')
+let holdTimer: ReturnType<typeof setTimeout> | undefined
+
+const crossY = computed(() => Math.min(box.value.bottom, Math.max(box.value.top, mouseY.value ?? tip.value?.y ?? 0)))
+/** A price in the upper part, a volume in the strip, and nothing in between. */
+function valueAt(y: number): string {
+  const { top, price, strip, bottom } = box.value
+  const [min, max, most] = smooth.value as [number, number, number]
+  if (y <= price) return known.value.length > 0 ? show(Number((max - (y - top) / (price - top) * (max - min)).toFixed(digits.value))) : ''
+  return hasVolume.value && y >= strip ? formatCompact(Math.round((bottom - y) / (bottom - strip) * most)) : ''
+}
+
+function press(event: PointerEvent): void {
+  const plot = (event.target as Element).closest('.plot')
+  if (props.cursor !== 'cross' || event.button !== 0 || !plot) return
+  release()
+  // So you can also drag outside the chart.
+  plot.setPointerCapture(event.pointerId)
+  pressing.value = 'waiting'
+  holdTimer = setTimeout(() => { pressing.value = 'held' }, props.hold * 1000)
+}
+function release(): void {
+  clearTimeout(holdTimer)
+  pressing.value = 'no'
+}
+/** A finger that holds must not scroll the page or open the menu of the browser. */
+function keep(event: Event): void {
+  if (event.type === 'contextmenu' ? pressing.value !== 'no' : pressing.value === 'held') event.preventDefault()
+}
+function onKey(event: KeyboardEvent): void {
+  if (/^(Arrow|Home|End)/.test(event.key)) mouseY.value = null
+}
+onBeforeUnmount(release)
+
 const table = computed(() => ({
   columns: [props.x, 'Open', 'High', 'Low', 'Close', ...hasVolume.value ? ['Volume'] : []],
   rows: rows.value.map(({ open, high, low, close, volume }, i) => [
@@ -198,15 +244,17 @@ const legendItems = computed(() => props.legend && known.value.length > 0
 <template>
   <ChartFrame
     v-model:width="width" v-model:progress="progress" v-model:active="active" v-model:focused="focused"
-    class="remco-candlestick-chart" :label :height :table :tip :locate :xs="candles.map((_, i) => toX(i))" :count="candles.length" :duration :start :legend="legendItems"
+    class="remco-candlestick-chart" :class="{ 'has-cross': cursor === 'cross' }" :label :height :table :tip :locate :xs="candles.map((_, i) => toX(i))" :count="candles.length" :duration :start :legend="legendItems"
+    :hide-tip="cursor === 'cross' && mouseY !== null && pressing !== 'held'"
+    @pointerdown="press" @pointerup="release" @pointercancel="release" @lostpointercapture="release" @touchmove="keep" @contextmenu="keep" @keydown="onKey"
   >
-    <ChartHover :top="box.top" :bottom="box.bottom" :width :lines="[]" :band="Math.max(slot, 6)" />
+    <ChartHover v-if="cursor === 'column'" :top="box.top" :bottom="box.bottom" :width :lines="[]" :band="Math.max(slot, 6)" />
     <ChartAxes
       :left="box.left" :right="box.right" :top="box.top" :bottom="box.bottom" :x="xTicks" :y="yTicks.map(({ at }) => ({ at, label: '' }))"
-      :grid="grid ? 'y' : 'none'" :baseline="hasVolume ? box.bottom : undefined"
+      :grid="grid ? 'y' : 'none'" :baseline="hasVolume ? box.bottom : undefined" :tip="cursor === 'cross' ? tip : null" :width
     />
     <template v-for="tick in yTicks" :key="tick.label">
-      <text v-if="!tag || Math.abs(tick.at - tag.y) > 16" class="text" :x="box.right + 12" :y="tick.at" dy="0.35em">{{ tick.label }}</text>
+      <text v-if="!tag || Math.abs(tick.at - tag.y) > 16" class="text" :class="{ 'is-covered': cursor === 'cross' && tip && Math.abs(tick.at - crossY) < 18 }" :x="box.right + 12" :y="tick.at" dy="0.35em">{{ tick.label }}</text>
     </template>
     <template v-if="hasVolume">
       <text class="text" x="0" :y="box.strip - 8">Volume</text>
@@ -220,10 +268,21 @@ const legendItems = computed(() => props.legend && known.value.length > 0
       <rect :x="box.right + 6" :y="tag.y - 10" :width="tagWidth" height="20" rx="4" />
       <text :x="box.right + 12" :y="tag.y" dy="0.35em">{{ tag.text }}</text>
     </g>
+    <template v-if="cursor === 'cross'">
+      <CandleCross :y="crossY" :top="box.top" :bottom="box.bottom" :right="box.right" :value-at="valueAt" :waiting="pressing === 'waiting' ? hold : null" />
+      <ChartHover :top="box.top" :bottom="box.bottom" :width :lines="[]" :cross="false" :label="tip?.title" />
+    </template>
   </ChartFrame>
 </template>
 
 <style scoped>
+.has-cross :deep(.plot) {
+  cursor: crosshair;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
 .candles {
   transition: opacity 0.35s ease;
 }
@@ -252,6 +311,12 @@ const legendItems = computed(() => props.legend && known.value.length > 0
 
 .text {
   fill: var(--remco-chart-muted, color-mix(in srgb, currentcolor 66%, transparent));
+  transition: opacity 0.16s ease;
+}
+
+/* Makes room for the price of the cross. */
+.is-covered {
+  opacity: 0;
 }
 
 .last line {

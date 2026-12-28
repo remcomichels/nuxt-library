@@ -179,3 +179,54 @@ test('with reduced motion the candles are simply there', () => withChart({ data:
   assert.equal((await shapesOf(page, '.volume')).length, 3)
   assert.equal(await page.textContent('.last text'), '130')
 }))
+
+test('the cross shows the day and the price on the axes, without the column and the values', () => withChart({ data: ROWS, cursor: 'cross' }, {}, async (page) => {
+  const box = await page.locator('.plot').boundingBox()
+  const right = Number(await page.getAttribute('.baseline', 'x2'))
+  // The middle of Monday's body runs from 100 to 110.
+  const body = (await shapesOf(page, '.rising'))[2]
+  await page.mouse.move(box.x + right / 8 + 20, box.y + body[1] + body[3] / 2)
+  await page.waitForTimeout(400)
+  const cross = await page.evaluate(() => {
+    const get = (selector, name) => Number(document.querySelector(selector).getAttribute(name))
+    return { x: get('.cross .upright', 'x1'), y: get('.cross .level', 'y1'), price: Number(document.querySelector('.cross .price text').textContent), day: document.querySelector('.hover .name').textContent }
+  })
+  assert.ok(Math.abs(cross.x - right / 8) < 0.5, 'on the candle')
+  assert.ok(Math.abs(cross.y - body[1] - body[3] / 2) < 0.5, 'at the mouse')
+  assert.ok(Math.abs(cross.price - 105) <= 1, String(cross.price))
+  assert.equal(cross.day, 'Mon')
+  assert.equal(await page.locator('.band, .tip').count(), 0)
+  // In the strip below it is the volume: the bottom is 0.
+  await page.mouse.move(box.x + right / 8, box.y + 285)
+  await page.waitForTimeout(400)
+  assert.ok(Number(await page.textContent('.cross .price text')) < 40)
+}))
+
+test('with the cross the values come after holding, and follow while you drag', () => withChart({ data: ROWS, cursor: 'cross', hold: 0.8 }, {}, async (page) => {
+  const box = await page.locator('.plot').boundingBox()
+  const right = Number(await page.getAttribute('.baseline', 'x2'))
+  const go = i => page.mouse.move(box.x + (i + 0.5) * right / 4, box.y + 100, { steps: 3 })
+  await go(0)
+  await page.mouse.down()
+  await page.waitForTimeout(300)
+  assert.equal(await page.locator('.tip').count(), 0, 'too short')
+  assert.equal(await page.locator('.cross .waiting').count(), 1, 'shows that it waits')
+  await page.mouse.up()
+  await page.waitForTimeout(800)
+  assert.equal(await page.locator('.tip').count(), 0, 'let go too early')
+
+  await page.mouse.down()
+  await page.waitForFunction(() => /Mon/.test(document.querySelector('.tip')?.textContent), null, { timeout: 2000 })
+  assert.equal(await page.locator('.cross .waiting').count(), 0)
+  await go(1)
+  await page.waitForFunction(() => /Tue/.test(document.querySelector('.tip')?.textContent), null, { timeout: 1000 })
+  await page.mouse.move(box.x + 0.9 * right, box.y - 60) // outside, still holding
+  await page.waitForFunction(() => /Thu/.test(document.querySelector('.tip')?.textContent), null, { timeout: 1000 })
+  await page.mouse.up()
+  await page.waitForFunction(() => !document.querySelector('.tip'), null, { timeout: 1000 })
+
+  // A keyboard can't hold, so it gets the values at once.
+  await page.focus('.plot')
+  await page.keyboard.press('Home')
+  assert.match(await page.textContent('.tip'), /Mon/)
+}))

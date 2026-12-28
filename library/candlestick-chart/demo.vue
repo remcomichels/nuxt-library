@@ -13,6 +13,7 @@ const berries = [
 ]
 const DAYS = 52
 const chosen = ref(0)
+const cursor = ref<'column' | 'cross'>('cross')
 
 // Always the same "chance" from -1 to 1, so server and browser agree.
 const chance = (n: number) => (n * 7919 + n * n * 104729) % 2003 / 1001 - 1
@@ -46,7 +47,14 @@ const data = computed(() => {
         <button v-for="(berry, i) in berries" :key="berry.name" type="button" :aria-pressed="chosen === i" @click="chosen = i">{{ berry.name }}</button>
       </div>
     </div>
-    <CandlestickChart :data x="day" :label="`Price per kilo of ${berries[chosen]!.name.toLowerCase()} at the harvest auction, per day`" v-bind="settings" />
+    <CandlestickChart :data x="day" :label="`Price per kilo of ${berries[chosen]!.name.toLowerCase()} at the harvest auction, per day`" :cursor="settings ? undefined : cursor" v-bind="settings" />
+    <!-- The Playground has its own setting for this. -->
+    <div v-if="!settings" class="foot">
+      <div class="berries" role="group" aria-label="Cursor">
+        <button v-for="name in ['cross', 'column'] as const" :key="name" type="button" :aria-pressed="cursor === name" @click="cursor = name">{{ name === 'cross' ? 'Cross' : 'Column' }}</button>
+      </div>
+      <p v-if="cursor === 'cross'" class="hint">Press and hold for 3 seconds to see all values, then drag.</p>
+    </div>
   </div>
 </template>
 
@@ -63,6 +71,19 @@ const data = computed(() => {
   align-items: center;
   justify-content: space-between;
   margin-bottom: 20px;
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  margin-top: 16px;
+}
+
+p.hint {
+  font-size: 13px;
+  opacity: 0.65;
 }
 
 p {
