@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useReducedMotion } from '../_shared/useReducedMotion'
+import ScrollBar from './ScrollBar.vue'
 
 const props = withDefaults(defineProps<{
   /** Name of the card for screen readers, used for the button and the dialog. */
@@ -247,6 +248,7 @@ defineExpose({ open, close })
         </button>
         <div ref="details" class="remco-modal-cards__details">
           <slot :close="close" />
+          <ScrollBar :target="details" />
         </div>
         <div ref="ghost" class="remco-modal-cards__ghost" aria-hidden="true" inert />
       </div>
@@ -332,8 +334,14 @@ defineExpose({ open, close })
   min-width: 0;
   overflow: hidden auto;
   overscroll-behavior: contain;
+  scrollbar-width: none;
   color: var(--remco-modal-cards-color, #f1f2ee);
   background: var(--remco-modal-cards-background, #171717);
+}
+
+/* ScrollBar replaces it. */
+.remco-modal-cards__details::-webkit-scrollbar {
+  display: none;
 }
 
 /* A press on the shrinking panel opens it again, instead of following a link. */

@@ -264,6 +264,7 @@ test('finds the card again after the page scrolled and the window changed size',
     await page.evaluate(() => window.scrollBy(0, 90))
     await page.setViewportSize({ width: 700, height: 800 })
     await page.waitForFunction(() => innerWidth === 700)
+    await page.waitForTimeout(300) // the page behind is still moving to its new size
     const place = await card.boundingBox()
     await page.keyboard.press('Escape')
     await holdAt(page, 0.9999)
@@ -327,5 +328,67 @@ test('unmounting mid-movement leaves the page as it was', async () => {
     ]), [0, 0, '', '', '', ''])
     await page.evaluate(() => window.dispatchEvent(new Event('resize')))
     assert.deepEqual(errors, [])
+  } finally { await close() }
+})
+
+test('its own scrollbar: in the middle right, follows the details, grows on hover and can be dragged', async () => {
+  const { page, errors, close, card } = await openCards({ settings: { duration: 0.1 }, width: 1200, height: 800 })
+  try {
+    await card.click()
+    await opened(page)
+    const box = selector => page.locator(`dialog[open] ${selector}`).boundingBox()
+    const top = () => page.evaluate(() => document.querySelector('dialog[open] .remco-modal-cards__details').scrollTop)
+    const end = await page.evaluate(() => {
+      const details = document.querySelector('dialog[open] .remco-modal-cards__details')
+      const height = details.scrollHeight
+      details.lastElementChild.style.display = 'none'
+      const without = details.scrollHeight
+      details.lastElementChild.style.display = ''
+      return without === height ? height - details.clientHeight : `the bar adds ${height - without}`
+    })
+    assert.equal(typeof end, 'number', String(end))
+    const panel = await box('.remco-modal-cards__panel')
+    const track = await box('.track')
+    const thumb = await box('.thumb')
+    assert.ok(Math.abs(track.height - 160) < 1, `20vh is ${track.height}`)
+    assert.ok(Math.abs(track.y + track.height / 2 - panel.y - panel.height / 2) < 1, 'in the middle')
+    const gap = panel.x + panel.width - track.x - track.width
+    assert.ok(gap >= 8 && gap <= 20, `a bit off the side: ${gap}`)
+    assert.ok(Math.abs(thumb.y - track.y) < 1, 'starts at the top')
+
+    await page.mouse.move(track.x + 2, track.y + 10)
+    await page.waitForTimeout(500)
+    assert.ok((await box('.track')).width >= track.width * 2, 'grows on hover')
+
+    // Halfway the free part of the track is halfway the details.
+    await page.mouse.down()
+    await page.mouse.move(track.x + 40, track.y + 10 + (track.height - thumb.height) / 2, { steps: 5 })
+    assert.ok(Math.abs(await top() - end / 2) < 6, `${await top()} of ${end}`)
+    await page.mouse.move(track.x + 40, track.y + 900)
+    assert.ok(Math.abs(await top() - end) < 1)
+    const low = await box('.thumb')
+    assert.ok(Math.abs(low.y + low.height - track.y - track.height) < 1, 'the thumb ends at the bottom')
+    await page.mouse.up()
+
+    // The wheel works on top of it, and a press on the track goes there.
+    await page.mouse.move(track.x + 2, track.y + 80)
+    await page.mouse.wheel(0, -100)
+    await page.waitForFunction(end => document.querySelector('dialog[open] .remco-modal-cards__details').scrollTop < end - 40, end)
+    await page.mouse.click(track.x + 2, track.y + 3)
+    await page.waitForFunction(() => document.querySelector('dialog[open] .remco-modal-cards__details').scrollTop === 0)
+    assert.ok(await page.evaluate(() => !!document.querySelector('dialog[open]')), 'still open')
+    assert.deepEqual(errors, [])
+  } finally { await close() }
+})
+
+test('no scrollbar when everything fits', async () => {
+  const { page, close, card } = await openCards({ settings: { duration: 0.1 }, width: 1200, height: 800 })
+  try {
+    await page.evaluate(() => { document.querySelector('dialog .story').style.display = 'none' })
+    await card.click()
+    await opened(page)
+    assert.equal(await page.locator('dialog[open] .track').isVisible(), false)
+    await page.evaluate(() => { document.querySelector('dialog .story').style.display = '' })
+    await page.locator('dialog[open] .track').waitFor({ state: 'visible' })
   } finally { await close() }
 })

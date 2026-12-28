@@ -2,7 +2,7 @@
   "title": "Modal cards",
   "category": "Motion",
   "description": "A card that grows from its place in the page into a large view with details, and shrinks back when you close it.",
-  "howItWorks": "Use one component per card. Put the card in the card slot and the details in the default slot. The details sit in the browser's own dialog element, which keeps the keyboard inside, closes with Escape and gives focus back to the card. When it opens, the panel starts exactly on top of the card, with a copy of the card in it. It then grows at one scale for width and height, so text and corners never stretch, while the copy fades into the details. You can close it before it is fully open: it turns around from where it is. The default slot gets a close function for your own buttons: <template #default=\"{ close }\">. From outside, a template ref has open() and close().",
+  "howItWorks": "Use one component per card. Put the card in the card slot and the details in the default slot. The details sit in the browser's own dialog element, which keeps the keyboard inside, closes with Escape and gives focus back to the card. When it opens, the panel starts exactly on top of the card, with a copy of the card in it. It then grows at one scale for width and height, so text and corners never stretch, while the copy fades into the details. You can close it before it is fully open: it turns around from where it is. Long details scroll with a small scrollbar of its own, halfway down the right side. It gets wider when you point at it, and you can drag it. The default slot gets a close function for your own buttons: <template #default=\"{ close }\">. From outside, a template ref has open() and close().",
   "useWhen": "Use it for projects, products or people: a small card with more to tell. It looks best when the card and the details start with the same picture in the same shape, because then it seems to be one picture that grows. Put one element in the card slot, and give it its own background and rounded corners. Don't use it for content that needs its own address or that visitors must be able to find in a search engine as a page. A canvas in the card stays empty while the card moves, because the browser can't copy its picture. Without JavaScript the details are shown below the card.",
   "dependencies": {},
   "shared": ["useReducedMotion"],
@@ -23,6 +23,8 @@
     { "name": "--remco-modal-cards-margin", "default": "clamp(12px, 3vw, 40px)", "description": "Smallest space between the details and the edge of the screen." },
     { "name": "--remco-modal-cards-close-background", "default": "#171717", "description": "Background of the close button." },
     { "name": "--remco-modal-cards-close-color", "default": "#f1f2ee", "description": "Colour of the cross in the close button." },
+    { "name": "--remco-modal-cards-scrollbar", "default": "#f1f2ee", "description": "Colour of the part of the scrollbar you drag." },
+    { "name": "--remco-modal-cards-scrollbar-track", "default": "rgb(150 150 150 / 0.45)", "description": "Colour of the line behind it." },
     { "name": "--remco-modal-cards-focus", "default": "currentColor", "description": "Colour of the outline when the card or the close button has keyboard focus." }
   ]
 }
