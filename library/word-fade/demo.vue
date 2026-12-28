@@ -2,12 +2,20 @@
 import WordFade from './WordFade.vue'
 
 // Absent on the Preview tab, the live values on the Playground tab.
-defineProps<{ settings?: Record<string, unknown> }>()
+defineProps<{
+  settings?: Record<string, unknown>
+  /** The first sentence of a variant. */
+  title?: string
+}>()
 </script>
 
 <template>
   <div class="demo">
-    <WordFade class="text" :start="45" :end="45" v-bind="settings">
+    <WordFade v-if="title" class="text" :start="60" :end="50" v-bind="settings">
+      {{ title }} Then you scroll, and word after word <em>finds its place</em>.
+      Go back up and it all slips away again, as if nobody has read it yet.
+    </WordFade>
+    <WordFade v-else class="text" :start="45" :end="45" v-bind="settings">
       We believe a website should feel like a good conversation. It gives you
       <em>time to listen</em>, it never raises its voice, and every sentence
       arrives at exactly the moment you are ready for it. So we start with the

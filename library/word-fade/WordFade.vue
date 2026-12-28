@@ -10,6 +10,8 @@ gsap.registerPlugin(ScrollTrigger, SplitText)
 const props = withDefaults(defineProps<{
   tag?: 'h1' | 'h2' | 'h3' | 'p' | 'span'
   opacityFrom?: number
+  /** Pixels of blur before a word lights up. */
+  blur?: number
   /** Starts when the top of the text is this far down the screen, in % of its height. */
   start?: number
   /** Ends when the bottom of the text is this far down the screen, in % of its height. */
@@ -19,6 +21,7 @@ const props = withDefaults(defineProps<{
 }>(), {
   tag: 'p',
   opacityFrom: 0.2,
+  blur: 0,
   start: 70,
   end: 70,
   scrub: 0,
@@ -103,8 +106,9 @@ function build(): void {
     },
   })
   // Words start one unit apart. A longer duration makes neighbours overlap.
-  timeline.fromTo(words, { opacity: props.opacityFrom }, {
+  timeline.fromTo(words, { opacity: props.opacityFrom, ...(props.blur > 0 && { '--blur': `${props.blur * 2}px` }) }, {
     opacity: 1,
+    ...(props.blur > 0 && { '--blur': '0px' }),
     duration: Math.max(1, props.softness),
     stagger: 1,
     ease: 'none',
@@ -126,15 +130,24 @@ onBeforeUnmount(stop)
 </script>
 
 <template>
-  <component :is="tag" ref="root" class="remco-word-fade">
+  <component :is="tag" ref="root" class="remco-word-fade" :class="{ 'is-blurred': blur > 0 && !reduced }">
     <slot />
   </component>
 </template>
 
 <style scoped>
+/* Only the shadow of the letters shows. It looks the same as filter: blur(), but a filter
+   on every word is four times as heavy. */
+.is-blurred :deep(.remco-word-fade__word) {
+  text-shadow: 0 0 var(--blur, 0) currentcolor;
+  -webkit-text-fill-color: transparent;
+}
+
 @media print {
   .remco-word-fade :deep(.remco-word-fade__word) {
     opacity: 1 !important;
+    text-shadow: none !important;
+    -webkit-text-fill-color: currentcolor !important;
   }
 }
 </style>

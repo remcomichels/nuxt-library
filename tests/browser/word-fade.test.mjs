@@ -114,3 +114,19 @@ test('unmounting while scrolling leaves nothing running', () => withItem({ setti
   assert.equal(await page.evaluate(() => window.changes), 0)
   assert.equal(await page.locator(TEXT).count(), 0)
 }))
+
+test('with blur a word comes into focus while you scroll', () => withItem({ settings: { blur: 8 } }, async ({ page }) => {
+  // The blur of a shadow is twice that of a filter.
+  const blurs = () => page.$$eval(`${TEXT} .remco-word-fade__word`, words => words.map(word => parseFloat(getComputedStyle(word).textShadow.match(/0px 0px ([\d.]+)px/)[1]) / 2))
+  await scrollToProgress(page, 0.5)
+  await waitForOpacity(page, 0, 1)
+  const middle = await blurs()
+  assert.equal(middle[0], 0)
+  assert.equal(middle.at(-1), 8)
+  await scrollToProgress(page, 1.05)
+  await waitForOpacity(page, -1, 1)
+  assert.deepEqual([...new Set(await blurs())], [0])
+  // Without blur the letters themselves are drawn.
+  await page.evaluate(() => window.remco.set({ start: 70, end: 70 }))
+  await page.waitForFunction(selector => getComputedStyle(document.querySelector(`${selector} .remco-word-fade__word`)).textShadow === 'none', TEXT)
+}))
