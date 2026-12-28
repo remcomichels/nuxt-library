@@ -3,7 +3,7 @@
     <DialogTrigger class="docs-search-trigger" aria-label="Search" aria-keyshortcuts="Meta+K Control+K">
       <Icon name="mdi:magnify" />
       <span>Search</span>
-      <kbd>{{ shortcut }}</kbd>
+      <kbd><span>{{ modifier }}</span><span>K</span></kbd>
     </DialogTrigger>
 
     <DialogPortal to=".docs-shell">
@@ -54,7 +54,7 @@ const everything: SearchGroup[] = [...new Set(pages.map(entry => entry.note ?? e
 
 const open = ref(false)
 const query = ref('')
-const shortcut = ref('⌘K')
+const modifier = ref('⌘')
 const groups = computed(() => query.value.trim() ? search(entries, query.value) : everything)
 
 const results = useTemplateRef<ComponentPublicInstance>('results')
@@ -97,7 +97,7 @@ function onKeydown(event: KeyboardEvent) {
 }
 
 onMounted(() => {
-  if (!/Mac|iPhone|iPad/.test(navigator.userAgent)) shortcut.value = 'Ctrl K'
+  if (!/Mac|iPhone|iPad/.test(navigator.userAgent)) modifier.value = 'Ctrl'
   window.addEventListener('keydown', onKeydown)
 })
 onBeforeUnmount(() => {
