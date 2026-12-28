@@ -8,6 +8,8 @@ const props = withDefaults(defineProps<{
   position?: 'center' | 'top'
   /** Smallest distance between the top of the screen and the pile, in px. */
   top?: number
+  /** Most cards in the pile at once. Older ones fade away. */
+  visible?: number
   /** How much of each earlier card stays visible, in px. */
   offset?: number
   /** Space between the cards before they stack, in px. */
@@ -21,6 +23,7 @@ const props = withDefaults(defineProps<{
 }>(), {
   position: 'center',
   top: 80,
+  visible: 3,
   offset: 16,
   gap: 24,
   scale: 0.94,
@@ -48,6 +51,8 @@ let lastTop: number | undefined
 let removeFrame: (() => void) | undefined
 let stop: (() => void) | undefined
 
+/** The place of a card in the pile: from the last visible place on, new cards all stop there. */
+const placeOf = (index: number) => Math.min(index, Math.max(1, props.visible) - 1)
 const clamp = (value: number) => Math.min(1, Math.max(0, value))
 
 /** Measures the cards and lets the browser stick them. Runs on changes, not on scroll. */
@@ -57,7 +62,7 @@ function layout(): void {
   const screen = document.documentElement.clientHeight
   const elements = [...root.value.children].filter(child => child instanceof HTMLElement)
   const heights = elements.map(element => element.offsetHeight)
-  const pileHeight = Math.max(0, ...heights.map((height, index) => index * props.offset + height))
+  const pileHeight = Math.max(0, ...heights.map((height, index) => placeOf(index) * props.offset + height))
   // A pile too tall to centre stays at the top. A list that starts above the middle
   // piles up where it starts, otherwise the cards are pushed down before any scrolling.
   const listTop = root.value.getBoundingClientRect().top + window.scrollY
@@ -69,7 +74,7 @@ function layout(): void {
   cards = elements.map((element, index) => {
     const height = heights[index]!
     // A card that doesn't fit sticks later, when its bottom edge is in view.
-    const card = { element, height, flow, stick: Math.min(pileTop + index * props.offset, screen - height) }
+    const card = { element, height, flow, stick: Math.min(pileTop + placeOf(index) * props.offset, screen - height) }
     flow += height + props.gap
     return card
   })
@@ -101,28 +106,34 @@ function draw(): void {
 
   // From the last card up, so `covered` counts the cards on top of each one.
   let covered = 0
+  // How many places the pile has moved up, to make room for the new cards.
+  let moved = 0
   for (let index = cards.length - 1; index >= 0; index--) {
     const card = cards[index]!
-    paint(card, index, covered)
+    paint(card, index, covered, moved)
     const below = cards[index - 1]
     if (!below) return
     // 0 when this card touches the bottom of the one below it, 1 when it is stuck.
     const start = below.stick + below.height
-    covered += clamp((start - listTop - card.flow) / Math.max(1, start - card.stick))
+    const landed = clamp((start - listTop - card.flow) / Math.max(1, start - card.stick))
+    covered += landed
+    if (placeOf(index) < index) moved += landed
   }
 }
 
-function paint({ element, stick }: Card, index: number, covered: number): void {
+function paint({ element, stick }: Card, index: number, covered: number, moved: number): void {
   const { style } = element
   if (covered === 0) {
-    style.transform = style.filter = ''
+    style.transform = style.filter = style.opacity = ''
     return
   }
   const twist = props.rotateZ * clamp(covered) * (index % 2 === 0 ? 1 : -1)
   // Shrink towards the visible top edge, which is lower down on very tall cards.
-  style.transformOrigin = `50% ${pileTop + index * props.offset - stick}px`
-  style.transform = `rotate(${twist}deg) scale(${props.scale ** covered})`
+  style.transformOrigin = `50% ${pileTop + placeOf(index) * props.offset - stick}px`
+  style.transform = `translateY(${-moved * props.offset}px) rotate(${twist}deg) scale(${props.scale ** covered})`
   style.filter = props.dim > 0 ? `brightness(${(1 - props.dim) ** covered})` : ''
+  // Fades while the card that takes its place comes in.
+  style.opacity = `${1 - clamp(covered - Math.max(1, props.visible) + 1)}`
 }
 
 function setRunning(running: boolean): void {
@@ -170,7 +181,7 @@ function start(list: HTMLElement): void {
     list.removeEventListener('focusin', uncover)
     setRunning(false)
     for (const { element } of cards) {
-      for (const property of ['position', 'top', 'margin-top', 'margin-bottom', 'transform', 'transform-origin', 'filter']) {
+      for (const property of ['position', 'top', 'margin-top', 'margin-bottom', 'transform', 'transform-origin', 'filter', 'opacity']) {
         element.style.removeProperty(property)
       }
     }

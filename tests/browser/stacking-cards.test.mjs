@@ -3,8 +3,8 @@ import { after, before, beforeEach, test } from 'node:test'
 import { openItem, renderOnServer } from '../../scripts/browser.mjs'
 
 const ROOT = '.remco-stacking-cards'
-// Most tests use fixed places on the screen, so they pile up at the top.
-const DEFAULTS = { position: 'top', top: 80, offset: 16, gap: 24 }
+// Most tests use fixed places on the screen, so they pile up at the top, and all cards stay visible.
+const DEFAULTS = { position: 'top', top: 80, offset: 16, gap: 24, visible: 10 }
 
 let item
 let page
@@ -43,7 +43,7 @@ const firstIsShrunk = root => document.querySelector(root).children[0].getBoundi
 
 test('the server sends every card', async () => {
   const html = await renderOnServer('stacking-cards')
-  assert.equal(html.match(/<article/g)?.length, 4)
+  assert.equal(html.match(/<article/g)?.length, 6)
   assert.doesNotMatch(html, /sticky/)
 })
 
@@ -57,20 +57,51 @@ test('cards pile up, each a little lower, with covered cards smaller and darker'
   assert.equal(pile.at(-1).filter, 'none')
 })
 
+test('only the last cards stay visible, and the pile stays in its place', async () => {
+  await page.evaluate(settings => remco.set({ ...settings, visible: 3 }), DEFAULTS)
+  await page.waitForFunction(root => document.querySelector(root).children[5].style.top === '112px', ROOT, { timeout: 5000 })
+  /** Scrolls until this card has just reached the pile, or a part of the way. */
+  const land = async (index, part = 1) => {
+    await page.evaluate(([root, index, part]) => {
+      const { children } = document.querySelector(root)
+      const stick = i => parseFloat(children[i].style.top)
+      // Place in the list, without what sticking adds to it.
+      const flow = [...children].slice(0, index).reduce((sum, card) => sum + card.offsetHeight + 24, 0)
+      const start = stick(index - 1) + children[index - 1].offsetHeight
+      const wanted = start + (stick(index) - start) * part
+      scrollBy(0, document.querySelector(root).getBoundingClientRect().top + flow - wanted)
+    }, [ROOT, index, part])
+    await page.waitForTimeout(80)
+    return page.evaluate(root => [...document.querySelector(root).children].map(card => ({ top: card.getBoundingClientRect().top, opacity: Number(getComputedStyle(card).opacity) })), ROOT)
+  }
+  const three = await land(2)
+  assert.deepEqual(three.map(({ opacity }) => opacity), [1, 1, 1, 1, 1, 1])
+  const halfway = await land(3, 0.5)
+  assert.ok(Math.abs(halfway[0].opacity - 0.5) < 0.05, `${halfway[0].opacity} halfway`)
+  for (const index of [3, 4, 5]) {
+    const pile = await land(index)
+    pile.slice(0, index + 1).forEach(({ top, opacity }, i) => {
+      const depth = index - i
+      assert.equal(Math.round(opacity * 100) / 100, depth < 3 ? 1 : 0, `card ${i} under ${depth} cards`)
+      if (depth < 3) assert.ok(Math.abs(top - (112 - depth * 16)) < 1.5, `card ${i} is at ${top}`)
+    })
+  }
+})
+
 test('without settings the pile forms in the middle of the screen', async () => {
   await page.evaluate(() => remco.set({}))
-  // Four cards of 460px, each 16px lower: 508px on a screen of 900px.
-  await page.waitForFunction(root => document.querySelector(root).children[0].style.top === '196px', ROOT, { timeout: 5000 })
+  // Three visible cards of 460px, each 16px lower: 492px on a screen of 900px.
+  await page.waitForFunction(root => document.querySelector(root).children[0].style.top === '204px', ROOT, { timeout: 5000 })
   await scrollToPile()
   await page.waitForFunction(firstIsShrunk, ROOT)
   const pile = await cards()
-  const above = pile[0].top
+  const above = pile.at(-3).top
   const below = 900 - pile.at(-1).bottom
   assert.ok(Math.abs(above - below) < 2, `${above}px above and ${below}px below the pile`)
 })
 
 test('a centred pile follows the screen height and never goes above top', async () => {
-  await page.evaluate(() => remco.set({ position: 'center', top: 80 }))
+  await page.evaluate(() => remco.set({ position: 'center', top: 80, visible: 4 }))
   try {
     await page.setViewportSize({ width: 1440, height: 1200 })
     await page.waitForFunction(root => document.querySelector(root).children[0].style.top === '346px', ROOT, { timeout: 5000 })
@@ -96,7 +127,7 @@ test('a list high on the page is not pushed down to the middle', async () => {
   finally {
     await spacer('120vh')
   }
-  await page.waitForFunction(root => document.querySelector(root).children[0].style.top === '196px', ROOT, { timeout: 5000 })
+  await page.waitForFunction(root => document.querySelector(root).children[0].style.top === '204px', ROOT, { timeout: 5000 })
 })
 
 test('the finished pile leaves the screen as one', async () => {
@@ -134,8 +165,8 @@ test('cards added and removed later join the pile', async () => {
     extra.style.height = '300px'
     document.querySelector(root).append(extra)
   }, ROOT)
-  await page.waitForFunction(root => document.querySelector(root).children[4].style.top === '144px', ROOT)
-  await page.evaluate(root => document.querySelector(root).children[4].remove(), ROOT)
+  await page.waitForFunction(root => document.querySelector(root).children[6].style.top === '176px', ROOT)
+  await page.evaluate(root => document.querySelector(root).children[6].remove(), ROOT)
   await page.waitForFunction(root => document.querySelector(root).lastElementChild.style.marginBottom === '', ROOT)
 })
 

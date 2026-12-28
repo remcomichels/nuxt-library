@@ -5,9 +5,11 @@ import StackingCards from './StackingCards.vue'
 defineProps<{ settings?: Record<string, unknown> }>()
 
 const seasons = [
-  { name: 'Spring', months: 'March to May', text: 'First light on the water, and the ice lets go.', paper: '#cfe3b4', ink: '#1d2a14', shape: '#ff7a4d' },
+  { name: 'Thaw', months: 'March and April', text: 'First light on the water, and the ice lets go.', paper: '#cbbfe6', ink: '#1f1838', shape: '#ffb38a' },
+  { name: 'Spring', months: 'May', text: 'Everything turns green in a single week.', paper: '#cfe3b4', ink: '#1d2a14', shape: '#ff7a4d' },
   { name: 'Summer', months: 'June to August', text: 'Long evenings that never get fully dark.', paper: '#ffc94a', ink: '#33220a', shape: '#e8432e' },
-  { name: 'Autumn', months: 'September to November', text: 'The hills turn copper, one valley at a time.', paper: '#e2683c', ink: '#2b0f08', shape: '#ffd9a0' },
+  { name: 'Autumn', months: 'September and October', text: 'The hills turn copper, one valley at a time.', paper: '#e2683c', ink: '#2b0f08', shape: '#ffd9a0' },
+  { name: 'First frost', months: 'November', text: 'Clear nights, and grass that cracks underfoot.', paper: '#8fc4bd', ink: '#0d2b2b', shape: '#fdf3d0' },
   { name: 'Winter', months: 'December to February', text: 'Quiet snow, a low sun and long blue shadows.', paper: '#b9d3ea', ink: '#0f2236', shape: '#f7fafc' },
 ]
 </script>
