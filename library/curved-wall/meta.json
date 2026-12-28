@@ -1,0 +1,45 @@
+{
+  "title": "Curved wall",
+  "category": "Gallery",
+  "new": true,
+  "description": "An endless wall of pictures that curves around you. The rows or columns slide along it forever, and you can drag it any way you like.",
+  "howItWorks": "The pictures are drawn as bent cards on a sphere or a barrel, with WebGL 2. The wall has no end: only the cards inside the frame are drawn, and each place on the wall always has the same picture. It works out how far the wall can curve and lean in this frame, so the corners are never empty. When every other row goes the other way, the rows share the pictures between them, so equal pictures never meet. Nothing is drawn while it is off the screen. Your pictures also stay in the page as an ordinary list of links, for search engines, the keyboard and screen readers.",
+  "useWhen": "Use it as a full-width header or a break between sections, when the pictures together matter more than each one. Give it at least six pictures. With fewer than four, equal pictures can meet when rows go in opposite directions. Pictures from other sites need CORS headers, or they stay empty. Browsers allow about 16 WebGL drawings on a page, so use only a few. Without JavaScript or WebGL it is a plain row that scrolls sideways. With reduced motion it stands still, but you can still drag it. The left and right arrow keys move it, and Tab brings each picture with a link to the middle. Call next(), previous() or goTo(index) through a ref on the component. The select event tells you which picture someone clicked, and preventDefault() on its second value stops the link.",
+  "dependencies": {},
+  "shared": ["CardStage", "cardRenderer", "useRaf", "useReducedMotion"],
+  "slot": "",
+  "usage": {
+    "script": "const images = [\n  { src: '/one.jpg', alt: 'A red door', href: '/one' },\n  { src: '/two.jpg', alt: 'A quiet street', href: '/two' },\n  { src: '/three.jpg', alt: 'A boat at sunset', href: '/three' },\n  { src: '/four.jpg', alt: 'A green hill', href: '/four' },\n  { src: '/five.jpg', alt: 'A white tower', href: '/five' },\n  { src: '/six.jpg', alt: 'A yellow car', href: '/six' },\n]"
+  },
+  "variants": [
+    { "name": "Sphere wall", "title": "Covers all around you", "settings": { "speed": 0.3 } },
+    { "name": "Sphere cascade", "title": "Covers sliding past", "settings": { "direction": "up", "cardSize": 16, "ratio": 1, "curve": -90, "speed": 0.4 } },
+    { "name": "Totem wall", "title": "Covers inside a barrel", "settings": { "direction": "up", "alternate": false, "shape": "barrel", "curve": -90, "cardSize": 40, "ratio": 1.25, "shift": 0.5, "gap": 5, "closeness": 65 } },
+    { "name": "Bulge", "title": "Covers on a balloon", "settings": { "curve": 95, "ratio": 1, "cardSize": 24, "shift": 0.5, "alternate": false, "closeness": 70 } },
+    { "name": "Leaning wall", "title": "Covers on a slope", "settings": { "shape": "barrel", "curve": 0, "tilt": -28, "cardSize": 34, "ratio": 1, "gap": 6, "closeness": 80 } }
+  ],
+  "settings": [
+    { "name": "images", "type": "advanced", "bind": "images", "description": "The pictures, as a list of { src, alt, href }. alt describes the picture to people who can't see it. href is optional: where a click goes." },
+    { "name": "label", "type": "text", "default": "Gallery", "description": "Name of the gallery for screen readers." },
+    { "name": "direction", "type": "choice", "options": ["sideways", "up"], "default": "sideways", "description": "Which way the wall moves: the rows to the side, or the columns up." },
+    { "name": "alternate", "type": "boolean", "default": true, "description": "Every other row or column goes the other way." },
+    { "name": "shape", "type": "choice", "options": ["sphere", "barrel"], "default": "sphere", "description": "A sphere curves both ways. A barrel curves only from top to bottom." },
+    { "name": "curve", "type": "number", "default": -85, "min": -100, "max": 100, "step": 5, "description": "Below 0 the wall curves around you, above 0 the middle comes towards you. 0 is flat, 100 is the most that fits the frame." },
+    { "name": "cardSize", "type": "number", "default": 22, "min": 12, "max": 80, "step": 1, "description": "Width of a card, in % of the shortest side of the gallery." },
+    { "name": "ratio", "type": "number", "default": 1.7, "min": 0.5, "max": 2, "step": 0.05, "description": "Width divided by height of a card. 1 is square, lower is taller." },
+    { "name": "gap", "type": "number", "default": 8, "min": 0, "max": 60, "step": 1, "description": "Space between the cards, in % of the shortest side of a card." },
+    { "name": "shift", "type": "number", "default": 0, "min": 0, "max": 1, "step": 0.05, "description": "How far every other row or column starts further on, in cards. 0.5 looks like bricks." },
+    { "name": "rounding", "type": "number", "default": 8, "min": 0, "max": 50, "step": 1, "description": "Round corners, in % of the shortest side of a card. 50 makes a square card a circle." },
+    { "name": "tilt", "type": "number", "default": 0, "min": -45, "max": 45, "step": 1, "description": "Leans the wall, in degrees. Above 0 the top comes towards you, below 0 it goes away. It stops where the frame would not be full any more." },
+    { "name": "closeness", "type": "number", "default": 50, "min": 1, "max": 100, "step": 1, "description": "How close you stand to the wall. Higher makes the 3D effect stronger." },
+    { "name": "edge", "type": "number", "default": 0, "min": 0, "max": 1, "step": 0.05, "description": "How much the pictures fade out at the edges of the gallery. 0 turns it off." },
+    { "name": "speed", "type": "number", "default": 0.25, "min": -3, "max": 3, "step": 0.05, "description": "Cards per second. Below 0 it goes the other way, 0 stands still." },
+    { "name": "paused", "type": "boolean", "default": false, "description": "Stops the movement. Use it for your own pause button: people must be able to stop movement that lasts longer than 5 seconds." },
+    { "name": "smoothing", "type": "number", "default": 0.9, "min": 0, "max": 4, "step": 0.1, "description": "Seconds it glides on after you let go. 0 stops at once." }
+  ],
+  "cssVariables": [
+    { "name": "--remco-gallery-height", "default": "min(80svh, 640px)", "description": "Height of the gallery." },
+    { "name": "--remco-gallery-fade", "default": "#08080a", "description": "Colour that cards darken to where a bulging wall bends away. Use the colour of the page." },
+    { "name": "--remco-gallery-focus", "default": "#fff", "description": "Colour of the line around the picture that has keyboard focus." }
+  ]
+}
