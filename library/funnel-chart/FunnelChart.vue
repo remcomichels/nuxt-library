@@ -27,6 +27,7 @@ const NAME = 13
 const NUMBER = 22
 const HEADER = 86
 const PAD = 12
+const GROW = 16
 const TIP = 78 // about how high the tooltip is
 
 const width = ref(640)
@@ -173,20 +174,22 @@ function locate(x: number, y: number): number | null {
   const next = sizes.value[i + 1] ?? Number.NaN
   const bending = band.value * clamp(props.flow / 100)
   const t = bending > 0 ? clamp((along - end + bending) / bending) : 0
-  const [low, high] = sides(size + ((Number.isFinite(next) ? next : size) - size) * t * t * (3 - 2 * t))
+  const [low, high] = sides((size + ((Number.isFinite(next) ? next : size) - size) * t * t * (3 - 2 * t)) * growth(i))
   // A little more, or you can't hit a step of one pixel.
   return side >= low - 2 && side <= high + 2 ? i : null
 }
 
-/** What the active step lost: the size of the step before, behind it. */
-const lost = computed(() => {
-  const i = active.value
-  const before = i ? sizes.value[i - 1]! : Number.NaN
-  if (i === null || !steps.value[i] || !(before > sizes.value[i]!)) return null
-  const [low, high] = sides(before)
-  const [begin, end] = [i * band.value + space.value / 2, (i + 1) * band.value - (i < steps.value.length - 1 ? space.value / 2 : 0)]
-  return `M${at(begin, low)}L${at(end, low)}L${at(end, high)}L${at(begin, high)}Z`
-})
+/** The active step grows this many times across, so it gets GROW pixels bigger. Along it stays the same. */
+function growth(i: number): number {
+  const size = Math.max(...[sizes.value[i], sizes.value[i + 1]].filter(value => Number.isFinite(value)) as number[], 1)
+  return active.value === i ? (size + GROW) / size : 1
+}
+function grown(i: number): { transform: string, transformOrigin: string } {
+  const middle = (sides(0)[0] + sides(0)[1]) / 2
+  return vertical.value
+    ? { transform: `scale(${growth(i)}, 1)`, transformOrigin: `${middle}px 0` }
+    : { transform: `scale(1, ${growth(i)})`, transformOrigin: `0 ${middle}px` }
+}
 const tip = computed(() => {
   const i = active.value
   const step = i === null ? undefined : steps.value[i]
@@ -216,10 +219,9 @@ const table = computed(() => ({
     class="remco-funnel-chart" :label :height :table :tip :locate :count="data.length" :duration :start
   >
     <path v-if="dividers" class="grid" :d="dividers" />
-    <path v-if="lost" class="lost" :d="lost" :fill="steps[active!]!.color" />
     <path
       v-for="(step, i) in steps" :key="i" class="step" :class="{ 'is-dimmed': active !== null && active !== i }"
-      :d="paths[i]" :style="{ fill: step.color }"
+      :d="paths[i]" :style="{ fill: step.color, ...grown(i) }"
     />
     <g v-for="item in labels" :key="item.i" class="label" :opacity="item.opacity < 1 ? item.opacity : undefined">
       <text class="name" :x="item.x" :y="item.y">{{ item.name }}</text>
@@ -240,15 +242,11 @@ const table = computed(() => ({
 }
 
 .step {
-  transition: opacity 0.35s ease;
+  transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .is-dimmed {
   opacity: 0.45;
-}
-
-.lost {
-  opacity: 0.16;
 }
 
 .name,
@@ -273,5 +271,11 @@ const table = computed(() => ({
 .number,
 .share {
   font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step {
+    transition: none;
+  }
 }
 </style>

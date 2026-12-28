@@ -2,7 +2,7 @@
   "title": "Funnel",
   "category": "Charts",
   "description": "Steps that lose people along the way, as one flowing shape.",
-  "howItWorks": "Give it the steps in order, each with a name and a number. The width of the shape is exactly in proportion to the number. It flows in from the first step to the last. Point at a step to see what was lost since the step before. A step that is larger than the one before is drawn larger. When there is not enough room for the names, the funnel turns vertical.",
+  "howItWorks": "Give it the steps in order, each with a name and a number. The width of the shape is exactly in proportion to the number. It flows in from the first step to the last. Point at a step and it grows a little, with what was lost since the step before in the tooltip. A step that is larger than the one before is drawn larger. When there is not enough room for the names, the funnel turns vertical.",
   "useWhen": "Use it for one group that goes through fixed steps, such as from visit to order. Three to seven steps work best. For separate groups, a bar chart is clearer.",
   "dependencies": {},
   "shared": ["chart", "ChartFrame", "useSmooth", "useRaf", "useReducedMotion", "whenReached", "ChartTooltip", "useGlide"],

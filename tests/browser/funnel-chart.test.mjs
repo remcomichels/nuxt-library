@@ -71,12 +71,32 @@ test('the tooltip shows the loss or gain since the previous step', async () => {
   const box = await item.page.locator('.plot').boundingBox()
   await item.page.mouse.move(box.x + box.width * 0.5, box.y + 200)
   assert.match(await item.page.textContent('.tip'), /Step 2.*400.*40%.*−60%.*600 lost/s)
-  assert.equal(await item.page.locator('.lost').count(), 1)
   await item.page.mouse.move(box.x + box.width * 0.9, box.y + 200)
   assert.match(await item.page.textContent('.tip'), /Step 3.*500.*50%.*\+25%.*100 more/s)
-  assert.equal(await item.page.locator('.lost').count(), 0)
   await set({ data: list(1000) }) // shorter while a step is active
   await item.page.mouse.move(0, 0)
+})
+test('the step under the mouse grows across, and nothing else lights up', async () => {
+  const steps = () => item.page.$$eval('.step', all => all.map((path) => {
+    const { width, height } = path.getBoundingClientRect()
+    return { width, height }
+  }))
+  for (const [direction, along, across, x, y] of [['horizontal', 'width', 'height', 0.5, 203], ['vertical', 'height', 'width', 0.7, 160]]) {
+    await set({ data: list(1000, 400, 500), direction })
+    await item.page.mouse.move(0, 0)
+    await item.page.waitForTimeout(600)
+    const before = await steps()
+    const shapes = await item.page.locator('.plot path').count()
+    const box = await item.page.locator('.plot').boundingBox()
+    await item.page.mouse.move(box.x + box.width * x, box.y + y)
+    await item.page.waitForTimeout(600)
+    const after = await steps()
+    assert.ok(Math.abs(after[1][across] - before[1][across] - 16) < 0.5, `${direction} ${before[1][across]} ${after[1][across]}`)
+    assert.ok(Math.abs(after[1][along] - before[1][along]) < 0.5)
+    assert.deepEqual([after[0], after[2]], [before[0], before[2]])
+    assert.equal(await item.page.locator('.plot path').count(), shapes)
+  }
+  await set({ direction: 'horizontal' })
 })
 test('only the shape itself reacts to the mouse, not the space around it', async () => {
   await set({ data: list(1000, 400, 500) })
