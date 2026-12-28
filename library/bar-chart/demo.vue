@@ -3,7 +3,11 @@ import { computed, ref } from 'vue'
 import BarChart from './BarChart.vue'
 
 // Absent on the Preview tab, the live values on the Playground tab.
-const props = defineProps<{ settings?: Record<string, unknown> }>()
+const props = defineProps<{
+  settings?: Record<string, unknown>
+  /** The heading of a variant card. */
+  title?: string
+}>()
 
 // A made-up glacier. Its year starts in October, when the first snow stays.
 const MONTHS = ['Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep']
@@ -31,7 +35,7 @@ const series = computed(() => props.settings?.values
   <div class="demo">
     <div class="top">
       <div>
-        <p class="name">Varde glacier, ice per year</p>
+        <p class="name">{{ title ?? 'Varde glacier, ice per year' }}</p>
         <p class="balance">{{ signed(balance) }} cm</p>
       </div>
       <div class="years" role="group" aria-label="Year">

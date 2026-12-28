@@ -3,7 +3,11 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 import LiveLineChart from './LiveLineChart.vue'
 
 // Absent on the Preview tab, the live values on the Playground tab.
-defineProps<{ settings?: Record<string, unknown> }>()
+defineProps<{
+  settings?: Record<string, unknown>
+  /** The heading of a variant card. */
+  title?: string
+}>()
 
 const WEATHER = { Calm: { wind: 7, gust: 1.4 }, Breeze: { wind: 17, gust: 3 }, Storm: { wind: 46, gust: 8 } }
 type Weather = keyof typeof WEATHER
@@ -39,7 +43,7 @@ onBeforeUnmount(() => clearTimeout(timer))
 <template>
   <div class="station">
     <LiveLineChart
-      :value="wind" :data="history" name="Wind at Skerry Point" label="Wind speed at Skerry Point lighthouse right now, in knots"
+      :value="wind" :data="history" :name="title ?? 'Wind at Skerry Point'" label="Wind speed at Skerry Point lighthouse right now, in knots"
       :seconds="30" :smoothing="1.6" :height="280" :format="knots" v-bind="settings"
     />
     <div class="weather" role="group" aria-label="Weather">

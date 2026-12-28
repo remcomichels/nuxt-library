@@ -3,7 +3,11 @@ import { computed, ref } from 'vue'
 import RingChart from './RingChart.vue'
 
 // Absent on the Preview tab, the live values on the Playground tab.
-defineProps<{ settings?: Record<string, unknown> }>()
+defineProps<{
+  settings?: Record<string, unknown>
+  /** The heading of a variant card. */
+  title?: string
+}>()
 
 const weeks = [
   { distance: 41, climb: 1650, nights: 2 },
@@ -26,6 +30,7 @@ const format = (value: number, ring: { label: string }) => `${value.toLocaleStri
 
 <template>
   <div class="trail">
+    <p v-if="title" class="heading">{{ title }}</p>
     <RingChart :data :format label="A walk through the Orrin hills, compared with the plan" v-bind="settings">
       <p class="caption">Week</p>
       <p class="week">{{ week + 1 }}</p>
@@ -37,6 +42,13 @@ const format = (value: number, ring: { label: string }) => `${value.toLocaleStri
 </template>
 
 <style scoped>
+.heading {
+  margin: 0 0 16px;
+  font-size: 18px;
+  line-height: 1.3;
+  text-align: center;
+}
+
 .trail {
   --remco-chart-1: #ef6a3c;
   --remco-chart-2: #2fa58a;

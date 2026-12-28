@@ -3,14 +3,18 @@ import { computed, ref } from 'vue'
 import SunburstChart from './SunburstChart.vue'
 
 // Absent on the Preview tab, the live values on the Playground tab.
-defineProps<{ settings?: Record<string, unknown> }>()
+const props = defineProps<{
+  settings?: Record<string, unknown>
+  /** The heading of a variant card. */
+  title?: string
+}>()
 
 // The budget of a made-up short film, in euros. Three versions of the same plan.
 const versions = ['First plan', 'After the storm', 'Final cut']
 const version = ref(0)
 const pick = (...amounts: number[]) => amounts[version.value]!
 const data = computed(() => ({
-  label: 'Salt Season',
+  label: props.title ?? 'Salt Season',
   children: [
     { label: 'On set', children: [
       { label: 'Camera', children: [
@@ -48,7 +52,7 @@ const format = (value: number) => `€${Math.round(value).toLocaleString('en-US'
     <div class="versions" role="group" aria-label="Version of the budget">
       <button v-for="(name, i) in versions" :key="name" type="button" :aria-pressed="version === i" @click="version = i">{{ name }}</button>
     </div>
-    <SunburstChart :data :format :legend="false" label="What the short film Salt Season costs, part by part" v-bind="settings" />
+    <SunburstChart :data :format :legend="false" :label="`What the short film ${title ?? 'Salt Season'} costs, part by part`" v-bind="settings" />
   </div>
 </template>
 

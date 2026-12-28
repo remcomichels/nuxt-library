@@ -2,7 +2,11 @@
 import ParticleImage from './ParticleImage.vue'
 
 // Absent on the Preview tab, the live values on the Playground tab.
-defineProps<{ settings?: Record<string, unknown> }>()
+defineProps<{
+  settings?: Record<string, unknown>
+  /** The heading of a variant card. */
+  title?: string
+}>()
 
 // A drawn compass jellyfish, so the demo needs no image file. The water around
 // it is transparent: there are only particles where there is jellyfish.
@@ -60,8 +64,8 @@ const picture = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www
       :alt="String(settings?.alt || 'An orange compass jellyfish with long trailing tentacles')"
     />
     <figcaption class="demo__caption">
-      <span>Compass jellyfish</span>
-      <span class="demo__note">Chrysaora hysoscella, drifting at 12 metres</span>
+      <span>{{ title ?? 'Compass jellyfish' }}</span>
+      <span class="demo__note">{{ title ? 'Drifting at 12 metres' : 'Chrysaora hysoscella, drifting at 12 metres' }}</span>
     </figcaption>
   </figure>
 </template>

@@ -3,7 +3,11 @@ import { ref } from 'vue'
 import Gallery3d from './Gallery3d.vue'
 
 // Absent on the Preview tab, the live values on the Playground tab.
-defineProps<{ settings?: Record<string, unknown> }>()
+defineProps<{
+  settings?: Record<string, unknown>
+  /** The heading of a variant card. */
+  title?: string
+}>()
 
 const gallery = ref<InstanceType<typeof Gallery3d>>()
 const front = ref(0)
@@ -30,6 +34,7 @@ const leaves = [[200, 500, 0], [200, 420, 1], [200, 340, 2], [200, 260, 3], [200
 
 <template>
   <div class="demo">
+    <p v-if="title" class="heading">{{ title }}</p>
     <Gallery3d ref="gallery" v-bind="settings" aria-label="Prints" @change="front = $event">
       <figure v-for="(print, index) in prints" :key="print.title" class="print">
         <svg class="art" viewBox="0 0 400 500" role="img" :aria-label="`Print: ${print.title}`">
@@ -109,6 +114,13 @@ const leaves = [[200, 500, 0], [200, 420, 1], [200, 340, 2], [200, 260, 3], [200
 </template>
 
 <style scoped>
+.heading {
+  margin: 0 0 16px;
+  font-size: 18px;
+  line-height: 1.3;
+  text-align: center;
+}
+
 .demo {
   color: #f1f2ee;
 }

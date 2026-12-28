@@ -8,10 +8,10 @@
   "shared": ["useRaf", "useReducedMotion"],
   "slot": "<h1>Your heading</h1>",
   "variants": [
-    { "name": "Fine", "settings": { "size": 2, "gap": 5 } },
-    { "name": "Large", "settings": { "size": 18, "gap": 4 } },
-    { "name": "Lively", "settings": { "amount": 0.9, "speed": 2.5 } },
-    { "name": "Long trail", "settings": { "pointerRadius": 260, "trail": 4, "amount": 0.1 } }
+    { "name": "Fine", "title": "Every window counts.", "settings": { "size": 2, "gap": 5 } },
+    { "name": "Large", "title": "Big city, bright nights.", "settings": { "size": 18, "gap": 4 } },
+    { "name": "Lively", "title": "Nobody sleeps tonight.", "settings": { "amount": 0.9, "speed": 2.5 } },
+    { "name": "Long trail", "title": "Follow the light home.", "settings": { "pointerRadius": 260, "trail": 4, "amount": 0.1 } }
   ],
   "settings": [
     { "name": "size", "type": "number", "default": 5, "min": 2, "max": 40, "step": 1, "description": "Width and height of a square, in pixels." },

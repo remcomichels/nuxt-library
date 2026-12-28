@@ -2,14 +2,19 @@
 import WordReveal from './WordReveal.vue'
 
 // Absent on the Preview tab, the live values on the Playground tab.
-defineProps<{ settings?: Record<string, unknown> }>()
+defineProps<{
+  settings?: Record<string, unknown>
+  /** The heading of a variant card. */
+  title?: string
+}>()
 </script>
 
 <template>
   <div class="demo">
     <section class="demo__part">
       <WordReveal class="demo__large" tag="h2" v-bind="settings">
-        Good work takes its time, and then it <em>looks effortless.</em>
+        <template v-if="title">{{ title }}</template>
+        <template v-else>Good work takes its time, and then it <em>looks effortless.</em></template>
       </WordReveal>
     </section>
     <section class="demo__part">

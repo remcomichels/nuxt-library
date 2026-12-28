@@ -8,10 +8,10 @@
   "shared": [],
   "slot": "<section>Your section</section>",
   "variants": [
-    { "name": "Film", "settings": { "fps": 12, "opacity": 0.35 } },
-    { "name": "Colour", "settings": { "monochrome": false, "opacity": 0.35 } },
-    { "name": "Coarse", "settings": { "size": 3 } },
-    { "name": "Soft light", "settings": { "blendMode": "soft-light", "opacity": 0.7 } }
+    { "name": "Film", "title": "Night Reel", "settings": { "fps": 12, "opacity": 0.35 } },
+    { "name": "Colour", "title": "Warm Noise", "settings": { "monochrome": false, "opacity": 0.35 } },
+    { "name": "Coarse", "title": "Rough Cut", "settings": { "size": 3 } },
+    { "name": "Soft light", "title": "Soft Focus", "settings": { "blendMode": "soft-light", "opacity": 0.7 } }
   ],
   "settings": [
     { "name": "opacity", "type": "number", "default": 0.2, "min": 0, "max": 1, "step": 0.01, "description": "Strength of the grain. 0.1 is barely there, 0.4 is an old film." },

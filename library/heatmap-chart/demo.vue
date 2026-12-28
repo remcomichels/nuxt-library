@@ -3,7 +3,11 @@ import { computed, ref } from 'vue'
 import HeatmapChart from './HeatmapChart.vue'
 
 // Absent on the Preview tab, the live values on the Playground tab.
-defineProps<{ settings?: Record<string, unknown> }>()
+defineProps<{
+  settings?: Record<string, unknown>
+  /** The heading of a variant card. */
+  title?: string
+}>()
 
 const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 const hours = Array.from({ length: 15 }, (_, i) => `${i + 8}:00`)
@@ -29,7 +33,7 @@ const data = computed(() => {
 <template>
   <div class="sauna">
     <div class="head">
-      <p>Guests in the pier sauna</p>
+      <p>{{ title ?? 'Guests in the pier sauna' }}</p>
       <div class="seasons">
         <button v-for="(_, name) in seasons" :key="name" type="button" :aria-pressed="season === name" @click="season = name">{{ name }}</button>
       </div>

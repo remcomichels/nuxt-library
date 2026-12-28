@@ -3,7 +3,11 @@ import { computed, ref } from 'vue'
 import AreaChart from './AreaChart.vue'
 
 // Absent on the Preview tab, the live values on the Playground tab.
-defineProps<{ settings?: Record<string, unknown> }>()
+defineProps<{
+  settings?: Record<string, unknown>
+  /** The heading of a variant card. */
+  title?: string
+}>()
 
 // Skerrow is a made-up island. Megawatts, every half hour.
 const wave = (hour: number, high: number, length: number) => Math.cos((hour - high) / length * Math.PI * 2)
@@ -28,7 +32,7 @@ const power = (value: number) => `${value.toFixed(1)} MW`
 <template>
   <section class="demo">
     <header class="head">
-      <h3 class="title">A day of power on Skerrow, in MW</h3>
+      <h3 class="title">{{ title ?? 'A day of power on Skerrow, in MW' }}</h3>
       <div class="seasons" role="group" aria-label="Season">
         <button v-for="(_, name) in seasons" :key="name" type="button" :aria-pressed="season === name" @click="season = name">{{ name }}</button>
       </div>

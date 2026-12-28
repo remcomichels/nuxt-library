@@ -3,7 +3,11 @@ import { computed, ref } from 'vue'
 import FunnelChart from './FunnelChart.vue'
 
 // Absent on the Preview tab, the live values on the Playground tab.
-defineProps<{ settings?: Record<string, unknown> }>()
+defineProps<{
+  settings?: Record<string, unknown>
+  /** The heading of a variant card. */
+  title?: string
+}>()
 
 // A made-up night train. In the snow week more people board than paid: walk-ins on the platform.
 const seasons = [
@@ -19,7 +23,7 @@ const data = computed(() => names.map((label, i) => ({ label, value: seasons[sea
 <template>
   <div class="demo">
     <div class="top">
-      <p>The night train to Vessmark</p>
+      <p>{{ title ?? 'The night train to Vessmark' }}</p>
       <div class="choices">
         <button v-for="(item, i) in seasons" :key="item.name" type="button" :aria-pressed="season === i" @click="season = i">{{ item.name }}</button>
       </div>

@@ -3,7 +3,11 @@ import { computed, ref } from 'vue'
 import PieChart from './PieChart.vue'
 
 // Absent on the Preview tab, the live values on the Playground tab.
-defineProps<{ settings?: Record<string, unknown> }>()
+defineProps<{
+  settings?: Record<string, unknown>
+  /** The heading of a variant card. */
+  title?: string
+}>()
 
 // A made-up island that makes all of its own power, in GWh per season.
 const seasons = {
@@ -18,6 +22,7 @@ const data = computed(() => sources.map((label, i) => ({ label, value: seasons[s
 
 <template>
   <div class="island">
+    <p v-if="title" class="heading">{{ title }}</p>
     <div class="seasons" role="group" aria-label="Season">
       <button v-for="(_, name) in seasons" :key="name" type="button" :aria-pressed="season === name" @click="season = name">{{ name }}</button>
     </div>
@@ -26,6 +31,13 @@ const data = computed(() => sources.map((label, i) => ({ label, value: seasons[s
 </template>
 
 <style scoped>
+.heading {
+  margin: 0 0 16px;
+  font-size: 18px;
+  line-height: 1.3;
+  text-align: center;
+}
+
 .island {
   --remco-chart-1: #c98f12;
   --remco-chart-2: #3f8fe0;

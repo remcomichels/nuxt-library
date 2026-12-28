@@ -3,7 +3,11 @@ import { ref } from 'vue'
 import Globe from './Globe.vue'
 
 // Absent on the Preview tab, the live values on the Playground tab.
-defineProps<{ settings?: Record<string, unknown> }>()
+defineProps<{
+  settings?: Record<string, unknown>
+  /** The heading of a variant card. */
+  title?: string
+}>()
 
 const studios: { city: string, team: string, location: [number, number] }[] = [
   { city: 'Amsterdam', team: 'Design and strategy', location: [52.37, 4.9] },
@@ -28,8 +32,9 @@ const coordinates = ([latitude, longitude]: [number, number]) =>
     <section class="layout">
       <Globe ref="globe" class="globe" :markers="markers" :arcs="arcs" v-bind="settings" />
       <div class="caption">
-        <h3 class="title">Five studios, one long working day</h3>
-        <ul class="list">
+        <h3 class="title">{{ title ?? 'Five studios, one long working day' }}</h3>
+        <!-- A variant card has no room for the list. -->
+        <ul v-if="!title" class="list">
           <li v-for="studio in studios" :key="studio.city">
             <button type="button" class="studio" @click="globe?.turnTo(...studio.location)">
               <span class="city">{{ studio.city }}</span>

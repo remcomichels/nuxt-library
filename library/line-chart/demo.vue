@@ -3,7 +3,11 @@ import { ref } from 'vue'
 import LineChart from './LineChart.vue'
 
 // Absent on the Preview tab, the live values on the Playground tab.
-defineProps<{ settings?: Record<string, unknown> }>()
+defineProps<{
+  settings?: Record<string, unknown>
+  /** The heading of a variant card. */
+  title?: string
+}>()
 
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const seasons = [
@@ -16,7 +20,7 @@ const season = ref(1)
 <template>
   <div class="demo">
     <header>
-      <p>Nights booked <span>Fennmark Cabins</span></p>
+      <p>{{ title ?? 'Nights booked' }} <span>Fennmark Cabins</span></p>
       <div class="buttons">
         <button v-for="({ name }, i) in seasons" :key="name" type="button" :aria-pressed="season === i" @click="season = i">{{ name }}</button>
       </div>

@@ -9,10 +9,10 @@
   "slot": "",
   "usage": { "script": "const data = [\n  { month: 'Jan', result: -1200 },\n  { month: 'Feb', result: 450 },\n  { month: 'Mar', result: 1640 },\n]" },
   "variants": [
-    { "name": "Only the line", "settings": { "area": false } },
-    { "name": "Straight", "settings": { "curve": "straight" } },
-    { "name": "Steps", "settings": { "curve": "step" } },
-    { "name": "Clean", "settings": { "peaks": false, "grid": false } }
+    { "name": "Only the line", "title": "Løyra, just the waterline", "settings": { "area": false } },
+    { "name": "Straight", "title": "Løyra, sharp turns ahead", "settings": { "curve": "straight" } },
+    { "name": "Steps", "title": "Løyra, down the ladder", "settings": { "curve": "step" } },
+    { "name": "Clean", "title": "Løyra on a calm sea", "settings": { "peaks": false, "grid": false } }
   ],
   "settings": [
     { "name": "data", "type": "advanced", "bind": "data", "description": "One object per point. Use null for a missing value: the line then has a gap." },

@@ -3,7 +3,11 @@ import { computed, ref } from 'vue'
 import SankeyChart from './SankeyChart.vue'
 
 // Absent on the Preview tab, the live values on the Playground tab.
-defineProps<{ settings?: Record<string, unknown> }>()
+defineProps<{
+  settings?: Record<string, unknown>
+  /** The heading of a variant card. */
+  title?: string
+}>()
 
 const nodes = [
   { id: 'mist', label: 'Mist Terrace', color: '#7d9b8c' }, { id: 'river', label: 'River Garden', color: '#7d9b8c' }, { id: 'old', label: 'Old Grove', color: '#7d9b8c' },
@@ -28,7 +32,7 @@ const links = computed(() => pairs.map(([from, to], i) => ({ from, to, value: ye
 <template>
   <div class="tea">
     <header>
-      <p>From garden to cup, <span>kilos of leaf</span></p>
+      <p>{{ title ?? 'From garden to cup' }}, <span>kilos of leaf</span></p>
       <div>
         <button v-for="({ name }, i) in years" :key="name" type="button" :aria-pressed="year === i" @click="year = i">{{ name }}</button>
       </div>

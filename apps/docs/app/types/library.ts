@@ -17,6 +17,8 @@ export interface LibrarySetting {
 
 export interface LibraryVariant {
   name: string
+  /** The heading inside the example, so not every card says the same. */
+  title: string
   /** Only what differs from the defaults. */
   settings: LibraryValues
 }

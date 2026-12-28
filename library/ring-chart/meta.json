@@ -9,10 +9,10 @@
   "slot": "This week",
   "usage": { "script": "const data = [\n  { label: 'Orders', value: 184, max: 200 },\n  { label: 'Reviews', value: 58, max: 45 },\n  { label: 'New customers', value: 31, max: 60 },\n]" },
   "variants": [
-    { "name": "Thin", "settings": { "thickness": 6, "gap": 14 } },
-    { "name": "Thick", "settings": { "thickness": 36, "gap": 2 } },
-    { "name": "Percentages", "settings": { "names": "percent" } },
-    { "name": "No track", "settings": { "track": 0, "names": "none" } }
+    { "name": "Thin", "title": "Light steps", "settings": { "thickness": 6, "gap": 14 } },
+    { "name": "Thick", "title": "Heavy boots", "settings": { "thickness": 36, "gap": 2 } },
+    { "name": "Percentages", "title": "Are we there yet?", "settings": { "names": "percent" } },
+    { "name": "No track", "title": "Off the beaten track", "settings": { "track": 0, "names": "none" } }
   ],
   "settings": [
     { "name": "data", "type": "advanced", "bind": "data", "description": "One object per ring, from the outside in: a label, a value, a max (the goal) and if you like a color. Use null for a missing value." },

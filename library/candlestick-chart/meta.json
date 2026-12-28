@@ -9,10 +9,10 @@
   "slot": "",
   "usage": { "script": "const data = [\n  { date: '3 Mar', open: 24.1, high: 25.6, low: 23.8, close: 25.2, volume: 310 },\n  { date: '4 Mar', open: 25.2, high: 25.9, low: 24.3, close: 24.6, volume: 280 },\n  { date: '5 Mar', open: 24.6, high: 27.1, low: 24.4, close: 26.8, volume: 460 },\n]" },
   "variants": [
-    { "name": "Big cross", "settings": { "cursor": "cross" } },
-    { "name": "Hollow falling", "settings": { "hollow": "falling" } },
-    { "name": "Only prices", "settings": { "volume": false, "lastPrice": false } },
-    { "name": "Clean", "settings": { "volume": false, "grid": false, "legend": false } }
+    { "name": "Big cross", "title": "Spot the price, euros per kilo", "settings": { "cursor": "cross" } },
+    { "name": "Hollow falling", "title": "Falling for berries, euros per kilo", "settings": { "hollow": "falling" } },
+    { "name": "Only prices", "title": "Just the berries, euros per kilo", "settings": { "volume": false, "lastPrice": false } },
+    { "name": "Clean", "title": "Freshly picked, euros per kilo", "settings": { "volume": false, "grid": false, "legend": false } }
   ],
   "settings": [
     { "name": "data", "type": "advanced", "bind": "data", "description": "One object per period, with open, high, low and close, and volume if you have it. Use null for a missing period: it stays empty." },

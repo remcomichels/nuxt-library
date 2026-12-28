@@ -2,7 +2,11 @@
 import StaggerReveal from './StaggerReveal.vue'
 
 // Absent on the Preview tab, the live values on the Playground tab.
-defineProps<{ settings?: Record<string, unknown> }>()
+defineProps<{
+  settings?: Record<string, unknown>
+  /** The heading of a variant card. */
+  title?: string
+}>()
 
 const pieces = [
   { time: '21:00', title: 'Glass, slowly', by: 'Ines Marrow, prepared piano', wave: [1, 2, 5, 9, 6, 4, 3, 2, 2, 1, 1, 1] },
@@ -18,7 +22,8 @@ const pieces = [
   <div class="programme">
     <StaggerReveal class="opening" :stagger="0.14" v-bind="settings">
       <p class="small">Saturday 14 March, Zuiderkerk</p>
-      <h2>A night of <em>quiet</em> music</h2>
+      <h2 v-if="title">{{ title }}</h2>
+      <h2 v-else>A night of <em>quiet</em> music</h2>
       <p class="intro">
         Six pieces, one long evening. Bring a blanket, take off your shoes and
         stay for as long as you like. The doors stay open until the birds start.

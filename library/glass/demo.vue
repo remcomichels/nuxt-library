@@ -3,7 +3,11 @@ import { ref, useId } from 'vue'
 import Glass from './Glass.vue'
 
 // Absent on the Preview tab, the live values on the Playground tab.
-defineProps<{ settings?: Record<string, unknown> }>()
+defineProps<{
+  settings?: Record<string, unknown>
+  /** The heading of a variant card. */
+  title?: string
+}>()
 
 const id = useId()
 const playing = ref(false)
@@ -116,7 +120,7 @@ function nudge(event: KeyboardEvent): void {
         <path d="M0 50q8 -6 16 0t16 0t16 0t16 0" fill="none" stroke="#7fd6cf" stroke-width="3" />
       </svg>
       <div class="song">
-        <p class="title">Slow Ferry</p>
+        <p class="title">{{ title ?? 'Slow Ferry' }}</p>
         <p class="artist">Marisol Quartet</p>
         <div class="track"><div class="played" :class="{ playing }" /></div>
       </div>

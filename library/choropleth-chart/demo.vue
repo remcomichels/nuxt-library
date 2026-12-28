@@ -3,7 +3,11 @@ import { computed, ref } from 'vue'
 import ChoroplethChart from './ChoroplethChart.vue'
 
 // Absent on the Preview tab, the live values on the Playground tab.
-defineProps<{ settings?: Record<string, unknown> }>()
+defineProps<{
+  settings?: Record<string, unknown>
+  /** The heading of a variant card. */
+  title?: string
+}>()
 
 // Made-up numbers for a museum that doesn't exist: postcards received and sent back.
 const POSTCARDS = `USA 742 310,CAN 415 520,MEX 268 140,GTM 60 30,CUB 95 210,CRI 130 90,PAN 72 44,DOM 58 66,COL 190 240,VEN 84 60,ECU 110 95,PER 236 180,BOL 48 92,BRA 512 390,
@@ -22,7 +26,7 @@ const data = computed(() => POSTCARDS.split(',').map((row) => {
 <template>
   <div class="postcards">
     <header>
-      <p>Postcards at the Museum of Slow Mail</p>
+      <p>{{ title ?? 'Postcards at the Museum of Slow Mail' }}</p>
       <div class="choice">
         <button type="button" :aria-pressed="received" @click="received = true">Received</button>
         <button type="button" :aria-pressed="!received" @click="received = false">Sent back</button>

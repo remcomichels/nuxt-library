@@ -3,7 +3,11 @@ import { ref } from 'vue'
 import Grain from './Grain.vue'
 
 // Absent on the Preview tab, the live values on the Playground tab.
-defineProps<{ settings?: Record<string, unknown> }>()
+defineProps<{
+  settings?: Record<string, unknown>
+  /** The heading of a variant card. */
+  title?: string
+}>()
 
 const split = ref(50)
 </script>
@@ -17,8 +21,9 @@ const split = ref(50)
     <div class="art clean" aria-hidden="true" />
 
     <div class="caption">
-      <h3 class="title">Slow<br>Sun</h3>
-      <p class="info">Light works by Ilse&nbsp;Verhoeven<br>Hall 4, until 8 June</p>
+      <h3 class="title">{{ title ?? 'Slow Sun' }}</h3>
+      <!-- A variant card has no room for this. -->
+      <p v-if="!title" class="info">Light works by Ilse&nbsp;Verhoeven<br>Hall 4, until 8 June</p>
     </div>
 
     <span class="tag tag-left" aria-hidden="true">Clean</span>
@@ -63,6 +68,8 @@ const split = ref(50)
 }
 
 .title {
+  /* One word per line. */
+  width: min-content;
   margin: 0;
   font-size: clamp(46px, 10vw, 96px);
   font-weight: 600;

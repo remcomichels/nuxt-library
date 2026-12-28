@@ -9,10 +9,10 @@
   "slot": "",
   "usage": { "script": "const links = [\n  { from: 'Website', to: 'Trial', value: 320 },\n  { from: 'Friends', to: 'Trial', value: 180 },\n  { from: 'Trial', to: 'Customer', value: 290 },\n  { from: 'Trial', to: 'Left', value: 210 },\n]" },
   "variants": [
-    { "name": "Colour of the start", "settings": { "bandColor": "source" } },
-    { "name": "Colour of the end", "settings": { "bandColor": "target" } },
-    { "name": "Straight bands", "settings": { "bend": 0 } },
-    { "name": "Thick blocks", "settings": { "nodeWidth": 28, "gap": 30 } }
+    { "name": "Colour of the start", "title": "Where every leaf began", "settings": { "bandColor": "source" } },
+    { "name": "Colour of the end", "title": "What ends up in your cup", "settings": { "bandColor": "target" } },
+    { "name": "Straight bands", "title": "The short way to the cup", "settings": { "bend": 0 } },
+    { "name": "Thick blocks", "title": "Big pots of tea", "settings": { "nodeWidth": 28, "gap": 30 } }
   ],
   "settings": [
     { "name": "links", "type": "advanced", "bind": "links", "description": "One object per flow: from, to and value. Flows without a value above zero are not drawn." },

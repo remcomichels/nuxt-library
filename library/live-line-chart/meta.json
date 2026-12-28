@@ -9,10 +9,10 @@
   "slot": "",
   "usage": { "script": "const value = ref(20)\n\n// Replace this with your own numbers, for example from a WebSocket.\nlet timer: ReturnType<typeof setInterval> | undefined\nonMounted(() => {\n  timer = setInterval(() => { value.value += Math.random() * 4 - 2 }, 800)\n})\nonBeforeUnmount(() => clearInterval(timer))" },
   "variants": [
-    { "name": "Straight", "settings": { "curve": "straight" } },
-    { "name": "Steps", "settings": { "curve": "step" } },
-    { "name": "Last 15 seconds", "settings": { "seconds": 15 } },
-    { "name": "Clean", "settings": { "grid": false, "height": 180 } }
+    { "name": "Straight", "title": "Wind at Sharp Rock", "settings": { "curve": "straight" } },
+    { "name": "Steps", "title": "Wind at Stair Point", "settings": { "curve": "step" } },
+    { "name": "Last 15 seconds", "title": "Wind this very moment", "settings": { "seconds": 15 } },
+    { "name": "Clean", "title": "Wind in Quiet Bay", "settings": { "grid": false, "height": 180 } }
   ],
   "settings": [
     { "name": "value", "type": "advanced", "bind": "value", "description": "The newest number. Every change adds a point to the line. Use null when there is no value: the line then has a gap." },

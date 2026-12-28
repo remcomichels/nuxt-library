@@ -35,6 +35,7 @@ export function validateItem(root, name) {
     if (!existsSync(join(root, sharedFile(root, helper)))) problems.push(`shared helper ${helper} does not exist`)
   }
   if (!existsSync(join(dir, 'demo.vue'))) problems.push('demo.vue is missing')
+  else if (meta.variants?.length && !readFileSync(join(dir, 'demo.vue'), 'utf8').includes('title?: string')) problems.push('demo.vue does not show the title of a variant')
 
   for (const setting of settings) {
     if (!setting.description?.trim()) problems.push(`the description of setting ${setting.name} is empty`)
@@ -45,8 +46,11 @@ export function validateItem(root, name) {
     }
   }
 
+  const titles = new Set()
   for (const variant of meta.variants ?? []) {
     if (!variant.name?.trim()) problems.push('there is a variant without a name')
+    if (!variant.title?.trim() || titles.has(variant.title)) problems.push(`variant ${variant.name} needs a title of its own`)
+    titles.add(variant.title)
     for (const [key, value] of Object.entries(variant.settings ?? {})) {
       const setting = settings.find(({ name: known }) => known === key)
       if (!setting) problems.push(`variant ${variant.name} uses ${key}, which is not a setting`)

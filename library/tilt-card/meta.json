@@ -8,10 +8,10 @@
   "shared": ["useRaf", "useReducedMotion"],
   "slot": "Your card",
   "variants": [
-    { "name": "Strong", "settings": { "max": 26, "glare": 0.5 } },
-    { "name": "Subtle", "settings": { "max": 5, "glare": 0, "scale": 1 } },
-    { "name": "Close by", "settings": { "perspective": 400, "scale": 1.08 } },
-    { "name": "Slow", "settings": { "smoothing": 1.2 } }
+    { "name": "Strong", "title": "High Tide", "settings": { "max": 26, "glare": 0.5 } },
+    { "name": "Subtle", "title": "Still Water", "settings": { "max": 5, "glare": 0, "scale": 1 } },
+    { "name": "Close by", "title": "Front Row", "settings": { "perspective": 400, "scale": 1.08 } },
+    { "name": "Slow", "title": "Slow Swell", "settings": { "smoothing": 1.2 } }
   ],
   "settings": [
     { "name": "max", "type": "number", "default": 12, "min": 0, "max": 30, "step": 1, "description": "How many degrees the card leans when the pointer is at its edge." },

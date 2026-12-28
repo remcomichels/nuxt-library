@@ -3,7 +3,11 @@ import { computed, ref } from 'vue'
 import CandlestickChart from './CandlestickChart.vue'
 
 // Absent on the Preview tab, the live values on the Playground tab.
-defineProps<{ settings?: Record<string, unknown> }>()
+defineProps<{
+  settings?: Record<string, unknown>
+  /** The heading of a variant card. */
+  title?: string
+}>()
 
 // A made-up berry auction, from 1 August to 21 September.
 const berries = [
@@ -42,7 +46,7 @@ const data = computed(() => {
 <template>
   <div class="auction">
     <div class="head">
-      <p>Harvest auction, euros per kilo</p>
+      <p>{{ title ?? 'Harvest auction, euros per kilo' }}</p>
       <div class="berries" role="group" aria-label="Berry">
         <button v-for="(berry, i) in berries" :key="berry.name" type="button" :aria-pressed="chosen === i" @click="chosen = i">{{ berry.name }}</button>
       </div>

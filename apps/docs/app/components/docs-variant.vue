@@ -2,7 +2,7 @@
   <li ref="card" class="docs-variant">
     <div class="docs-variant-stage">
       <!-- Waits until the card is near: a page full of live examples would load slowly. -->
-      <div v-if="near" class="docs-demo"><component :is="item.demo" :key="plays" :settings="variant.settings" /></div>
+      <div v-if="near" class="docs-demo"><component :is="item.demo" :key="plays" :settings="variant.settings" :title="variant.title" /></div>
     </div>
     <div class="docs-variant-bar">
       <h3>{{ variant.name }}</h3>

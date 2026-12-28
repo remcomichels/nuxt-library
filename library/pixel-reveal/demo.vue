@@ -3,7 +3,11 @@ import { ref } from 'vue'
 import PixelReveal from './PixelReveal.vue'
 
 // Absent on the Preview tab, the live values on the Playground tab.
-defineProps<{ settings?: Record<string, unknown> }>()
+defineProps<{
+  settings?: Record<string, unknown>
+  /** The heading of a variant card. */
+  title?: string
+}>()
 
 const svg = (width: number, height: number, content: string) =>
   `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${content}</svg>`)}`
@@ -111,7 +115,7 @@ function replay(): void {
 
 <template>
   <div class="demo">
-    <figure v-for="picture in pictures" :key="picture.title">
+    <figure v-for="(picture, index) in pictures" :key="picture.title">
       <PixelReveal
         ref="reveals"
         class="demo__image"
@@ -123,7 +127,7 @@ function replay(): void {
         :width="picture.width"
         :height="picture.height"
       />
-      <figcaption>{{ picture.title }}</figcaption>
+      <figcaption>{{ index === 0 && title ? title : picture.title }}</figcaption>
     </figure>
     <div class="demo__bar">
       <button type="button" @click="replay">

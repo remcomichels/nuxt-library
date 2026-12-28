@@ -2,13 +2,18 @@
 import LetterReveal from './LetterReveal.vue'
 
 // Absent on the Preview tab, the live values on the Playground tab.
-defineProps<{ settings?: Record<string, unknown> }>()
+defineProps<{
+  settings?: Record<string, unknown>
+  /** The heading of a variant card. */
+  title?: string
+}>()
 </script>
 
 <template>
   <div class="demo">
     <LetterReveal class="statement" v-bind="settings">
-      Quiet type, <em>slowly</em> coming into focus
+      <template v-if="title">{{ title }}</template>
+      <template v-else>Quiet type, <em>slowly</em> coming into focus</template>
     </LetterReveal>
     <LetterReveal class="note" v-bind="settings" tag="p">
       Each letter arrives just after the last, like a lens finding its subject.

@@ -2,14 +2,18 @@
 import BlinkingSquares from './BlinkingSquares.vue'
 
 // Absent on the Preview tab, the live values on the Playground tab.
-defineProps<{ settings?: Record<string, unknown> }>()
+defineProps<{
+  settings?: Record<string, unknown>
+  /** The heading of a variant card. */
+  title?: string
+}>()
 </script>
 
 <template>
   <BlinkingSquares class="hero" v-bind="settings">
     <div class="content">
       <p class="brand">Northline</p>
-      <h2 class="title">Someone is always up.</h2>
+      <h2 class="title">{{ title ?? 'Someone is always up.' }}</h2>
       <p class="text">We keep the power on in 1.4 million homes, for the bakers, the nurses and the new parents.</p>
       <a class="link" href="#tonight">See the city tonight</a>
     </div>

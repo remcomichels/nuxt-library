@@ -3,7 +3,11 @@ import { computed, ref } from 'vue'
 import RadarChart from './RadarChart.vue'
 
 // Absent on the Preview tab, the live values on the Playground tab.
-defineProps<{ settings?: Record<string, unknown> }>()
+defineProps<{
+  settings?: Record<string, unknown>
+  /** The heading of a variant card. */
+  title?: string
+}>()
 
 const tastes = ['Sweetness', 'Acidity', 'Fruit', 'Floral', 'Body', 'Roast', 'Aftertaste']
 const house = [58, 42, 34, 26, 66, 60, 52]
@@ -19,6 +23,7 @@ const series = computed(() => [{ key: 'roast', label: roasts[chosen.value]!.name
 
 <template>
   <div class="tasting">
+    <p v-if="title" class="heading">{{ title }}</p>
     <div class="choices" role="group" aria-label="Choose a roast">
       <button v-for="(roast, i) in roasts" :key="roast.name" type="button" :aria-pressed="chosen === i" @click="chosen = i">{{ roast.name }}</button>
     </div>
@@ -27,6 +32,12 @@ const series = computed(() => [{ key: 'roast', label: roasts[chosen.value]!.name
 </template>
 
 <style scoped>
+.heading {
+  margin: 0 0 16px;
+  font-size: 18px;
+  line-height: 1.3;
+}
+
 .tasting {
   --remco-chart-1: #d9822b;
   --remco-chart-2: #8a74e8;

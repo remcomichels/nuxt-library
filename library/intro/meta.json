@@ -8,9 +8,9 @@
   "shared": [],
   "slot": "Your logo",
   "variants": [
-    { "name": "Down", "settings": { "direction": "down" } },
-    { "name": "To the right", "settings": { "direction": "right" } },
-    { "name": "To the left", "settings": { "direction": "left" } }
+    { "name": "Down", "title": "Houses under the hill", "settings": { "direction": "down" } },
+    { "name": "To the right", "title": "Houses facing east", "settings": { "direction": "right" } },
+    { "name": "To the left", "title": "Houses facing west", "settings": { "direction": "left" } }
   ],
   "settings": [
     { "name": "delay", "type": "number", "default": 0.3, "min": 0, "max": 3, "step": 0.1, "description": "How long the cover stays still before it moves, in seconds." },

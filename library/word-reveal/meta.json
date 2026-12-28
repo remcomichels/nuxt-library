@@ -8,10 +8,10 @@
   "shared": ["useReducedMotion", "whenReached"],
   "slot": "Good work takes its time",
   "variants": [
-    { "name": "Straight up", "settings": { "rotate": 0, "offset": 60 } },
-    { "name": "Swing", "settings": { "rotate": -25, "offset": 40 } },
-    { "name": "From above", "settings": { "rotate": 0, "offset": -60 } },
-    { "name": "All at once", "settings": { "stagger": 0 } }
+    { "name": "Straight up", "title": "Every word stands up straight", "settings": { "rotate": 0, "offset": 60 } },
+    { "name": "Swing", "title": "Words that swing into place", "settings": { "rotate": -25, "offset": 40 } },
+    { "name": "From above", "title": "It is raining words today", "settings": { "rotate": 0, "offset": -60 } },
+    { "name": "All at once", "title": "Ready, steady, all together now", "settings": { "stagger": 0 } }
   ],
   "settings": [
     { "name": "tag", "type": "choice", "default": "p", "options": ["h1", "h2", "h3", "p", "span"], "description": "The HTML element around the text. Choose the heading level that fits your page." },

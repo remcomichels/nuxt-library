@@ -8,10 +8,10 @@
   "shared": ["useRaf", "useReducedMotion", "whenReached"],
   "slot": "",
   "variants": [
-    { "name": "Fine", "settings": { "gap": 2, "size": 1.4 } },
-    { "name": "Coarse", "settings": { "gap": 8, "size": 7 } },
-    { "name": "Tiny dots", "settings": { "gap": 5, "size": 1.5 } },
-    { "name": "From far away", "settings": { "scatter": 400, "duration": 4 } }
+    { "name": "Fine", "title": "Silk jellyfish", "settings": { "gap": 2, "size": 1.4 } },
+    { "name": "Coarse", "title": "Pebble jellyfish", "settings": { "gap": 8, "size": 7 } },
+    { "name": "Tiny dots", "title": "Ghost jellyfish", "settings": { "gap": 5, "size": 1.5 } },
+    { "name": "From far away", "title": "Faraway jellyfish", "settings": { "scatter": 400, "duration": 4 } }
   ],
   "settings": [
     { "name": "src", "type": "text", "example": "/photo.jpg", "description": "Address of the image. When it changes, the particles fly away and come back as the new image." },

@@ -9,10 +9,10 @@
   "slot": "",
   "usage": { "script": "const data = [\n  { label: 'Visited', value: 8200 },\n  { label: 'Added to cart', value: 3100 },\n  { label: 'Ordered', value: 1240 },\n]" },
   "variants": [
-    { "name": "Flat side", "settings": { "shape": "flat" } },
-    { "name": "Blocks", "settings": { "flow": 0, "gap": 6 } },
-    { "name": "Flat blocks", "settings": { "shape": "flat", "flow": 0, "gap": 6 } },
-    { "name": "Loose steps", "settings": { "flow": 30, "gap": 16 } }
+    { "name": "Flat side", "title": "The night train, window side", "settings": { "shape": "flat" } },
+    { "name": "Blocks", "title": "Boarding, carriage by carriage", "settings": { "flow": 0, "gap": 6 } },
+    { "name": "Flat blocks", "title": "Suitcases for Vessmark", "settings": { "shape": "flat", "flow": 0, "gap": 6 } },
+    { "name": "Loose steps", "title": "Mind the gap", "settings": { "flow": 30, "gap": 16 } }
   ],
   "settings": [
     { "name": "data", "type": "advanced", "bind": "data", "description": "The steps in order: a label and a value. Use null when a number is missing: that step then stays empty." },

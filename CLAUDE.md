@@ -29,8 +29,8 @@ another item or `apps/docs`. `npm run check` enforces this.
 - `meta.json`: texts, settings, CSS variables and dependencies. The docs page, playground and menu
   are generated from it. Give a setting an `example` when the component is useless without it, so the
   usage code works when pasted, and a `usage` (`script`, `after`) when the tag alone is not enough. `bind` shows a setting as `:data="data"`, a variable
-  from that script. `variants` (`name`, `settings`) are other looks of the same item, shown as live cards below
-  the example. Only add one that clearly looks different at about 340px wide. Write plain English in short sentences.
+  from that script. `variants` (`name`, `title`, `settings`) are other looks of the same item, shown as live cards below
+  the example. `title` goes to `demo.vue`, which shows it instead of its own heading. Only add one that clearly looks different at about 340px wide. Write plain English in short sentences.
 
 Rules:
 

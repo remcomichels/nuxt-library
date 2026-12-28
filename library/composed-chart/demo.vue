@@ -3,7 +3,11 @@ import { computed, ref } from 'vue'
 import ComposedChart from './ComposedChart.vue'
 
 // Absent on the Preview tab, the live values on the Playground tab.
-const props = defineProps<{ settings?: Record<string, unknown> }>()
+const props = defineProps<{
+  settings?: Record<string, unknown>
+  /** The heading of a variant card. */
+  title?: string
+}>()
 
 // Loaves per day in three shops of a made-up bakery. Weekends are busy, except at the station.
 const shops = [
@@ -44,7 +48,7 @@ const target = computed(() => typeof props.settings?.target === 'number' ? props
 <template>
   <div class="demo">
     <div class="top">
-      <p>Loaves per day</p>
+      <p>{{ title ?? 'Loaves per day' }}</p>
       <div class="shops">
         <button v-for="(item, i) in shops" :key="item.name" type="button" :aria-pressed="chosen === i" @click="chosen = i">{{ item.name }}</button>
       </div>

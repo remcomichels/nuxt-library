@@ -134,14 +134,22 @@ test('a required prop without an example, so the documented code would not work'
   assert.equal(problems(), '')
 })
 test('a variant uses settings that exist, with values the playground can show', () => {
-  meta.variants = [{ name: 'Fast', settings: { speed: 80 } }]
-  assert.equal(problems(), '')
-  meta.variants = [{ name: ' ', settings: { speed: 80 } }]
+  const demo = { 'marquee/demo.vue': '<script setup>defineProps<{ title?: string }>()</script>' }
+  meta.variants = [{ name: 'Fast', title: 'One', settings: { speed: 80 } }]
+  assert.equal(problems(demo), '')
+  meta.variants = [{ name: ' ', title: 'One', settings: { speed: 80 } }]
   assert.match(problems(), /variant without a name/)
-  meta.variants = [{ name: 'Odd', settings: { colour: 'red' } }]
+  meta.variants = [{ name: 'Odd', title: 'One', settings: { colour: 'red' } }]
   assert.match(problems(), /variant Odd.*colour/)
-  meta.variants = [{ name: 'Wild', settings: { speed: 900 } }]
+  meta.variants = [{ name: 'Wild', title: 'One', settings: { speed: 900 } }]
   assert.match(problems(), /variant Wild.*speed/)
-  meta.variants = [{ name: 'Same', settings: { speed: 20 } }]
+  meta.variants = [{ name: 'Same', title: 'One', settings: { speed: 20 } }]
   assert.match(problems(), /variant Same.*default/)
+})
+test('every variant has its own title, and the demo shows it', () => {
+  meta.variants = [{ name: 'Fast', title: 'Hurry up', settings: { speed: 80 } }, { name: 'Slow', title: 'Hurry up', settings: { speed: 5 } }]
+  assert.match(problems(), /variant Slow.*title/)
+  assert.match(problems(), /demo\.vue.*title/)
+  delete meta.variants[1].title
+  assert.match(problems(), /variant Slow.*title/)
 })

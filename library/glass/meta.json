@@ -8,10 +8,10 @@
   "shared": ["useRaf", "useReducedMotion"],
   "slot": "<p style=\"margin: 0; padding: 32px; color: #fff\">Your content</p>",
   "variants": [
-    { "name": "Frosted", "settings": { "blur": 16, "bend": 20 } },
-    { "name": "Clear", "settings": { "blur": 0, "tint": 0 } },
-    { "name": "Strong lens", "settings": { "blur": 0, "bend": 110, "depth": 60 } },
-    { "name": "Square", "settings": { "radius": 6, "blur": 8 } }
+    { "name": "Frosted", "title": "First Frost", "settings": { "blur": 16, "bend": 20 } },
+    { "name": "Clear", "title": "Nothing to Hide", "settings": { "blur": 0, "tint": 0 } },
+    { "name": "Strong lens", "title": "Fisheye", "settings": { "blur": 0, "bend": 110, "depth": 60 } },
+    { "name": "Square", "title": "Four Corners", "settings": { "radius": 6, "blur": 8 } }
   ],
   "settings": [
     { "name": "blur", "type": "number", "default": 1, "min": 0, "max": 30, "step": 0.5, "description": "Blur behind the glass in pixels. Low is clear glass. Browsers that can't bend get 10 pixels more." },

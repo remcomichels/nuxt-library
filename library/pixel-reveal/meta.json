@@ -8,10 +8,10 @@
   "shared": ["useRaf", "useReducedMotion", "whenReached"],
   "slot": "",
   "variants": [
-    { "name": "Small pixels", "settings": { "size": 8 } },
-    { "name": "Sweep", "settings": { "pattern": "sweep" } },
-    { "name": "From the middle", "settings": { "pattern": "center" } },
-    { "name": "Sharpen", "settings": { "pattern": "sharpen", "size": 100 } }
+    { "name": "Small pixels", "title": "Grains of sunset", "settings": { "size": 8 } },
+    { "name": "Sweep", "title": "Tide coming in", "settings": { "pattern": "sweep" } },
+    { "name": "From the middle", "title": "Sun first", "settings": { "pattern": "center" } },
+    { "name": "Sharpen", "title": "Glasses on", "settings": { "pattern": "sharpen", "size": 100 } }
   ],
   "settings": [
     { "name": "src", "type": "text", "default": "", "example": "/photo.jpg", "description": "Address of the image. Required. When it changes, the new image is revealed too." },

@@ -8,10 +8,10 @@
   "shared": ["useRaf", "useReducedMotion"],
   "slot": "",
   "variants": [
-    { "name": "Ocean", "settings": { "color": "#8fd3ff", "markerColor": "#ffffff", "glowColor": "#1d4e89" } },
-    { "name": "Fine dots", "settings": { "dots": 50000, "brightness": 1.2 } },
-    { "name": "Coarse dots", "settings": { "dots": 6000 } },
-    { "name": "Light", "settings": { "dark": 0, "color": "#ffffff", "glowColor": "#ffffff" } }
+    { "name": "Ocean", "title": "Mostly water, five studios", "settings": { "color": "#8fd3ff", "markerColor": "#ffffff", "glowColor": "#1d4e89" } },
+    { "name": "Fine dots", "title": "The world in fine print", "settings": { "dots": 50000, "brightness": 1.2 } },
+    { "name": "Coarse dots", "title": "The world in short", "settings": { "dots": 6000 } },
+    { "name": "Light", "title": "Always daylight somewhere", "settings": { "dark": 0, "color": "#ffffff", "glowColor": "#ffffff" } }
   ],
   "settings": [
     { "name": "markers", "type": "advanced", "description": "List of places, such as { location: [52.37, 4.9], label: 'Amsterdam', size: 0.05, color: '#ff5b2e' }. A location is latitude, then longitude. Only location is needed." },

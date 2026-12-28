@@ -9,8 +9,8 @@
   "slot": "",
   "usage": { "script": "const data = [\n  { name: 'Alba', price: 12, score: 81 },\n  { name: 'Corvo', price: 19, score: 88 },\n  { name: 'Lume', price: 27, score: 86 },\n  { name: 'Selva', price: 34, score: 93 },\n]" },
   "variants": [
-    { "name": "Clean", "settings": { "grid": false, "legend": false } },
-    { "name": "Low", "settings": { "height": 240, "legend": false } }
+    { "name": "Clean", "title": "Clear water", "settings": { "grid": false, "legend": false } },
+    { "name": "Low", "title": "Skimming the surface", "settings": { "height": 240, "legend": false } }
   ],
   "settings": [
     { "name": "data", "type": "advanced", "bind": "data", "description": "One object per dot. A dot needs a number for both axes: without one of them it is left out." },

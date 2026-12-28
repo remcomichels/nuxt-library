@@ -2,7 +2,11 @@
 import TiltCard from './TiltCard.vue'
 
 // Absent on the Preview tab, the live values on the Playground tab.
-defineProps<{ settings?: Record<string, unknown> }>()
+defineProps<{
+  settings?: Record<string, unknown>
+  /** The heading of a variant card. */
+  title?: string
+}>()
 </script>
 
 <template>
@@ -12,7 +16,7 @@ defineProps<{ settings?: Record<string, unknown> }>()
         <div class="sea" />
         <div class="sun" />
         <p class="date">14 August<br>Zandvoort</p>
-        <h3 class="title">Low Tide</h3>
+        <h3 class="title">{{ title ?? 'Low Tide' }}</h3>
         <a class="link" href="#tickets">Get tickets</a>
       </article>
     </TiltCard>

@@ -9,10 +9,10 @@
   "slot": "",
   "usage": { "script": "const data = [\n  { label: 'Direct', value: 4200 },\n  { label: 'Search', value: 3100 },\n  { label: 'Social', value: 1700 },\n]" },
   "variants": [
-    { "name": "Full pie", "settings": { "hole": 0, "radius": 0 } },
-    { "name": "Thin ring", "settings": { "hole": 88 } },
-    { "name": "Rounded", "settings": { "hole": 50, "radius": 16 } },
-    { "name": "Without names", "settings": { "labels": "none" } }
+    { "name": "Full pie", "title": "The whole pie", "settings": { "hole": 0, "radius": 0 } },
+    { "name": "Thin ring", "title": "Power around the island", "settings": { "hole": 88 } },
+    { "name": "Rounded", "title": "Soft power", "settings": { "hole": 50, "radius": 16 } },
+    { "name": "Without names", "title": "Guess the source", "settings": { "labels": "none" } }
   ],
   "settings": [
     { "name": "data", "type": "advanced", "bind": "data", "description": "One object per part: a label, a value, and if you like a color. Zero, missing and negative values are left out of the drawing, but stay in the table." },

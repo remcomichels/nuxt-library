@@ -3,7 +3,11 @@ import { computed, ref } from 'vue'
 import ProfitLossChart from './ProfitLossChart.vue'
 
 // Absent on the Preview tab, the live values on the Playground tab.
-defineProps<{ settings?: Record<string, unknown> }>()
+defineProps<{
+  settings?: Record<string, unknown>
+  /** The heading of a variant card. */
+  title?: string
+}>()
 
 // A made-up sauna on a raft. Warm in winter, quiet in summer.
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
@@ -25,7 +29,7 @@ const total = computed(() => {
   <section class="sauna">
     <header>
       <div>
-        <p class="name">Løyra, a sauna on a raft</p>
+        <p class="name">{{ title ?? 'Løyra, a sauna on a raft' }}</p>
         <p class="total">{{ total }}</p>
       </div>
       <div class="years" role="group" aria-label="Year">

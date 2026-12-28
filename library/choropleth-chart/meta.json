@@ -9,10 +9,10 @@
   "slot": "",
   "usage": { "script": "const data = [\n  { country: 'NLD', value: 960 },\n  { country: 'JPN', value: 720 },\n  { country: 'USA', value: 540 },\n  { country: 'BRA', value: 310 },\n]" },
   "variants": [
-    { "name": "Europe", "settings": { "region": "europe" } },
-    { "name": "Asia", "settings": { "region": "asia" } },
-    { "name": "Africa", "settings": { "region": "africa" } },
-    { "name": "South America", "settings": { "region": "south-america" } }
+    { "name": "Europe", "title": "Postcards across Europe", "settings": { "region": "europe" } },
+    { "name": "Asia", "title": "Letters along the silk road", "settings": { "region": "asia" } },
+    { "name": "Africa", "title": "Stamps from all over Africa", "settings": { "region": "africa" } },
+    { "name": "South America", "title": "Mail over the Andes", "settings": { "region": "south-america" } }
   ],
   "settings": [
     { "name": "data", "type": "advanced", "bind": "data", "description": "One object per country: its three-letter code (ISO 3166 alpha-3) and its value. Use null for a missing value. Add a label to show another name, such as one in your own language." },

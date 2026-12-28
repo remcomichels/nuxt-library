@@ -3,7 +3,11 @@ import { ref } from 'vue'
 import GaugeChart from './GaugeChart.vue'
 
 // Absent on the Preview tab, the live values on the Playground tab.
-defineProps<{ settings?: Record<string, unknown> }>()
+defineProps<{
+  settings?: Record<string, unknown>
+  /** The heading of a variant card. */
+  title?: string
+}>()
 
 const moments = [{ name: '06:00', wind: 9 }, { name: '14:00', wind: 23 }, { name: '22:00', wind: 41 }]
 const now = ref(1)
@@ -17,8 +21,8 @@ const zones = [
 <template>
   <div class="demo">
     <GaugeChart
-      :value="moments[now]!.wind" :max="50" :zones :target="34" target-label="Ferry stops" label="Wind at Skarholm pier"
-      caption="Skarholm pier" :format="value => `${value} kn`" v-bind="settings"
+      :value="moments[now]!.wind" :max="50" :zones :target="34" target-label="Ferry stops" :label="`Wind at ${title ?? 'Skarholm pier'}`"
+      :caption="title ?? 'Skarholm pier'" :format="value => `${value} kn`" v-bind="settings"
     />
     <div class="moments" role="group" aria-label="Time of day">
       <button v-for="(moment, i) in moments" :key="moment.name" type="button" :aria-pressed="now === i" @click="now = i">{{ moment.name }}</button>

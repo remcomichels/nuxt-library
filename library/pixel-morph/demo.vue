@@ -3,7 +3,11 @@ import { ref, watch } from 'vue'
 import PixelMorph from './PixelMorph.vue'
 
 // Absent on the Preview tab, the live values on the Playground tab.
-const props = defineProps<{ settings?: Record<string, unknown> }>()
+const props = defineProps<{
+  settings?: Record<string, unknown>
+  /** The heading of a variant card. */
+  title?: string
+}>()
 
 // Three drawn pictures, so the demo needs no image files.
 let seed = 7
@@ -84,6 +88,7 @@ watch(() => props.settings?.active, (value) => { if (typeof value === 'number') 
 
 <template>
   <div class="demo">
+    <p v-if="title" class="heading">{{ title }}</p>
     <PixelMorph v-bind="settings" class="demo__frame" :active="active">
       <img v-for="image in images" :key="image.name" :src="image.src" :alt="image.alt" :width="image.width" :height="image.height">
     </PixelMorph>
@@ -100,6 +105,12 @@ watch(() => props.settings?.active, (value) => { if (typeof value === 'number') 
 </template>
 
 <style scoped>
+.heading {
+  margin: 0 0 16px;
+  font-size: 18px;
+  line-height: 1.3;
+}
+
 .demo__frame {
   border-radius: 12px;
 }

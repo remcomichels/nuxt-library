@@ -9,10 +9,10 @@
   "slot": "",
   "usage": { "script": "const data = [\n  { skill: 'Balance', anna: 80, ben: 60 },\n  { skill: 'Strength', anna: 55, ben: 85 },\n  { skill: 'Speed', anna: 70, ben: 65 },\n  { skill: 'Focus', anna: 90, ben: 50 },\n  { skill: 'Stamina', anna: 60, ben: 75 },\n]\nconst series = [\n  { key: 'anna', label: 'Anna' },\n  { key: 'ben', label: 'Ben' },\n]" },
   "variants": [
-    { "name": "Round", "settings": { "shape": "circle" } },
-    { "name": "Outline", "settings": { "fill": 0, "dots": false } },
-    { "name": "Solid", "settings": { "fill": 45, "dots": false } },
-    { "name": "Clean", "settings": { "rings": 1, "fill": 30, "legend": false } }
+    { "name": "Round", "title": "A rounder cup", "settings": { "shape": "circle" } },
+    { "name": "Outline", "title": "Coffee, hold the filling", "settings": { "fill": 0, "dots": false } },
+    { "name": "Solid", "title": "Full-bodied", "settings": { "fill": 45, "dots": false } },
+    { "name": "Clean", "title": "Black, no sugar", "settings": { "rings": 1, "fill": 30, "legend": false } }
   ],
   "settings": [
     { "name": "data", "type": "advanced", "bind": "data", "description": "One object per axis, with its name and its scores. Use null for a missing value: the shape then has a gap." },

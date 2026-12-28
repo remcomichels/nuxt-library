@@ -8,10 +8,10 @@
   "shared": ["useReducedMotion", "whenReached"],
   "slot": "Slowly coming into focus",
   "variants": [
-    { "name": "Without blur", "settings": { "blur": 0 } },
-    { "name": "Heavy blur", "settings": { "blur": 24, "duration": 1.6 } },
-    { "name": "All at once", "settings": { "stagger": 0, "blur": 16 } },
-    { "name": "Slow", "settings": { "stagger": 0.09 } }
+    { "name": "Without blur", "title": "Crisp type, straight to the point", "settings": { "blur": 0 } },
+    { "name": "Heavy blur", "title": "Waking up without your glasses", "settings": { "blur": 24, "duration": 1.6 } },
+    { "name": "All at once", "title": "All talking at once", "settings": { "stagger": 0, "blur": 16 } },
+    { "name": "Slow", "title": "No hurry, we have all evening", "settings": { "stagger": 0.09 } }
   ],
   "settings": [
     { "name": "tag", "type": "choice", "default": "h2", "options": ["h1", "h2", "h3", "p", "span"], "description": "The HTML element around the text. Choose the one that fits your page structure." },

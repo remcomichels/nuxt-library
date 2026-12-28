@@ -3,7 +3,11 @@ import { ref, watch } from 'vue'
 import Intro from './Intro.vue'
 
 // Absent on the Preview tab, the live values on the Playground tab.
-const props = defineProps<{ settings?: Record<string, unknown> }>()
+const props = defineProps<{
+  settings?: Record<string, unknown>
+  /** The heading of a variant card. */
+  title?: string
+}>()
 
 const intro = ref<InstanceType<typeof Intro>>()
 const open = ref(false)
@@ -24,7 +28,7 @@ watch(() => props.settings, replay, { deep: true, flush: 'post' })
           <span>Halden</span>
           <span>Work, Studio, Contact</span>
         </div>
-        <p class="title">Houses for cold light</p>
+        <p class="title">{{ title ?? 'Houses for cold light' }}</p>
         <div class="bar">
           <span>Architecture</span>
           <span>Bergen, Norway</span>

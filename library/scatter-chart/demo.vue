@@ -3,7 +3,11 @@ import { computed, ref } from 'vue'
 import ScatterChart from './ScatterChart.vue'
 
 // Absent on the Preview tab, the live values on the Playground tab.
-defineProps<{ settings?: Record<string, unknown> }>()
+defineProps<{
+  settings?: Record<string, unknown>
+  /** The heading of a variant card. */
+  title?: string
+}>()
 
 const months = ['March', 'June', 'August'] as const
 const month = ref(2)
@@ -30,6 +34,7 @@ const format = (value: number, key: string) => `${value.toLocaleString('en-US')}
 
 <template>
   <div class="lakes">
+    <p v-if="title" class="heading">{{ title }}</p>
     <div class="months" role="group" aria-label="Month">
       <button v-for="(name, i) in months" :key="name" type="button" :aria-pressed="month === i" @click="month = i">{{ name }}</button>
     </div>
@@ -42,6 +47,12 @@ const format = (value: number, key: string) => `${value.toLocaleString('en-US')}
 </template>
 
 <style scoped>
+.heading {
+  margin: 0 0 16px;
+  font-size: 18px;
+  line-height: 1.3;
+}
+
 .lakes {
   --remco-chart-1: #4c9be8;
   --remco-chart-2: #c49122;
