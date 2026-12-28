@@ -5,7 +5,7 @@
   "howItWorks": "Give it the newest number and it adds a point to the line. The line moves on evenly, also when the numbers arrive irregularly, and the scale glides along. Point at the line, touch it or use the arrow keys: it waits while you read, and then catches up. Visitors can pause it. It stops when nobody can see it and only remembers what fits in view. With reduced motion it changes once per second, without sliding.",
   "useWhen": "Use it for something that changes while you watch, such as visitors on the site or the wind right now. For numbers that are already complete, a line chart is clearer.",
   "dependencies": {},
-  "shared": ["chart", "chartColors", "ChartFrame", "ChartAxes", "useSmooth", "useRaf", "useReducedMotion", "whenReached", "ChartTooltip", "ChartHover", "useGlide"],
+  "shared": ["chart", "chartColors", "ChartFrame", "ChartLoading", "ChartAxes", "useSmooth", "useRaf", "useReducedMotion", "whenReached", "ChartTooltip", "ChartHover", "useGlide"],
   "slot": "",
   "usage": { "script": "const value = ref(20)\n\n// Replace this with your own numbers, for example from a WebSocket.\nlet timer: ReturnType<typeof setInterval> | undefined\nonMounted(() => {\n  timer = setInterval(() => { value.value += Math.random() * 4 - 2 }, 800)\n})\nonBeforeUnmount(() => clearInterval(timer))" },
   "variants": [

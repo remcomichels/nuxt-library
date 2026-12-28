@@ -5,7 +5,7 @@
   "howItWorks": "Give it a list of flows: from where, to where and how much. The chart finds the columns itself and sorts the steps so that few bands cross. When it comes into view, the flows run from left to right. When the data changes, everything glides to its new place. Point at a step or a band, touch it or use the arrow keys: everything connected to it lights up and the rest fades. Screen readers get the same numbers as a table.",
   "useWhen": "Use it to show how an amount splits up and comes together again, such as budgets, energy or visitors. It works best with two to five columns and up to about thirty flows. On a phone, names that don't fit are shortened or left out, but you can still tap to read them. A flow that goes back to an earlier step can't be drawn: it is left out, with a warning while you develop.",
   "dependencies": {},
-  "shared": ["chart", "chartColors", "ChartFrame", "useSmooth", "useRaf", "useReducedMotion", "whenReached", "ChartTooltip", "useGlide"],
+  "shared": ["chart", "chartColors", "ChartFrame", "ChartLoading", "useSmooth", "useRaf", "useReducedMotion", "whenReached", "ChartTooltip", "useGlide"],
   "slot": "",
   "usage": { "script": "const links = [\n  { from: 'Website', to: 'Trial', value: 320 },\n  { from: 'Friends', to: 'Trial', value: 180 },\n  { from: 'Trial', to: 'Customer', value: 290 },\n  { from: 'Trial', to: 'Left', value: 210 },\n]" },
   "variants": [

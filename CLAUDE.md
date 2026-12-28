@@ -51,6 +51,8 @@ Rules:
 - Charts share `ChartFrame` (size, entrance, legend, tooltip, keyboard, table), `ChartAxes`, `ChartHover` (what follows the mouse in charts along an x axis; give `ChartFrame` the `xs` too), `chart` (maths), `chartColors`
   and `useSmooth` in `_shared`; `library/line-chart` shows how. They share the `--remco-chart-*` variables too, and settings
   with the same name (`data`, `x`, `series`, `label`, `height`, `grid`, `legend`, `duration`, `start`, `format`) mean the same.
+- Options that charts share: `ChartBehind` (`background`, `bands`), `ChartFront` (`trend`, `values`, `notes`, the selected range), `ChartFill` (`fill` as `pattern` or `dither`),
+  `ChartBrush` (`brush`), `ChartAxes` (`gridLines`, a second scale through `yRight`) and `ChartFrame` (`select`, `loading`). Their maths is in `chartExtras`. `line-chart` and `area-chart` use all of it.
 - Never animate `fill` or `stroke` colours in `@keyframes`: with `color-mix()` and `currentcolor` that crashes the tab in Chrome 159.
 - Under 3 ms per frame on top of the empty page (`npm run measure <name>`).
 

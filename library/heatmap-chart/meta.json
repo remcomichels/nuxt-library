@@ -5,7 +5,7 @@
   "howItWorks": "Give it a list of cells, each with a column (x), a row (y) and a value. Every cell starts as a small dot and opens when the wave reaches it. Cells without a value stay a dot. When the data changes, the colours glide. Point at a cell, touch it or use the arrow keys to see its value: left and right follow the row, up and down change rows. Screen readers get the same numbers as a table.",
   "useWhen": "Use it to show patterns in many numbers at once, such as busy hours in a week. For a whole year, use 53 columns, 7 rows and a height of about 140. If people must compare exact values, a bar chart is clearer.",
   "dependencies": {},
-  "shared": ["chart", "ChartFrame", "ChartAxes", "useRaf", "useReducedMotion", "whenReached", "ChartTooltip", "useGlide"],
+  "shared": ["chart", "ChartFrame", "ChartLoading", "ChartAxes", "useRaf", "useReducedMotion", "whenReached", "ChartTooltip", "useGlide"],
   "slot": "",
   "usage": {"script": "const data = [\n  { x: 'Morning', y: 'Sat', value: 12 },\n  { x: 'Afternoon', y: 'Sat', value: 48 },\n  { x: 'Evening', y: 'Sat', value: 31 },\n  { x: 'Morning', y: 'Sun', value: 20 },\n  { x: 'Afternoon', y: 'Sun', value: 64 },\n  { x: 'Evening', y: 'Sun', value: null },\n]"},
   "variants": [

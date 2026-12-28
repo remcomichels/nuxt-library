@@ -5,7 +5,7 @@
   "howItWorks": "Give it a list of objects and say for each key if it is a bar, a line or an area. The bars grow first. Then the lines draw themselves over them, and their points land on the bars. The target has its own place beside the chart, so its text never covers anything. When the data changes, everything glides. Point at the chart, touch it or use the arrow keys to see the values. Screen readers get the same numbers as a table.",
   "useWhen": "Use it to compare amounts that belong together, such as made and sold, with a target. Everything shares one scale, so every series needs the same unit. Different units, such as euros and visitors, need two charts below each other: with two scales in one chart, you could make any two lines seem related. Use at most two bars and two lines.",
   "dependencies": {},
-  "shared": ["chart", "chartColors", "ChartFrame", "ChartAxes", "useSmooth", "useRaf", "useReducedMotion", "whenReached", "ChartTooltip", "useGlide", "ChartHover"],
+  "shared": ["chart", "chartColors", "ChartFrame", "ChartLoading", "ChartAxes", "useSmooth", "useRaf", "useReducedMotion", "whenReached", "ChartTooltip", "useGlide", "ChartHover"],
   "slot": "",
   "usage": {
     "script": "const data = [\n  { month: 'Jan', made: 1200, sold: 940 },\n  { month: 'Feb', made: 1450, sold: 1380 },\n  { month: 'Mar', made: 1640, sold: 1510 },\n]\nconst series = [\n  { key: 'made', label: 'Made', type: 'bar' as const },\n  { key: 'sold', label: 'Sold', type: 'line' as const },\n]"

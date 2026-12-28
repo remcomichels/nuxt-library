@@ -5,7 +5,7 @@
   "howItWorks": "Give it a list of objects, the key for the labels below and the key of the value. Above the base the line has one colour, below it another, with a soft fill in between. The highest and lowest point get a sign, a number and a word, so the chart also works without colour. The line draws itself when the chart comes into view, and the fill rises from the base behind it. When the data changes, everything glides to its new place. Point at the chart, touch it or use the arrow keys to see the values.",
   "useWhen": "Use it for one value over time that can be good or bad: profit and loss, or above and below a target. To compare several lines, use the line chart.",
   "dependencies": {},
-  "shared": ["chart", "ChartFrame", "ChartAxes", "useSmooth", "useRaf", "useReducedMotion", "whenReached", "ChartTooltip", "useGlide", "ChartHover"],
+  "shared": ["chart", "ChartFrame", "ChartLoading", "ChartAxes", "useSmooth", "useRaf", "useReducedMotion", "whenReached", "ChartTooltip", "useGlide", "ChartHover"],
   "slot": "",
   "usage": { "script": "const data = [\n  { month: 'Jan', result: -1200 },\n  { month: 'Feb', result: 450 },\n  { month: 'Mar', result: 1640 },\n]" },
   "variants": [

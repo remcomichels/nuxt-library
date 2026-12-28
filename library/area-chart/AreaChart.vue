@@ -1,10 +1,16 @@
 <script setup lang="ts">
-import { computed, ref, useId } from 'vue'
+import { computed, ref, useId, watch } from 'vue'
 import ChartAxes from '../_shared/ChartAxes.vue'
+import ChartBehind from '../_shared/ChartBehind.vue'
+import ChartBrush from '../_shared/ChartBrush.vue'
+import ChartFill from '../_shared/ChartFill.vue'
 import ChartFrame from '../_shared/ChartFrame.vue'
+import ChartFront from '../_shared/ChartFront.vue'
 import ChartHover from '../_shared/ChartHover.vue'
 import { formatCompact, formatNumber, labelWidth, linear, nearest, niceScale, pickLabels } from '../_shared/chart'
-import type { ChartCurve, ChartTick } from '../_shared/chart'
+import type { ChartCurve, ChartGridLines, ChartTick } from '../_shared/chart'
+import { changeText, trendOf } from '../_shared/chartExtras'
+import type { ChartBackground, ChartBand, ChartNote } from '../_shared/chartExtras'
 import { chartColor } from '../_shared/chartColors'
 import { useSmooth } from '../_shared/useSmooth'
 import { stackLayers } from './stack'
@@ -19,41 +25,68 @@ const props = withDefaults(defineProps<{
   /** What the chart shows, for screen readers. */
   label: string
   stack?: 'none' | 'stacked' | 'percent'
-  fill?: 'fade' | 'flat' | 'solid'
+  fill?: 'fade' | 'flat' | 'solid' | 'pattern' | 'dither'
   /** Pixels between stacked areas. */
   gap?: number
   /** A line along the top of every area. */
   line?: boolean
   height?: number
   curve?: ChartCurve
+  /** How many of the last points are an expectation. They get stripes and a dashed line. */
+  forecast?: number
+  forecastLabel?: string
+  /** Shows the numbers at the points, where they fit. */
+  values?: boolean
+  /** A straight dashed line per series that shows where it is going. Not for stacked areas. */
+  trend?: boolean
+  notes?: ChartNote[]
+  bands?: ChartBand[]
+  background?: ChartBackground
   grid?: boolean
+  gridLines?: ChartGridLines
+  /** Compare two points by dragging over the chart. */
+  select?: boolean
+  /** A strip below the chart to zoom in with. */
+  brush?: boolean
+  loading?: boolean
   legend?: boolean
   duration?: number
   start?: number
   format?: (value: number) => string
-}>(), { stack: 'stacked', fill: 'fade', gap: 2, line: true, height: 320, curve: 'smooth', grid: true, legend: true, duration: 1.6, start: 85, format: undefined })
+}>(), {
+  stack: 'stacked', fill: 'fade', gap: 2, line: true, height: 320, curve: 'smooth',
+  forecast: 0, forecastLabel: 'Forecast', values: false, trend: false, notes: () => [], bands: () => [], background: 'none',
+  grid: true, gridLines: 'solid', select: false, brush: false, loading: false, legend: true, duration: 1.6, start: 85, format: undefined,
+})
 
 const id = useId()
 const width = ref(640)
 const progress = ref(1)
 const active = ref<number | null>(null)
 const focused = ref<number | null>(null)
+/** The two points someone compares. */
+const range = ref<[number, number] | null>(null)
+/** What the strip below the chart shows: the first and last row. */
+const zoom = ref<[number, number]>([0, Math.max(0, props.data.length - 1)])
+const zooming = ref(false)
+watch(() => props.data.length, (count) => { zoom.value = [0, Math.max(0, count - 1)] })
+const rows = computed(() => props.brush && !props.loading ? props.data.slice(zoom.value[0], zoom.value[1] + 1) : props.data)
 
-const names = computed(() => props.data.map(row => String(row[props.x] ?? '')))
+const names = computed(() => rows.value.map(row => String(row[props.x] ?? '')))
 const areas = computed(() => props.series.map((area, i) => ({ ...area, label: area.label ?? area.key, color: chartColor(i, area.color) })))
 const stacked = computed(() => props.stack !== 'none' && props.series.length > 1)
 const percent = computed(() => props.stack === 'percent')
 
 // Per row, the value of every series. NaN is a missing value.
-const values = computed(() => props.data.map(row => props.series.map(({ key }) => {
+const numbers = computed(() => rows.value.map(row => props.series.map(({ key }) => {
   const value = row[key]
   return typeof value === 'number' && Number.isFinite(value) ? value : Number.NaN
 })))
 const sum = (list: number[]) => list.reduce((total, value) => Number.isFinite(value) ? total + value : total, 0)
 // A series that is mostly negative is piled up below zero.
-const down = computed(() => props.series.map((_, s) => sum(values.value.map(row => row[s]!)) < 0))
+const down = computed(() => props.series.map((_, s) => sum(numbers.value.map(row => row[s]!)) < 0))
 /** What is drawn: the values, or their share of the row in %. */
-const amounts = computed(() => values.value.map((row) => {
+const amounts = computed(() => numbers.value.map((row) => {
   if (!percent.value && !stacked.value) return row
   const whole = sum(row.map(Math.abs))
   // There are no shares of nothing, so that is a gap. So is a row without any value.
@@ -79,14 +112,14 @@ const scale = computed(() => {
 })
 const span = computed(() => scale.value.max - scale.value.min)
 // Parts of the plot height instead of values, so 4,000 visitors glide just as well to 38%.
-const smooth = useSmooth(() => [stacked.value ? 1 : 0, -scale.value.min / span.value, ...amounts.value.flat().map(amount => amount / span.value)])
+const smooth = useSmooth(() => [stacked.value ? 1 : 0, -scale.value.min / span.value, ...amounts.value.flat().map(amount => amount / span.value)], () => zooming.value ? 0 : 0.7)
 
 const box = computed(() => ({
   left: labelWidth(scale.value.ticks.map(tickText)) + (percent.value ? 18 : 14), right: width.value - 12, top: 10, bottom: props.height - 34,
 }))
-const last = computed(() => Math.max(0, props.data.length - 1))
+const last = computed(() => Math.max(0, rows.value.length - 1))
 const toX = computed(() => linear([0, last.value], [box.value.left, box.value.right]))
-const xs = computed(() => props.data.map((_, i) => toX.value(i)))
+const xs = computed(() => rows.value.map((_, i) => toX.value(i)))
 
 /** The entrance is a swell that runs from left to right: 0.5 of the time to get there, the rest to rise. */
 const swell = computed(() => 1 - (1 - progress.value) ** 1.5)
@@ -103,7 +136,7 @@ const layers = computed(() => {
   const tall = bottom - top
   const [together, zero, ...parts] = smooth.value
   const count = props.series.length
-  const heights = areas.value.map((_, s) => props.data.map((_, i) => parts[i * count + s]! * tall * risen(i, s)))
+  const heights = areas.value.map((_, s) => rows.value.map((_, i) => parts[i * count + s]! * tall * risen(i, s)))
   const zeroY = bottom - zero! * tall
   return stackLayers(xs.value, heights, zeroY, down.value, props.curve, together!).map((layer, s) => {
     const known = layer.far.filter(Number.isFinite)
@@ -146,23 +179,42 @@ const yTicks = computed(() => scale.value.ticks.map(value => ({ at: toY.value(va
 
 const show = (value: number) => Number.isFinite(value) ? (props.format ?? formatNumber)(value) : '–'
 function valueText(i: number, s: number): string {
-  const value = values.value[i]![s]!
+  const value = numbers.value[i]![s]!
   const share = amounts.value[i]![s]!
   if (!percent.value || Number.isNaN(value) || Number.isNaN(share)) return show(value)
   const size = Math.abs(share)
   return `${size > 0 && size < 1 ? '<1' : formatNumber(Math.round(size))}% · ${show(value)}`
 }
-const totalText = (i: number) => show(values.value[i]!.every(Number.isNaN) ? Number.NaN : Number(sum(values.value[i]!).toPrecision(12)))
+const totalText = (i: number) => show(numbers.value[i]!.every(Number.isNaN) ? Number.NaN : Number(sum(numbers.value[i]!).toPrecision(12)))
 const locate = (x: number) => nearest(xs.value, x)
+
+/** Where the expectation begins, in pixels. */
+const forecastFrom = computed(() => {
+  // Zoomed in, some of those points can be out of sight.
+  const hidden = props.brush ? props.data.length - 1 - zoom.value[1] : 0
+  const count = Math.min(Math.round(props.forecast) - hidden, rows.value.length - 1)
+  return count > 0 ? xs.value[rows.value.length - 1 - count]! : null
+})
+const isForecast = (i: number) => forecastFrom.value !== null && xs.value[i]! > forecastFrom.value + 0.5
 
 const tip = computed(() => {
   const i = active.value
-  if (i === null || !props.data[i]) return null
+  if (range.value) {
+    // Comparing: what changed between the two points, from left to right.
+    const [from, to] = [...range.value].sort((a, b) => a - b) as [number, number]
+    if (!rows.value[to]) return null
+    const change = (a: number, b: number) => changeText(a, b, props.format ?? formatNumber)
+    const texts: Array<{ label: string, value: string, color?: string }> = areas.value.map((area, s) => ({ label: area.label, color: area.color, value: change(numbers.value[from]![s]!, numbers.value[to]![s]!) }))
+    if (stacked.value) texts.reverse().push({ label: 'Total', value: change(sum(numbers.value[from]!), sum(numbers.value[to]!)) })
+    const ends = layers.value.flatMap(layer => [layer.far[from]!, layer.far[to]!]).filter(Number.isFinite)
+    return { x: xs.value[range.value[1]]!, y: Math.min(box.value.bottom, ...ends), title: `${names.value[from]} – ${names.value[to]}`, rows: texts }
+  }
+  if (i === null || !rows.value[i]) return null
   const ys = layers.value.map(layer => layer.far[i]!).filter(Number.isFinite)
-  const rows: Array<{ label: string, value: string, color?: string }> = areas.value.map((area, s) => ({ label: area.label, color: area.color, value: valueText(i, s) }))
+  const texts: Array<{ label: string, value: string, color?: string }> = areas.value.map((area, s) => ({ label: area.label, color: area.color, value: valueText(i, s) }))
   // In the order you see them: the top area first.
-  if (stacked.value) rows.reverse().push({ label: 'Total', value: totalText(i) })
-  return { x: xs.value[i]!, y: ys.length > 0 ? Math.min(...ys) : box.value.top, title: names.value[i], rows }
+  if (stacked.value) texts.reverse().push({ label: 'Total', value: totalText(i) })
+  return { x: xs.value[i]!, y: ys.length > 0 ? Math.min(...ys) : box.value.top, title: isForecast(i) ? `${names.value[i]} · ${props.forecastLabel}` : names.value[i], rows: texts }
 })
 const dots = computed(() => {
   const at = (i: number, s: number) => ({ i, s, x: xs.value[i]!, y: layers.value[s]!.far[i]!, color: areas.value[s]!.color })
@@ -178,20 +230,47 @@ const edges = computed(() => {
     d: props.line && progress.value === 1 ? layer.line : undefined, mask: layer.cut, dot: hasEdge(i, s) && !layer.alone.includes(i),
   }))
 })
+
+const xOf = (name: string | number) => xs.value[names.value.indexOf(String(name))]
+const trends = computed(() => props.trend && !stacked.value
+  ? areas.value.flatMap((area, s) => {
+      const trend = trendOf(amounts.value.map(row => row[s]!))
+      return trend ? [{ from: toY.value(trend.from), to: toY.value(trend.to), color: area.color, dimmed: focused.value !== null && focused.value !== s }] : []
+    })
+  : [])
+const valueLabels = computed(() => props.values && progress.value === 1
+  ? layers.value.map((layer, s) => ({
+      // In the middle of its own area when they are stacked, if that is thick enough.
+      points: xs.value.map((x, i) => {
+        const [far, base] = [layer.far[i]!, layer.base[i]!]
+        return { x, y: !stacked.value ? far : Math.abs(far - base) >= 20 ? (far + base) / 2 : Number.NaN }
+      }),
+      texts: rows.value.map((_, i) => percent.value ? `${formatNumber(Math.round(Math.abs(amounts.value[i]![s]!)))}%` : show(numbers.value[i]![s]!)),
+    }))
+  : [])
+const notePlaces = computed(() => props.notes.flatMap((note) => {
+  const s = Math.max(0, props.series.findIndex(area => area.key === note.series))
+  const i = names.value.indexOf(note.at)
+  return i === -1 || !areas.value[s] ? [] : [{ x: xs.value[i]!, y: layers.value[s]!.far[i]!, text: note.text, color: areas.value[s]!.color }]
+}))
+const rangePlaces = computed<[number, number] | null>(() => range.value && [xs.value[range.value[0]]!, xs.value[range.value[1]]!])
+const paintOf = (s: number) => props.fill === 'fade' ? `url(#${id}-fill-${s})` : props.fill === 'pattern' || props.fill === 'dither' ? `url(#${id}-paint-${s})` : areas.value[s]!.color
 const table = computed(() => ({
   columns: [props.x, ...areas.value.map(area => area.label), ...(stacked.value ? ['Total'] : [])],
-  rows: props.data.map((_, i) => [names.value[i]!, ...areas.value.map((_, s) => valueText(i, s)), ...(stacked.value ? [totalText(i)] : [])]),
+  rows: rows.value.map((_, i) => [names.value[i]!, ...areas.value.map((_, s) => valueText(i, s)), ...(stacked.value ? [totalText(i)] : [])]),
 }))
 </script>
 
 <template>
   <ChartFrame
-    v-model:width="width" v-model:progress="progress" v-model:active="active" v-model:focused="focused"
-    class="remco-area-chart" :label :height :table :tip :locate :xs :count="data.length" :duration :start
+    v-model:width="width" v-model:progress="progress" v-model:active="active" v-model:focused="focused" v-model:range="range"
+    class="remco-area-chart" :label :height :table :tip :locate :xs :count="rows.length" :duration :start :select :loading
     :legend="legend && areas.length > 1 ? areas.map(area => ({ label: area.label, color: area.color })) : []"
   >
     <defs>
       <template v-for="(layer, s) in layers" :key="s">
+        <ChartFill v-if="fill === 'pattern' || fill === 'dither'" :id="`${id}-paint-${s}`" :kind="fill" :color="areas[s]!.color" :top="layer.from" :bottom="layer.to" :to="stacked ? 0.2 : 0.04" />
+        <ChartFill v-if="forecastFrom !== null" :id="`${id}-later-${s}`" kind="pattern" :color="areas[s]!.color" />
         <linearGradient :id="`${id}-fill-${s}`" gradientUnits="userSpaceOnUse" x1="0" x2="0" :y1="layer.from" :y2="layer.to">
           <stop v-for="([offset, tone], i) in layer.stops" :key="i" :class="[tone, { 'is-stacked': stacked }]" :offset="offset" :stop-color="areas[s]!.color" />
         </linearGradient>
@@ -204,22 +283,37 @@ const table = computed(() => ({
       <clipPath v-if="progress < 1" :id="`${id}-uncover`">
         <rect class="uncover" :x="box.left" y="-10" :width="uncovered" :height="height + 20" />
       </clipPath>
-    </defs>
-    <ChartAxes v-bind="box" :tip :width :x="xTicks" :y="yTicks" :grid="grid ? 'y' : 'none'" :baseline="toY(0)" />
-    <g :class="[`is-${fill}`, { 'is-stacked': stacked }]" :clip-path="progress < 1 ? `url(#${id}-uncover)` : undefined">
-      <path
-        v-for="(layer, s) in layers" :key="`area-${areas[s]!.key}`" class="area" :class="{ 'is-dimmed': focused !== null && focused !== s }"
-        :d="layer.area" :fill="fill === 'fade' ? `url(#${id}-fill-${s})` : areas[s]!.color" :mask="layer.cut"
-      />
-      <template v-if="line">
-        <path
-          v-for="(layer, s) in layers" :key="`line-${areas[s]!.key}`" class="line" :class="{ 'is-calm': tip && progress === 1, 'is-dimmed': focused !== null && focused !== s }"
-          :d="layer.line" :stroke="areas[s]!.color" :mask="layer.cut"
-        />
+      <template v-if="forecastFrom !== null">
+        <clipPath :id="`${id}-known`"><rect x="0" y="-20" :width="forecastFrom" :height="height + 40" /></clipPath>
+        <clipPath :id="`${id}-forecast`"><rect :x="forecastFrom" y="-20" :width="Math.max(0, width - forecastFrom)" :height="height + 40" /></clipPath>
       </template>
+    </defs>
+    <ChartBehind v-bind="box" :background :bands :to-y="toY" :x-of="xOf" />
+    <ChartAxes v-bind="box" :tip :width :x="xTicks" :y="yTicks" :lines="gridLines" :grid="grid ? 'y' : 'none'" :baseline="toY(0)" />
+    <g :class="[`is-${fill}`, { 'is-stacked': stacked }]" :clip-path="progress < 1 ? `url(#${id}-uncover)` : undefined">
+      <!-- Once, or twice with a forecast: what is known and what is expected. -->
+      <g v-for="part in (forecastFrom === null ? ['all'] : ['known', 'forecast'])" :key="part" :class="`is-${part}`" :clip-path="part === 'all' ? undefined : `url(#${id}-${part})`">
+        <path
+          v-for="(layer, s) in layers" :key="`area-${areas[s]!.key}`" class="area" :class="{ 'is-dimmed': focused !== null && focused !== s }"
+          :d="layer.area" :fill="part === 'forecast' ? `url(#${id}-later-${s})` : paintOf(s)" :mask="layer.cut"
+        />
+        <template v-if="line">
+          <path
+            v-for="(layer, s) in layers" :key="`line-${areas[s]!.key}`" class="line" :class="{ 'is-calm': tip && progress === 1, 'is-dimmed': focused !== null && focused !== s }"
+            :d="layer.line" :stroke="areas[s]!.color" :mask="layer.cut"
+          />
+        </template>
+      </g>
     </g>
     <circle v-for="dot in dots" :key="`${dot.s}-${dot.i}`" class="dot" :class="{ 'is-dimmed': focused !== null && focused !== dot.s }" :cx="dot.x" :cy="dot.y" r="5" :fill="dot.color" />
     <ChartHover :top="box.top" :bottom="box.bottom" :width :label="tip?.title" :lines="edges" :curve :reach="Math.max(24, (box.right - box.left) / Math.max(1, last))" />
+    <ChartFront v-bind="box" :trends :values="valueLabels" :inside="stacked" :notes="notePlaces" :range="rangePlaces" :ready="progress === 1" />
+    <template v-if="brush && data.length > 2" #below>
+      <ChartBrush
+        v-model:range="zoom" v-model:dragging="zooming" :left="box.left" :right="width - box.right" :names="data.map(row => String(row[x] ?? ''))"
+        :lines="areas.map(area => ({ color: area.color, values: data.map(row => typeof row[area.key] === 'number' ? Number(row[area.key]) : Number.NaN) }))"
+      />
+    </template>
   </ChartFrame>
 </template>
 
@@ -258,6 +352,16 @@ const table = computed(() => ({
 
 .is-flat.is-stacked .area {
   fill-opacity: 0.4;
+}
+
+/* An expectation: the same colour, less certain. */
+.is-forecast .area {
+  fill-opacity: 0.55;
+}
+
+.is-forecast .line {
+  stroke-dasharray: 5 6;
+  stroke-linecap: round;
 }
 
 /* The part around the mouse stays bright. */

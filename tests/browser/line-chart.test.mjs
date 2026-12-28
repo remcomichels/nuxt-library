@@ -178,6 +178,105 @@ test('the dot travels along the drawn part of the line, then the names appear', 
   await page.waitForFunction(() => !document.querySelector('.pen') && document.querySelectorAll('.end-label.is-in').length === 2)
 })
 
+const reset = { forecast: 0, brush: false, select: false }
+const plotBox = () => page.locator('.plot').boundingBox()
+
+test('missing values: a gap, a line across it or dots across it', async () => {
+  const data = rows([0, 1], [null, 2], [null, 3], [100, 4])
+  await set({ data, series: SERIES, dots: true, endLabels: false })
+  assert.equal(await page.locator('.bridge').count(), 0)
+  await set({ data, series: SERIES, missing: 'dashed' })
+  assert.equal(await page.locator('.bridge.is-in').count(), 1)
+  await set({ data, series: SERIES, missing: 'connect' })
+  assert.equal(await page.locator('.bridge').count(), 0)
+  assert.equal(await page.locator('.line').count(), 2)
+})
+
+test('a second scale on the right', async () => {
+  await set({ data: rows([0, 5000], [100, 10000]), series: [SERIES[0], { ...SERIES[1], axis: 'right' }], curve: 'straight' })
+  const labels = await texts('.remco-chart-axes text')
+  assert.ok(labels.includes('100') && labels.includes('10K'), labels.join())
+  // Both end at the top of their own scale.
+  assert.deepEqual(await numbers('.end', 'cy'), [10, 10])
+})
+
+test('forecast: the last points are dashed and say so', async () => {
+  await set({ data: rows([1, 2], [2, 3], [3, 4], [4, 5]), series: SERIES, forecast: 1 })
+  assert.equal(await page.locator('.line.is-forecast').count(), 2)
+  const { width } = await plotBox()
+  await pointAt(width - 90, 100)
+  assert.match(await page.locator('.tip .title').textContent(), /M4 · Forecast/)
+  await page.mouse.move(2, 2)
+})
+
+test('trend, values, notes and bands are drawn, and unknown names are skipped', async () => {
+  await set({
+    data: rows([10, 5], [20, 6], [30, 7]), series: SERIES, trend: true, values: true,
+    notes: [{ at: 'M2', series: 'b', text: 'Here' }, { at: 'Nope', text: 'Not here' }],
+    bands: [{ from: 5, to: 15, label: 'Normal' }, { axis: 'x', from: 'M2', pattern: true }, { axis: 'x', from: 'Nope' }],
+  })
+  assert.equal(await page.locator('.trend').count(), 2)
+  assert.ok((await texts('.front .value')).includes('30'))
+  assert.deepEqual(await texts('.note text'), ['Here'])
+  assert.equal(await page.locator('.band').count(), 2)
+})
+
+test('select: dragging compares two points, Escape and clicking elsewhere stop it', async () => {
+  await set({ data: rows([100, 5], [120, 6], [150, 7]), series: SERIES, select: true, endLabels: false })
+  const box = await plotBox()
+  const drag = async () => {
+    await page.mouse.move(box.x + box.width - 14, box.y + 100)
+    await page.mouse.down()
+    await page.mouse.move(box.x + 50, box.y + 100, { steps: 5 })
+    await page.mouse.up()
+    await page.waitForTimeout(200)
+  }
+  await drag()
+  assert.equal(await page.locator('.tip .title').textContent(), 'M1 – M3')
+  assert.match(await page.locator('.tip .row').first().textContent(), /\+50 \(\+50%\)/)
+  await page.mouse.move(2, 2)
+  await page.waitForTimeout(250)
+  assert.equal(await page.locator('.range').count(), 1, 'stays, so you can read it')
+  await page.mouse.click(2, 2)
+  assert.equal(await page.locator('.range').count(), 0)
+  await page.locator('.plot').focus()
+  for (const key of ['Home', 'Shift+ArrowRight', 'Shift+ArrowRight']) await page.keyboard.press(key)
+  assert.match(await page.locator('[aria-live]').textContent(), /M1 – M3, Alpha \+50/)
+  await page.keyboard.press('Escape')
+  assert.equal(await page.locator('.range').count(), 0)
+})
+
+test('brush: dragging and the arrow keys zoom in, a double click shows everything', async () => {
+  const data = rows(...Array.from({ length: 11 }, (_, i) => [i, 5]))
+  await set({ data, series: SERIES, brush: true })
+  const names = async () => (await texts('.remco-chart-axes text')).filter(text => text.startsWith('M'))
+  assert.equal((await names())[0], 'M1')
+  const handle = await page.locator('.handle').first().boundingBox()
+  const strip = await page.locator('.strip').boundingBox()
+  await page.mouse.move(handle.x + 12, handle.y + 20)
+  await page.mouse.down()
+  await page.mouse.move(handle.x + 12 + strip.width / 2, handle.y + 20, { steps: 5 })
+  await page.mouse.up()
+  assert.equal((await names())[0], 'M6')
+  await page.locator('.handle').last().focus()
+  await page.keyboard.press('ArrowLeft')
+  assert.equal(await page.locator('.handle').last().getAttribute('aria-valuetext'), 'M10')
+  await page.locator('.strip').dblclick()
+  assert.equal((await names())[0], 'M1')
+})
+
+test('loading: a placeholder without old numbers, then the chart', async () => {
+  const data = rows([1, 2], [3, 4])
+  await set({ data, series: SERIES, loading: true })
+  assert.equal(await page.locator('.loading').count(), 1)
+  assert.equal(await page.locator('.series').count(), 0)
+  assert.equal(await page.locator('.plot').getAttribute('aria-busy'), 'true')
+  await set({ data, series: SERIES, ...reset })
+  assert.equal(await page.locator('.loading').count(), 0)
+  assert.equal(await page.locator('.series').count(), 2)
+  assert.deepEqual(item.errors, [])
+})
+
 test('leaving in the middle of the entrance gives no errors', async () => {
   await page.evaluate(() => remco.set({ duration: 2 }))
   await page.waitForSelector('.pen')

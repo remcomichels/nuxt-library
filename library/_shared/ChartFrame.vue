@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, provide, ref, useTemplateRef, watch } from 'vue'
+import ChartLoading from './ChartLoading.vue'
 import ChartTooltip from './ChartTooltip.vue'
 import { magnet, MARKER } from './chart'
 import type { ChartLegendItem, ChartTable, ChartTip } from './chart'
@@ -27,11 +28,16 @@ const props = withDefaults(defineProps<{
   locate?: (x: number, y: number) => number | null
   /** The x of every part. With this, ChartHover and the tooltip follow the mouse between the parts. */
   xs?: number[]
+  /** Lets visitors select a range: drag with the mouse, or Shift with the arrow keys. */
+  select?: boolean
+  /** Shows a placeholder instead of the marks. When it turns off, the entrance plays. */
+  loading?: boolean
+  placeholder?: 'line' | 'bars' | 'circle'
   /** Seconds the entrance takes. 0 skips it. */
   duration?: number
   /** Plays when the top edge is this far down the screen, in % of its height. */
   start?: number
-}>(), { legend: () => [], tip: null, hideTip: false, count: 0, locate: undefined, xs: undefined, duration: 1.2, start: 85 })
+}>(), { legend: () => [], tip: null, hideTip: false, count: 0, locate: undefined, xs: undefined, select: false, loading: false, placeholder: 'line', duration: 1.2, start: 85 })
 
 /** The real width in pixels. 640 on the server, where nobody knows it. */
 const width = defineModel<number>('width', { default: 640 })
@@ -41,6 +47,9 @@ const progress = defineModel<number>('progress', { default: 1 })
 const active = defineModel<number | null>('active', { default: null })
 /** The legend item under the mouse. */
 const focused = defineModel<number | null>('focused', { default: null })
+
+/** The selected range, as two parts. The first is where the selection began. */
+const range = defineModel<[number, number] | null>('range', { default: null })
 
 const plot = useTemplateRef<HTMLElement>('plot')
 const { add } = useRaf()
@@ -66,7 +75,7 @@ function finish(): void {
 
 function play(): void {
   finish()
-  if (reduced.value || !(props.duration > 0) || !plot.value) return
+  if (props.loading || reduced.value || !(props.duration > 0) || !plot.value) return
   done = progress.value = 0
   stopWaiting = whenReached(plot.value, props.start, () => {
     stopLoop = add((_time, deltaTime) => {
@@ -90,11 +99,26 @@ function point(event: PointerEvent): void {
   if (!box?.width || !props.locate) return
   withKeyboard.value = false
   const x = (event.clientX - box.left) * width.value / box.width
+  const before = active.value
   active.value = props.locate(x, (event.clientY - box.top) * props.height / box.height)
+  if (selecting && active.value === null) active.value = before
+  if (selecting && active.value !== null) range.value = active.value === selecting.from ? null : [selecting.from, active.value]
   pointer.value = x
   clearTimeout(restTimer)
   restTimer = setTimeout(() => { pointer.value = null }, 160)
 }
+
+/** From where someone is dragging, until the button is released. */
+let selecting: { from: number } | null = null
+function press(event: PointerEvent): void {
+  range.value = null
+  point(event)
+  if (!props.select || event.pointerType === 'touch' || event.button !== 0 || active.value === null) return
+  selecting = { from: active.value }
+  // Also follows the mouse outside the chart.
+  plot.value?.setPointerCapture(event.pointerId)
+}
+function release(): void { selecting = null }
 
 function leave(event: PointerEvent): void {
   // A finger that lifts also leaves. Then the tooltip stays, so you can read it.
@@ -102,7 +126,8 @@ function leave(event: PointerEvent): void {
 }
 
 function touchOutside(event: PointerEvent): void {
-  if (active.value !== null && !plot.value?.contains(event.target as Node)) active.value = null
+  if (plot.value?.contains(event.target as Node)) return
+  active.value = range.value = null
 }
 
 function onKey(event: KeyboardEvent): void {
@@ -110,6 +135,7 @@ function onKey(event: KeyboardEvent): void {
   const last = props.count - 1
   const now = active.value
   if (event.key === 'Escape') {
+    range.value = null
     active.value = null
     return
   }
@@ -125,6 +151,12 @@ function onKey(event: KeyboardEvent): void {
   event.preventDefault()
   pointer.value = null
   withKeyboard.value = true
+  if (props.select && event.shiftKey) {
+    const from = range.value?.[0] ?? now ?? next
+    range.value = from === next ? null : [from, next]
+  } else {
+    range.value = null
+  }
   active.value = next
 }
 
@@ -154,10 +186,14 @@ onBeforeUnmount(() => {
   window.removeEventListener('beforeprint', finish)
   document.removeEventListener('pointerdown', touchOutside)
 })
-watch(() => [props.duration, props.start], play)
+watch(() => [props.duration, props.start, props.loading], play, { flush: 'post' })
 watch(reduced, (isReduced) => { if (isReduced) finish() })
+watch(() => props.select, (canSelect) => { if (!canSelect) range.value = null })
 // The data can become shorter while a part is active.
-watch(() => props.count, (count) => { if (active.value !== null && active.value >= count) active.value = null })
+watch(() => props.count, (count) => {
+  if (active.value !== null && active.value >= count) active.value = null
+  if (range.value?.some(part => part >= count)) range.value = null
+})
 </script>
 
 <template>
@@ -169,15 +205,17 @@ watch(() => props.count, (count) => { if (active.value !== null && active.value 
     </ul>
     <div class="body">
       <div
-        ref="plot" class="plot" role="img" :aria-label="label" :tabindex="count > 0 ? 0 : undefined" :style="{ height: `${height}px` }"
-        @pointermove="point" @pointerdown="point" @pointerleave="leave" @pointercancel="active = null" @keydown="onKey" @blur="active = null"
+        ref="plot" class="plot" role="img" :class="{ 'can-select': select }" :aria-label="label" :aria-busy="loading || undefined" :tabindex="count > 0 && !loading ? 0 : undefined" :style="{ height: `${height}px` }"
+        @pointermove="point" @pointerdown="press" @pointerup="release" @lostpointercapture="release" @pointerleave="leave" @pointercancel="active = null" @keydown="onKey" @blur="active = null"
       >
         <svg :viewBox="`0 0 ${width} ${height}`" aria-hidden="true">
-          <slot />
+          <ChartLoading v-if="loading" :width :height :kind="placeholder" />
+          <slot v-else />
         </svg>
       </div>
-      <ChartTooltip :tip="hideTip ? null : tip" :width :height />
+      <ChartTooltip :tip="hideTip || loading ? null : tip" :width :height />
     </div>
+    <slot v-if="!loading" name="below" />
     <p class="hidden" aria-live="polite">{{ spoken }}</p>
     <!-- Only drawn again for new data, not on every frame or pointer move. -->
     <div v-memo="[table, label]" class="hidden">
@@ -251,6 +289,11 @@ watch(() => props.count, (count) => { if (active.value !== null && active.value 
 .plot:focus-visible {
   outline: 2px solid currentcolor;
   outline-offset: 6px;
+}
+
+.plot.can-select {
+  cursor: crosshair;
+  user-select: none;
 }
 
 svg {

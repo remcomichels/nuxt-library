@@ -5,7 +5,7 @@
   "howItWorks": "Give it the steps in order, each with a name and a number. The width of the shape is exactly in proportion to the number. It flows in from the first step to the last. Point at a step and it grows a little, with what was lost since the step before in the tooltip. A step that is larger than the one before is drawn larger. When there is not enough room for the names, the funnel turns vertical.",
   "useWhen": "Use it for one group that goes through fixed steps, such as from visit to order. Three to seven steps work best. For separate groups, a bar chart is clearer.",
   "dependencies": {},
-  "shared": ["chart", "ChartFrame", "useSmooth", "useRaf", "useReducedMotion", "whenReached", "ChartTooltip", "useGlide"],
+  "shared": ["chart", "ChartFrame", "ChartLoading", "useSmooth", "useRaf", "useReducedMotion", "whenReached", "ChartTooltip", "useGlide"],
   "slot": "",
   "usage": { "script": "const data = [\n  { label: 'Visited', value: 8200 },\n  { label: 'Added to cart', value: 3100 },\n  { label: 'Ordered', value: 1240 },\n]" },
   "variants": [

@@ -5,7 +5,7 @@
   "howItWorks": "Give it a list of objects and the keys for the two axes. The dots land from left to right when the chart comes into view. When the data changes, they travel to their new place. Point near a dot, touch it or use the arrow keys to see its values. Screen readers get the same numbers as a table.",
   "useWhen": "Use it to show how two numbers belong together, and which ones stand out. It stays smooth with 1,000 dots. For something that changes over time, a line chart is clearer.",
   "dependencies": {},
-  "shared": ["chart", "chartColors", "ChartFrame", "ChartAxes", "useSmooth", "useRaf", "useReducedMotion", "whenReached", "ChartTooltip", "useGlide"],
+  "shared": ["chart", "chartColors", "ChartFrame", "ChartLoading", "ChartAxes", "useSmooth", "useRaf", "useReducedMotion", "whenReached", "ChartTooltip", "useGlide"],
   "slot": "",
   "usage": { "script": "const data = [\n  { name: 'Alba', price: 12, score: 81 },\n  { name: 'Corvo', price: 19, score: 88 },\n  { name: 'Lume', price: 27, score: 86 },\n  { name: 'Selva', price: 34, score: 93 },\n]" },
   "variants": [

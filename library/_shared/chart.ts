@@ -4,6 +4,9 @@ import type { InjectionKey, Ref } from 'vue'
 /** Natural is the roundest, and may go a little past the values. Smooth never does. */
 export type ChartCurve = 'natural' | 'smooth' | 'straight' | 'step'
 
+/** How grid lines look. faded disappears towards the sides. */
+export type ChartGridLines = 'solid' | 'dashed' | 'faded'
+
 export interface ChartPoint { x: number, y: number }
 export interface ChartTick { at: number, label: string }
 export interface ChartLegendItem { label: string, color: string, shape?: 'line' | 'block' }

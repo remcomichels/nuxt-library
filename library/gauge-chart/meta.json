@@ -5,7 +5,7 @@
   "howItWorks": "Give it a value and its range. When the chart comes into view, the ticks light up one by one and the number counts along. When the value changes, both glide to the new one. Zones give parts of the range a colour and a name. Point at a zone or at the target to see its values, or use the arrow keys. Screen readers get one value with its range.",
   "useWhen": "Use it for one value that has a clear lowest and highest point, such as a speed, a score or a battery. For a value without a range, a count up is enough. To compare several values, a bar chart is clearer.",
   "dependencies": {},
-  "shared": ["chart", "chartColors", "ChartFrame", "useSmooth", "useRaf", "useReducedMotion", "whenReached", "ChartTooltip", "useGlide"],
+  "shared": ["chart", "chartColors", "ChartFrame", "ChartLoading", "useSmooth", "useRaf", "useReducedMotion", "whenReached", "ChartTooltip", "useGlide"],
   "slot": "",
   "usage": {"script": "const value = 72\nconst zones = [\n  { to: 20, label: 'Low', color: '#e04a4f' },\n  { to: 60, label: 'Fine', color: '#c98f12' },\n  { to: 100, label: 'Full', color: '#2a9fd0' },\n]"},
   "variants": [

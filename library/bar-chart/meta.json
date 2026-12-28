@@ -5,7 +5,7 @@
   "howItWorks": "Give it a list of objects, the key with the names and the keys to draw. The bars grow from the zero line when the chart comes into view. When the data changes, they glide to their new size. Several series stand side by side or on top of each other, and negative values go to the other side of zero. Point at the chart, touch it or use the arrow keys to see the values. Screen readers get the same numbers as a table.",
   "useWhen": "Use it to compare separate things, such as products, places or months. Choose horizontal bars for long names. For a change over many moments, a line chart is clearer.",
   "dependencies": {},
-  "shared": ["chart", "chartColors", "ChartFrame", "ChartAxes", "useSmooth", "useRaf", "useReducedMotion", "whenReached", "ChartTooltip", "useGlide"],
+  "shared": ["chart", "chartColors", "ChartFrame", "ChartLoading", "ChartAxes", "useSmooth", "useRaf", "useReducedMotion", "whenReached", "ChartTooltip", "useGlide"],
   "slot": "",
   "usage": { "script": "const data = [\n  { month: 'Jan', visitors: 1200 },\n  { month: 'Feb', visitors: 1850 },\n  { month: 'Mar', visitors: 1640 },\n]\nconst series = [{ key: 'visitors', label: 'Visitors' }]" },
   "variants": [
