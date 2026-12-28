@@ -5,7 +5,7 @@
   "howItWorks": "Give it a list of periods, each with an open, high, low and close. When the chart comes into view, every candle moves from its open to its close and the price tag travels along. Rising candles are hollow and falling ones are filled, so you don't need the colours to tell them apart. Trading volume gets its own strip below. When the data changes, the candles glide to their new place. Point at the chart, touch it or use the arrow keys to see the values. Screen readers get the same numbers as a table.",
   "useWhen": "Use it for prices that move within a day or week, such as shares, energy or an auction. For one value per period, a line chart is clearer.",
   "dependencies": {},
-  "shared": ["chart", "ChartFrame", "ChartAxes", "useSmooth", "useRaf", "useReducedMotion", "whenReached"],
+  "shared": ["chart", "ChartFrame", "ChartAxes", "useSmooth", "useRaf", "useReducedMotion", "whenReached", "ChartTooltip", "useGlide"],
   "slot": "",
   "usage": { "script": "const data = [\n  { date: '3 Mar', open: 24.1, high: 25.6, low: 23.8, close: 25.2, volume: 310 },\n  { date: '4 Mar', open: 25.2, high: 25.9, low: 24.3, close: 24.6, volume: 280 },\n  { date: '5 Mar', open: 24.6, high: 27.1, low: 24.4, close: 26.8, volume: 460 },\n]" },
   "settings": [

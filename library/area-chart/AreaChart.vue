@@ -2,6 +2,7 @@
 import { computed, ref, useId } from 'vue'
 import ChartAxes from '../_shared/ChartAxes.vue'
 import ChartFrame from '../_shared/ChartFrame.vue'
+import ChartHover from '../_shared/ChartHover.vue'
 import { formatCompact, formatNumber, labelWidth, linear, nearest, niceScale, pickLabels } from '../_shared/chart'
 import type { ChartTick } from '../_shared/chart'
 import { chartColor } from '../_shared/chartColors'
@@ -165,11 +166,17 @@ const tip = computed(() => {
 })
 const dots = computed(() => {
   const at = (i: number, s: number) => ({ i, s, x: xs.value[i]!, y: layers.value[s]!.far[i]!, color: areas.value[s]!.color })
-  const list = layers.value.flatMap((layer, s) => layer.alone.map(i => at(i, s)))
+  return layers.value.flatMap((layer, s) => layer.alone.map(i => at(i, s))).filter(dot => Number.isFinite(dot.y) && hasEdge(dot.i, dot.s))
+})
+/** A stacked area without a value has no edge of its own to point at. */
+const hasEdge = (i: number, s: number) => !(stacked.value && layers.value[s]!.base[i] === layers.value[s]!.far[i])
+const edges = computed(() => {
   const i = active.value
-  if (i !== null && props.data[i]) list.push(...areas.value.map((_, s) => at(i, s)).filter(dot => !layers.value[dot.s]!.alone.includes(i)))
-  // A stacked area without a value has no edge of its own to point at.
-  return list.filter(dot => Number.isFinite(dot.y) && !(stacked.value && layers.value[dot.s]!.base[dot.i] === dot.y))
+  if (i === null) return []
+  return layers.value.map((layer, s) => ({
+    points: xs.value.map((x, j) => ({ x, y: layer.far[j]! })), color: areas.value[s]!.color, dimmed: focused.value !== null && focused.value !== s,
+    d: props.line && progress.value === 1 ? layer.line : undefined, mask: layer.cut, dot: hasEdge(i, s) && !layer.alone.includes(i),
+  }))
 })
 const table = computed(() => ({
   columns: [props.x, ...areas.value.map(area => area.label), ...(stacked.value ? ['Total'] : [])],
@@ -198,7 +205,7 @@ const table = computed(() => ({
         <rect class="uncover" :x="box.left" y="-10" :width="uncovered" :height="height + 20" />
       </clipPath>
     </defs>
-    <ChartAxes v-bind="box" :x="xTicks" :y="yTicks" :grid="grid ? 'y' : 'none'" :baseline="toY(0)" />
+    <ChartAxes v-bind="box" :tip :width :x="xTicks" :y="yTicks" :grid="grid ? 'y' : 'none'" :baseline="toY(0)" />
     <g :class="[`is-${fill}`, { 'is-stacked': stacked }]" :clip-path="progress < 1 ? `url(#${id}-uncover)` : undefined">
       <path
         v-for="(layer, s) in layers" :key="`area-${areas[s]!.key}`" class="area" :class="{ 'is-dimmed': focused !== null && focused !== s }"
@@ -206,13 +213,13 @@ const table = computed(() => ({
       />
       <template v-if="line">
         <path
-          v-for="(layer, s) in layers" :key="`line-${areas[s]!.key}`" class="line" :class="{ 'is-dimmed': focused !== null && focused !== s }"
+          v-for="(layer, s) in layers" :key="`line-${areas[s]!.key}`" class="line" :class="{ 'is-calm': tip && progress === 1, 'is-dimmed': focused !== null && focused !== s }"
           :d="layer.line" :stroke="areas[s]!.color" :mask="layer.cut"
         />
       </template>
     </g>
-    <line v-if="tip" class="cross" :x1="tip.x" :x2="tip.x" :y1="box.top" :y2="box.bottom" />
     <circle v-for="dot in dots" :key="`${dot.s}-${dot.i}`" class="dot" :class="{ 'is-dimmed': focused !== null && focused !== dot.s }" :cx="dot.x" :cy="dot.y" r="5" :fill="dot.color" />
+    <ChartHover :x="tip ? tip.x : null" :top="box.top" :bottom="box.bottom" :width :label="tip?.title" :lines="edges" :curve :reach="Math.max(24, (box.right - box.left) / Math.max(1, last))" />
   </ChartFrame>
 </template>
 
@@ -253,14 +260,15 @@ const table = computed(() => ({
   fill-opacity: 0.4;
 }
 
+/* The part around the mouse stays bright. */
+.line.is-calm {
+  opacity: 0.5;
+}
+
 .area.is-dimmed,
 .line.is-dimmed,
 .dot.is-dimmed {
   opacity: 0.2;
-}
-
-.cross {
-  stroke: var(--remco-chart-axis, color-mix(in srgb, currentcolor 32%, transparent));
 }
 
 .dot {

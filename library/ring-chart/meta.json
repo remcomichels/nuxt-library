@@ -5,7 +5,7 @@
   "howItWorks": "Give it a list of objects with a label, a value and a goal. The rings wind up one after another when the chart comes into view. More than 100% goes round again, with a soft shadow under the end. When the data changes, the rings glide to their new length. The names and numbers are next to the rings, or below them on a narrow screen. Put your own text in the middle; a single ring shows its percentage there. Point at a ring, touch it or use the arrow keys to see its percentage. Screen readers get the same numbers as a table.",
   "useWhen": "Use it for progress towards one to four separate goals. For parts of one whole, use a pie chart.",
   "dependencies": {},
-  "shared": ["chart", "chartColors", "ChartFrame", "useSmooth", "useRaf", "useReducedMotion", "whenReached"],
+  "shared": ["chart", "chartColors", "ChartFrame", "useSmooth", "useRaf", "useReducedMotion", "whenReached", "ChartTooltip", "useGlide"],
   "slot": "This week",
   "usage": { "script": "const data = [\n  { label: 'Orders', value: 184, max: 200 },\n  { label: 'Reviews', value: 58, max: 45 },\n  { label: 'New customers', value: 31, max: 60 },\n]" },
   "settings": [

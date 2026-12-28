@@ -2,6 +2,7 @@
 import { computed, ref, useId } from 'vue'
 import ChartAxes from '../_shared/ChartAxes.vue'
 import ChartFrame from '../_shared/ChartFrame.vue'
+import ChartHover from '../_shared/ChartHover.vue'
 import { easeOut, formatCompact, formatNumber, labelWidth, linear, linePath, nearest, niceScale, pickLabels } from '../_shared/chart'
 import type { ChartPoint } from '../_shared/chart'
 import { useSmooth } from '../_shared/useSmooth'
@@ -215,8 +216,7 @@ const table = computed(() => ({
       </template>
       <clipPath v-if="progress < 1" :id="`${id}-drawn`"><rect x="0" y="0" :width="drawnTo" :height /></clipPath>
     </defs>
-    <ChartAxes v-bind="box" :bottom="height - 34" :x="xTicks" :y="yTicks" :grid="grid ? 'y' : 'none'" :baseline="baseY" />
-    <line v-if="tip" class="cross" :x1="tip.x" :x2="tip.x" :y1="box.top" :y2="box.bottom" />
+    <ChartAxes v-bind="box" :tip :width :bottom="height - 34" :x="xTicks" :y="yTicks" :grid="grid ? 'y' : 'none'" :baseline="baseY" />
     <g :clip-path="progress < 1 ? `url(#${id}-drawn)` : undefined">
       <g v-for="half in halves" :key="half.name" :class="half.name" :clip-path="`url(#${id}-${half.name})`">
         <path v-if="fill" class="fill" :d="fill" :fill="`url(#${id}-${half.name}-fill)`" />
@@ -233,9 +233,9 @@ const table = computed(() => ({
         <tspan :fill="mark.color">{{ mark.sign }}</tspan><tspan class="value" dx="5">{{ mark.text }}</tspan><tspan v-if="mark.word" class="word" dx="5">{{ mark.word }}</tspan>
       </text>
     </g>
-    <circle
-      v-if="active !== null && Number.isFinite(points[active]?.y)" class="dot is-active" :cx="points[active]!.x" :cy="points[active]!.y" r="5"
-      :fill="sideOf(values[active]!).color ?? 'currentcolor'"
+    <ChartHover
+      :x="tip ? tip.x : null" :top="box.top" :bottom="box.bottom" :width :label="tip?.title"
+      :lines="tip ? [{ points, color: sideOf(values[active!]!).color ?? 'currentcolor' }] : []" :curve
     />
   </ChartFrame>
 </template>
@@ -256,10 +256,6 @@ const table = computed(() => ({
 
 .flat {
   stroke: var(--remco-chart-muted, color-mix(in srgb, currentcolor 66%, transparent));
-}
-
-.cross {
-  stroke: var(--remco-chart-axis, color-mix(in srgb, currentcolor 32%, transparent));
 }
 
 .dot {

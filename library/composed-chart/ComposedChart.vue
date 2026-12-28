@@ -2,6 +2,7 @@
 import { computed, ref, useId } from 'vue'
 import ChartAxes from '../_shared/ChartAxes.vue'
 import ChartFrame from '../_shared/ChartFrame.vue'
+import ChartHover from '../_shared/ChartHover.vue'
 import { enter, formatCompact, formatNumber, labelWidth, linear, linePath, nearest, niceScale, pickLabels } from '../_shared/chart'
 import type { ChartLegendItem, ChartPoint } from '../_shared/chart'
 import { chartColor } from '../_shared/chartColors'
@@ -192,8 +193,8 @@ const table = computed(() => ({
         <rect x="0" y="-10" :width="wipes[i]" :height="height + 20" />
       </clipPath>
     </defs>
-    <rect v-if="tip" class="band" :x="tip.x - Math.max(slot, 2) / 2" :y="box.top" :width="Math.max(slot, 2)" :height="Math.max(0, box.bottom - box.top)" :rx="Math.min(4, slot / 4)" />
-    <ChartAxes v-bind="box" :x="xTicks" :y="yTicks" :grid="grid ? 'y' : 'none'" />
+    <ChartHover :x="tip ? tip.x : null" :top="box.top" :bottom="box.bottom" :width :lines="[]" :band="Math.max(slot, 2)" />
+    <ChartAxes v-bind="box" :tip :width :x="xTicks" :y="yTicks" :grid="grid ? 'y' : 'none'" />
     <template v-for="(line, i) in lines" :key="line.index">
       <path
         v-if="areaPaths[i]" class="area" :class="{ 'is-dimmed': isDimmed(line.index) }" :d="areaPaths[i]" :fill="line.color"
@@ -214,11 +215,15 @@ const table = computed(() => ({
       </g>
       <template v-for="(point, j) in linePoints[i]" :key="j">
         <circle
-          v-if="Number.isFinite(point.y) && (showPoints && line.type === 'line' || active === j)"
-          :cx="point.x" :cy="point.y" :r="(active === j ? 5.5 : 4) * grown(i, point.x)" :fill="line.color"
+          v-if="Number.isFinite(point.y) && showPoints && line.type === 'line'"
+          :cx="point.x" :cy="point.y" :r="4 * grown(i, point.x)" :fill="line.color"
         />
       </template>
     </g>
+    <ChartHover
+      :x="tip ? tip.x : null" :top="box.top" :bottom="box.bottom" :width :label="tip?.title" :cross="false" :curve
+      :lines="lines.map((line, i) => ({ points: linePoints[i]!, color: line.color, dimmed: isDimmed(line.index) }))"
+    />
   </ChartFrame>
 </template>
 
@@ -250,11 +255,6 @@ const table = computed(() => ({
 .line circle {
   stroke: var(--remco-chart-surface, Canvas);
   stroke-width: 2;
-}
-
-.band {
-  fill: currentcolor;
-  fill-opacity: 0.07;
 }
 
 .base {

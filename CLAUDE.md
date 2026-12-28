@@ -47,7 +47,7 @@ Rules:
 - Frame loops go through `useRaf`, stop off-screen, and everything is cleaned up on unmount.
 - Other people's code: this repo is public. Reuse only MIT or similarly free code, with its full copyright and
   licence notice in a comment at the top of the file. Never copy or port React Bits or Vue Bits: their licence forbids it.
-- Charts share `ChartFrame` (size, entrance, legend, tooltip, keyboard, table), `ChartAxes`, `chart` (maths), `chartColors`
+- Charts share `ChartFrame` (size, entrance, legend, tooltip, keyboard, table), `ChartAxes`, `ChartHover` (what glides with the mouse in charts with lines), `chart` (maths), `chartColors`
   and `useSmooth` in `_shared`; `library/line-chart` shows how. They share the `--remco-chart-*` variables too, and settings
   with the same name (`data`, `x`, `series`, `label`, `height`, `grid`, `legend`, `duration`, `start`, `format`) mean the same.
 - Never animate `fill` or `stroke` colours in `@keyframes`: with `color-mix()` and `currentcolor` that crashes the tab in Chrome 159.

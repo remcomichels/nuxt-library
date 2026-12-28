@@ -75,12 +75,12 @@ test('the tooltip lists what you see from top to bottom, with the total', () => 
   const read = async () => (await page.locator('.tip').innerText()).replace(/\s+/g, ' ')
   await page.focus('.plot')
   await page.keyboard.press('ArrowRight')
-  assert.equal(await read(), '00:00 0.0 MW Sun 2.6 MW Wind 3.1 MW Tide 5.7 MW Total')
+  assert.equal(await read(), '00:00 0.0 MW Sun 2.5 MW Wind 3.4 MW Tide 5.8 MW Total')
   assert.equal(await page.locator('.dot').count(), 2) // no sun at midnight, so no dot
   await set(page, { stack: 'percent' })
-  assert.match(await read(), /0% · 0\.0 MW Sun 46% · 2\.6 MW Wind 54% · 3\.1 MW Tide/)
+  assert.match(await read(), /0% · 0\.0 MW Sun 42% · 2\.5 MW Wind 58% · 3\.4 MW Tide/)
   await set(page, { stack: 'none' })
-  assert.equal(await read(), '00:00 3.1 MW Tide 2.6 MW Wind 0.0 MW Sun')
+  assert.equal(await read(), '00:00 3.4 MW Tide 2.5 MW Wind 0.0 MW Sun')
 }))
 
 test('missing, negative, huge, single and no values', () => withChart({ reducedMotion: true, width: 320 }, async (page) => {
@@ -120,7 +120,7 @@ test('rises from the left, and settles on the right numbers', () => withChart({ 
   assert.ok(ys[0] < BOTTOM - 5, 'the left has risen')
   assert.equal(ys.at(-1), BOTTOM, 'the right is still flat')
   await page.waitForFunction(() => !document.querySelector('.uncover'))
-  near(through((await paths(page, '.line'))[0])[0][1], yOf(3.1, 15))
+  near(through((await paths(page, '.line'))[0])[0][1], yOf(2.8 + 1.6 * Math.cos(2.4 / 12.4 * Math.PI * 2), 15))
 }))
 
 test('survives a different length while active, other series and unmounting', () => withChart({}, async (page) => {
@@ -135,4 +135,46 @@ test('survives a different length while active, other series and unmounting', ()
   await set(page, { duration: 2 })
   await page.evaluate(() => remco.show(false))
   await page.waitForTimeout(200)
+}))
+
+const hoverFrames = async (page) => {
+  const box = await page.locator('.plot').boundingBox()
+  await page.mouse.move(box.x + box.width * 0.3, box.y + box.height / 2)
+  await page.waitForTimeout(700)
+  await page.evaluate(() => {
+    window.frames = []
+    const read = () => {
+      const dot = document.querySelector('.hover .dot')
+      const line = document.querySelector('.line')
+      const at = new DOMPoint(Number(dot.getAttribute('cx')), Number(dot.getAttribute('cy')))
+      window.frames.push({ x: at.x, tip: document.querySelector('.tip').getBoundingClientRect().left, onLine: line.isPointInStroke(at) })
+      if (window.frames.length < 70) requestAnimationFrame(read)
+    }
+    requestAnimationFrame(read)
+  })
+  await page.mouse.move(box.x + box.width * 0.45, box.y + box.height / 2)
+  await page.waitForFunction(() => window.frames.length >= 70)
+  return page.evaluate(() => window.frames)
+}
+const settled = { data: Array.from({ length: 9 }, (_, i) => ({ x: `M${i}`, a: [3, 8, 2, 9, 4, 7, 1, 6, 5][i] })), x: 'x', series: [{ key: 'a' }], duration: 0 }
+
+test('the crosshair, dot and tooltip glide to the next point, with the dot on the line', () => withChart({ settings: settled }, async (page) => {
+  const frames = await hoverFrames(page)
+  const [first, last] = [frames[0], frames.at(-1)]
+  for (const key of ['x', 'tip']) {
+    const between = frames.filter(frame => frame[key] > first[key] + 1 && frame[key] < last[key] - 1)
+    assert.ok(between.length >= 5, `${key}: ${between.length} frames on the way`)
+    assert.ok(frames.every((frame, i) => i === 0 || frame[key] >= frames[i - 1][key] - 0.01), `${key} never goes back`)
+  }
+  assert.ok(frames.every(frame => frame.onLine))
+  const free = await page.evaluate(() => {
+    const name = document.querySelector('.hover .name').getBoundingClientRect()
+    return [...document.querySelectorAll('.remco-chart-axes text[text-anchor=middle]:not(.is-covered)')].map(text => text.getBoundingClientRect()).every(box => box.right <= name.left || box.left >= name.right)
+  })
+  assert.ok(free, 'the name on the axis covers no other label')
+}))
+
+test('with reduced motion the hover jumps to the next point', () => withChart({ settings: settled, reducedMotion: true }, async (page) => {
+  const xs = new Set((await hoverFrames(page)).map(frame => frame.x))
+  assert.ok(xs.size <= 2, [...xs].join())
 }))

@@ -149,7 +149,7 @@ test('pointing picks the nearest axis by angle and shows every shape', async () 
   }
   assert.match(await item.page.textContent('.tip'), /90\s*Anna\s*95\s*Ben/)
   // Beside the chart, not on top of the shapes.
-  await item.page.waitForTimeout(250)
+  await item.page.waitForTimeout(900) // it glides there
   const tip = await item.page.locator('.tip').boundingBox()
   assert.ok(tip.x >= plot.x && tip.x + tip.width < plot.x + cx - radius * 0.8, JSON.stringify(tip))
   // Fewer axes while the last one is active.

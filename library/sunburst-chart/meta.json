@@ -5,7 +5,7 @@
   "howItWorks": "Give it one part with children, which can have children of their own. The middle is the whole, and every ring outside it splits the ring before. Click, tap or press Enter on a part with children to zoom in. Click the middle, press Escape or use the path below the chart to go back. A thin line outside the last ring means there is more to open. When the data changes, all parts glide to their new place. Screen readers get the same numbers as a table.",
   "useWhen": "Use it for a whole that splits into parts, and those into smaller parts, such as a budget. For one level, a donut or bar chart is clearer.",
   "dependencies": {},
-  "shared": ["chart", "chartColors", "ChartFrame", "useSmooth", "useRaf", "useReducedMotion", "whenReached"],
+  "shared": ["chart", "chartColors", "ChartFrame", "useSmooth", "useRaf", "useReducedMotion", "whenReached", "ChartTooltip", "useGlide"],
   "slot": "",
   "usage": { "script": "const data = {\n  label: 'Home',\n  children: [\n    { label: 'Kitchen', children: [{ label: 'Tools', value: 320 }, { label: 'Oven', value: 890 }] },\n    { label: 'Garden', children: [{ label: 'Plants', value: 410 }, { label: 'Shed', value: 650 }] },\n    { label: 'Attic', value: 480 },\n  ],\n}" },
   "settings": [

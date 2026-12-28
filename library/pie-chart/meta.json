@@ -5,7 +5,7 @@
   "howItWorks": "Give it a list of parts, each with a label and a value. The slices sweep open when the chart comes into view, while the total counts up in the hole. When there is no room for names beside the slices, a list with the values appears below. Point at a slice, touch it or use the arrow keys to see its value and share. When the data changes, the slices glide to their new size. Screen readers get all numbers as a table.",
   "useWhen": "Use it for the parts of one whole, with a few parts that clearly differ in size. To compare parts of about the same size, a bar chart is clearer.",
   "dependencies": {},
-  "shared": ["chart", "chartColors", "ChartFrame", "useSmooth", "useRaf", "useReducedMotion", "whenReached"],
+  "shared": ["chart", "chartColors", "ChartFrame", "useSmooth", "useRaf", "useReducedMotion", "whenReached", "ChartTooltip", "useGlide"],
   "slot": "",
   "usage": { "script": "const data = [\n  { label: 'Direct', value: 4200 },\n  { label: 'Search', value: 3100 },\n  { label: 'Social', value: 1700 },\n]" },
   "settings": [

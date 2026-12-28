@@ -5,22 +5,22 @@ import AreaChart from './AreaChart.vue'
 // Absent on the Preview tab, the live values on the Playground tab.
 defineProps<{ settings?: Record<string, unknown> }>()
 
-// Skerrow is a made-up island. Megawatts, every two hours.
-const tide = [3.1, 4.4, 3.6, 1.8, 1.2, 2.6, 4.3, 3.9, 2.1, 1.1, 2.2, 4, 3.5]
+// Skerrow is a made-up island. Megawatts, every half hour.
+const wave = (hour: number, high: number, length: number) => Math.cos((hour - high) / length * Math.PI * 2)
+const bell = (hour: number, noon: number, wide: number) => Math.exp(-(((hour - noon) / wide) ** 2))
 const seasons = {
-  Summer: {
-    wind: [2.6, 2.2, 1.9, 1.7, 2, 2.4, 2.9, 3.4, 3.8, 3.6, 3.2, 2.9, 2.7],
-    sun: [0, 0, 0.1, 1.4, 4.1, 6.6, 7.6, 7.1, 5.2, 2.6, 0.6, 0, 0],
-  },
-  Winter: {
-    wind: [6.2, 6.8, 7.4, 6.9, 5.8, 5.1, 4.9, 5.6, 6.7, 7.7, 8.1, 7.4, 6.6],
-    sun: [0, 0, 0, 0, 0.4, 1.5, 2.1, 1.3, 0.2, 0, 0, 0, 0],
-  },
+  Summer: { wind: (hour: number) => 2.8 - 0.8 * wave(hour, 5, 24) + 0.25 * wave(hour, 15, 9), sun: (hour: number) => 7.6 * bell(hour, 12.7, 4) },
+  Winter: { wind: (hour: number) => 6.5 + 1.1 * wave(hour, 20, 17) + 0.4 * wave(hour, 4, 10), sun: (hour: number) => 2.1 * bell(hour, 12.2, 2.2) },
 }
 const season = ref<keyof typeof seasons>('Summer')
-const data = computed(() => tide.map((value, i) => ({
-  time: `${String(i * 2).padStart(2, '0')}:00`, tide: value, wind: seasons[season.value].wind[i]!, sun: seasons[season.value].sun[i]!,
-})))
+const data = computed(() => Array.from({ length: 49 }, (_, i) => {
+  const hour = i / 2
+  const sun = seasons[season.value].sun(hour)
+  return {
+    time: `${String(Math.floor(hour)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`,
+    tide: 2.8 + 1.6 * wave(hour, 2.4, 12.4), wind: seasons[season.value].wind(hour), sun: sun < 0.05 ? 0 : sun,
+  }
+}))
 const series = [{ key: 'tide', label: 'Tide' }, { key: 'wind', label: 'Wind' }, { key: 'sun', label: 'Sun' }]
 const power = (value: number) => `${value.toFixed(1)} MW`
 </script>

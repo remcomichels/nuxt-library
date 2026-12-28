@@ -5,7 +5,7 @@
   "howItWorks": "Give it a list with one object per axis, the key for the name of the axis and the keys to draw. The shapes unfold from the centre, axis by axis, when the chart comes into view. When the data changes, they glide to their new shape. Point near an axis, touch it or use the arrow keys to see its values. The grid makes itself smaller when the names need more room. With one or two axes it draws lines from the centre instead of a shape. Screen readers get the same numbers as a table.",
   "useWhen": "Use it to compare the profile of one to three things, on 3 to 10 scores with the same scale. To read exact values or compare many things, a bar chart is clearer.",
   "dependencies": {},
-  "shared": ["chart", "chartColors", "ChartFrame", "useSmooth", "useRaf", "useReducedMotion", "whenReached"],
+  "shared": ["chart", "chartColors", "ChartFrame", "useSmooth", "useRaf", "useReducedMotion", "whenReached", "ChartTooltip", "useGlide"],
   "slot": "",
   "usage": { "script": "const data = [\n  { skill: 'Balance', anna: 80, ben: 60 },\n  { skill: 'Strength', anna: 55, ben: 85 },\n  { skill: 'Speed', anna: 70, ben: 65 },\n  { skill: 'Focus', anna: 90, ben: 50 },\n  { skill: 'Stamina', anna: 60, ben: 75 },\n]\nconst series = [\n  { key: 'anna', label: 'Anna' },\n  { key: 'ben', label: 'Ben' },\n]" },
   "settings": [

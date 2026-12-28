@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import ChartAxes from '../_shared/ChartAxes.vue'
 import ChartFrame from '../_shared/ChartFrame.vue'
+import ChartHover from '../_shared/ChartHover.vue'
 import { formatCompact, formatNumber, labelWidth, linear, linePath, nearest, niceScale, pickLabels } from '../_shared/chart'
 import type { ChartPoint, ChartTick } from '../_shared/chart'
 import { chartColor } from '../_shared/chartColors'
@@ -251,6 +252,12 @@ const tip = computed(() => {
     rows: lines.value.map(line => ({ label: line.label, color: line.color, value: show(valueOf(row, line.key)) })),
   }
 })
+const hoverLines = computed(() => active.value === null
+  ? []
+  : lines.value.map((line, i) => ({
+      points: points.value[i]!, color: line.color, dimmed: highlighted.value !== null && highlighted.value !== i,
+      d: progress.value === 1 ? linePath(points.value[i]!, props.curve) : undefined,
+    })))
 const table = computed(() => ({
   columns: [props.x, ...lines.value.map(line => line.label)],
   rows: props.data.map((row, i) => [names.value[i]!, ...lines.value.map(line => show(valueOf(row, line.key)))]),
@@ -264,14 +271,13 @@ const table = computed(() => ({
     :legend="legend && lines.length > 1 ? lines.map(line => ({ label: line.label, color: line.color, shape: 'line' })) : []"
     @keydown="near = null"
   >
-    <ChartAxes v-bind="box" :x="xTicks" :y="yTicks" :grid="grid ? 'y' : 'none'" :baseline="zeroLine" />
+    <ChartAxes v-bind="box" :tip :width :x="xTicks" :y="yTicks" :grid="grid ? 'y' : 'none'" :baseline="zeroLine" />
     <line v-if="referenceLabel" class="reference" :x1="box.left" :x2="box.right" :y1="toY(smooth[2]!)" :y2="toY(smooth[2]!)" />
-    <line v-if="tip" class="cross" :x1="tip.x" :x2="tip.x" :y1="box.top" :y2="box.bottom" />
 
     <g v-for="(line, i) in drawing" :key="i" class="series" :class="{ 'is-dimmed': highlighted !== null && highlighted !== i }">
       <template v-for="(part, p) in line.parts" :key="p">
         <path
-          v-if="!part.single" class="line" :d="part.d" :stroke="line.color" pathLength="1"
+          v-if="!part.single" class="line" :class="{ 'is-calm': tip && progress === 1 && (highlighted === null || highlighted === i) }" :d="part.d" :stroke="line.color" pathLength="1"
           :stroke-dasharray="progress < 1 ? `${part.part} 1` : undefined" :visibility="part.part > 0 ? undefined : 'hidden'"
         />
         <template v-if="part.single || withDots">
@@ -302,14 +308,7 @@ const table = computed(() => ({
     <text v-if="referenceLabel" class="reference-label" :x="referenceLabel.x" :y="toY(smooth[2]!) + referenceLabel.dy" :text-anchor="referenceLabel.anchor">
       <tspan v-if="referenceLabel.name" class="muted">{{ `${referenceLabel.name} ` }}</tspan>{{ referenceLabel.number }}
     </text>
-    <template v-if="active !== null">
-      <template v-for="(line, i) in lines" :key="i">
-        <circle
-          v-if="Number.isFinite(points[i]![active]?.y)" class="dot is-active" :class="{ 'is-dimmed': highlighted !== null && highlighted !== i }"
-          :cx="points[i]![active]!.x" :cy="points[i]![active]!.y" r="6" :fill="line.color"
-        />
-      </template>
-    </template>
+    <ChartHover :x="tip ? tip.x : null" :top="box.top" :bottom="box.bottom" :width :label="tip?.title" :lines="hoverLines" :curve :reach="Math.max(24, (box.right - box.left) / Math.max(1, data.length - 1))" />
   </ChartFrame>
 </template>
 
@@ -328,12 +327,17 @@ const table = computed(() => ({
 }
 
 .series,
-.is-active {
+.line {
   transition: opacity 0.2s ease;
 }
 
 .is-dimmed {
   opacity: 0.2;
+}
+
+/* The part around the mouse stays bright. */
+.line.is-calm {
+  opacity: 0.5;
 }
 
 .line {
@@ -343,7 +347,6 @@ const table = computed(() => ({
   stroke-linejoin: round;
 }
 
-.cross,
 .leader {
   stroke: var(--remco-chart-axis, color-mix(in srgb, currentcolor 32%, transparent));
 }

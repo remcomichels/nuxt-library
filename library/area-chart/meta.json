@@ -5,7 +5,7 @@
   "howItWorks": "Give it a list of objects, the key for the labels below and the keys to draw. The areas can lie on top of each other as a stack, show their share of 100%, or overlap. They rise from the base line, from left to right, when the chart comes into view. When the data changes, they glide to their new shape. Point at the chart, touch it or use the arrow keys to see the values and the total. Screen readers get the same numbers as a table.",
   "useWhen": "Use it for how a total changes over time and what it is made of. Use at most five areas. To compare the parts with each other, a line chart is clearer. In a stack, one series should be all positive or all negative.",
   "dependencies": {},
-  "shared": ["chart", "chartColors", "ChartFrame", "ChartAxes", "useSmooth", "useRaf", "useReducedMotion", "whenReached"],
+  "shared": ["chart", "chartColors", "ChartFrame", "ChartAxes", "useSmooth", "useRaf", "useReducedMotion", "whenReached", "ChartTooltip", "useGlide", "ChartHover"],
   "slot": "",
   "usage": { "script": "const data = [\n  { month: 'Jan', web: 1200, app: 640 },\n  { month: 'Feb', web: 1850, app: 910 },\n  { month: 'Mar', web: 1640, app: 1380 },\n]\nconst series = [{ key: 'web', label: 'Website' }, { key: 'app', label: 'App' }]" },
   "settings": [

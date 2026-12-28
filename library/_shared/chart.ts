@@ -93,6 +93,24 @@ function partPath(points: ChartPoint[], curve: 'smooth' | 'straight' | 'step'): 
   return path
 }
 
+/** The height of the drawn line at `x`, NaN in a gap. Outside the line: its nearest end. Steps are cut short, so a dot never jumps. */
+export function curveAt(points: ChartPoint[], x: number, curve: 'smooth' | 'straight' | 'step' = 'smooth'): number {
+  if (points.length === 0) return Number.NaN
+  const next = points.findIndex(point => point.x >= x)
+  if (next === -1) return points.at(-1)!.y
+  if (next === 0 || points[next]!.x === x) return points[next]!.y
+  const [a, b] = [points[next - 1]!, points[next]!]
+  if (!Number.isFinite(a.y) || !Number.isFinite(b.y)) return Number.NaN
+  const wide = b.x - a.x
+  const t = (x - a.x) / wide
+  if (curve !== 'smooth') return a.y + (b.y - a.y) * t
+  // A slope only depends on the neighbours. A gap next to it counts as an end, like in the path.
+  const near = [points[next - 2], a, b, points[next + 1]].filter(point => point !== undefined && Number.isFinite(point.y)) as ChartPoint[]
+  const slopes = slopesOf(near)
+  const [from, to] = [slopes[near.indexOf(a)]! * wide, slopes[near.indexOf(b)]! * wide]
+  return a.y + t * (from + t * (3 * (b.y - a.y) - 2 * from - to + t * (from + to - 2 * (b.y - a.y))))
+}
+
 /** The slope at every point: flat at a peak or dip, and never steep enough to overshoot. */
 function slopesOf(points: ChartPoint[]): number[] {
   const between = points.slice(1).map((b, i) => {
@@ -146,4 +164,11 @@ export const easeOut = (t: number): number => 1 - (1 - Math.min(1, Math.max(0, t
 export function enter(progress: number, index = 0, count = 1, overlap = 0.6): number {
   const wait = count > 1 ? (1 - overlap) * index / (count - 1) : 0
   return easeOut((progress - wait) / (count > 1 ? Math.max(0.01, overlap) : 1))
+}
+
+/** The name of the active point on the x axis: its text, width and middle. It stays inside the chart. */
+export function nameOnAxis(label: string, x: number, width: number): { text: string, wide: number, x: number } {
+  const text = label.length > 20 ? `${label.slice(0, 19).trimEnd()}…` : label
+  const wide = Math.min(width, labelWidth([text]) + 22)
+  return { text, wide, x: Math.max(wide / 2, Math.min(width - wide / 2, x)) }
 }

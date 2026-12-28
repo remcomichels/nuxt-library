@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { arcPath, enter, formatCompact, linear, linePath, nearest, niceScale, onCircle, pickLabels } from '../library/_shared/chart.ts'
+import { arcPath, curveAt, enter, formatCompact, linear, linePath, nearest, niceScale, onCircle, pickLabels } from '../library/_shared/chart.ts'
 
 test('scales go to round numbers around the data', () => {
   assert.deepEqual(niceScale(3, 97), { min: 0, max: 100, ticks: [0, 20, 40, 60, 80, 100] })
@@ -47,4 +47,15 @@ test('labels, nearest point, numbers and entrance', () => {
   assert.equal(enter(0, 0, 5), 0)
   assert.equal(enter(1, 4, 5), 1)
   assert.ok(enter(0.5, 0, 5) > enter(0.5, 4, 5))
+})
+
+test('curveAt gives the height of the drawn line between two points', () => {
+  const points = [{ x: 0, y: 0 }, { x: 10, y: 10 }, { x: 20, y: 0 }]
+  assert.equal(curveAt(points, 5), 6.25)
+  assert.equal(curveAt(points, 10), 10)
+  assert.equal(curveAt(points, 2, 'straight'), 2)
+  assert.ok(curveAt(points, 9) > 9) // round at the peak
+  assert.equal(curveAt(points, -5), 0) // outside: the nearest end
+  assert.ok(Number.isNaN(curveAt([{ x: 0, y: 1 }, { x: 10, y: Number.NaN }, { x: 20, y: 1 }], 5)))
+  assert.ok(Number.isNaN(curveAt([], 5)))
 })

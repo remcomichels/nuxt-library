@@ -95,7 +95,7 @@ test('odd data never breaks it', () => withChart(base, async (page) => {
       return box.left < -1 || box.right > 321
     }).map(text => text.textContent))
     assert.deepEqual(sticksOut, [], name)
-    const overlaps = await page.evaluate(() => [...document.querySelectorAll('.plot text[text-anchor=middle]')].map(text => text.getBoundingClientRect()).some((box, i, all) => i > 0 && box.left < all[i - 1].right))
+    const overlaps = await page.evaluate(() => [...document.querySelectorAll('.remco-chart-axes text[text-anchor=middle]:not(.is-covered)')].map(text => text.getBoundingClientRect()).some((box, i, all) => i > 0 && box.left < all[i - 1].right))
     assert.ok(!overlaps, name)
     if (name === 'huge') assert.match(await page.textContent('.legend'), /remarkably long/)
     if (name === 'many') {

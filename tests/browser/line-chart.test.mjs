@@ -196,3 +196,20 @@ test('with reduced motion everything is there at once', async () => {
     await still.close()
   }
 })
+
+test('the lines are bright at rest, and calm down around the part under the mouse', async () => {
+  const { page, errors, close } = await openItem('line-chart', { settings: {
+    data: [1, 5, 2, 6].map((a, i) => ({ x: `M${i}`, a, b: 9 - a })), x: 'x', series: [{ key: 'a' }, { key: 'b' }], duration: 0,
+  } })
+  try {
+    const opacity = selector => page.$$eval(selector, all => all.map(one => Number(getComputedStyle(one).opacity)))
+    assert.deepEqual([await opacity('.series'), await opacity('.series .line')], [[1, 1], [1, 1]])
+    await page.focus('.plot')
+    await page.keyboard.press('ArrowRight')
+    await page.waitForTimeout(500)
+    assert.deepEqual([await opacity('.series'), await opacity('.series .line'), await opacity('.hover .bright')], [[1, 1], [0.5, 0.5], [1, 1]])
+    assert.deepEqual(errors, [])
+  } finally {
+    await close()
+  }
+})
