@@ -121,6 +121,30 @@ test('sharpen covers the image at once with large pixels that get smaller', () =
     }, { selector: CANVAS, first }, TIMEOUT)
   }))
 
+test('the blocks can be as small as 4px', () => {
+  const ramp = '<linearGradient id="a"><stop/><stop offset="1" stop-color="#fff"/></linearGradient><rect width="600" height="400" fill="url(#a)"/>'
+  return withItem({ settings: { pattern: 'sharpen', duration: 5, size: 4, src: picture(600, 400, ramp), style: 'width: 400px; height: 300px' } }, async (page) => {
+    await scrollToDemo(page)
+    await page.waitForFunction(selector => document.querySelector(selector)?.width === 800, CANVAS, TIMEOUT)
+    const blocks = await page.$eval(CANVAS, (canvas) => {
+      const row = new Uint32Array(canvas.getContext('2d').getImageData(0, 100, 800, 1).data.buffer)
+      return row.filter((color, x) => color !== row[x - 1]).length
+    })
+    assert.ok(blocks > 90 && blocks <= 100, `${blocks} blocks next to each other`)
+  })
+})
+
+test('the example switches between large and small pixels, and plays again', () =>
+  withItem({ settings: undefined }, async (page) => {
+    await scrollToDemo(page)
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight))
+    await allPlain(page)
+    await page.click('button:text("Small pixels")')
+    await isPlaying(page)
+    assert.equal(await page.getAttribute('button:text("Small pixels")', 'aria-pressed'), 'true')
+    await allPlain(page)
+  }))
+
 test('blocks can have a colour before they show the image', () =>
   withItem({ settings: { color: '#00ff00', src: RED, duration: 3 } }, async (page) => {
     await scrollToDemo(page)

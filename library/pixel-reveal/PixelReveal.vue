@@ -16,7 +16,7 @@ const props = withDefaults(defineProps<{
   pattern?: Pattern
   /** The way 'sweep' moves: 'up' starts at the bottom, 'right' starts at the left. */
   direction?: Direction
-  /** Largest blocks, in px. They are cut in four until the image is sharp. */
+  /** Largest blocks, in px. They are cut in four until the image is sharp. Below 12 they turn sharp at once. */
   size?: number
   /** Seconds. */
   duration?: number
@@ -138,7 +138,7 @@ function prepare(): void {
   const ratio = Math.min(2, window.devicePixelRatio)
   const width = Math.round(clientWidth * ratio)
   const height = Math.round(clientHeight * ratio)
-  const size = Math.max(8, props.size)
+  const size = Math.max(4, props.size)
   const columns = Math.max(1, Math.round(clientWidth / size))
   const rows = Math.max(1, Math.round(clientHeight / (clientWidth / columns)))
 

@@ -99,6 +99,9 @@ const pictures = [
   { title: 'Night watch', src: owl(), alt: 'An owl with orange eyes in front of the moon', width: 720, height: 960, pattern: 'sharpen' },
 ] as const
 
+// The Playground has its own setting for this.
+const small = ref(false)
+
 const reveals = ref<InstanceType<typeof PixelReveal>[]>([])
 
 function replay(): void {
@@ -112,8 +115,8 @@ function replay(): void {
       <PixelReveal
         ref="reveals"
         class="demo__image"
-        :pattern="picture.pattern"
-        :size="picture.width > 1000 ? 64 : 40"
+        :pattern="small && picture.pattern === 'sharpen' ? 'random' : picture.pattern"
+        :size="small ? 8 : picture.width > 1000 ? 64 : 40"
         v-bind="settings"
         :src="String(settings?.src || picture.src)"
         :alt="String(settings?.alt || picture.alt)"
@@ -122,9 +125,15 @@ function replay(): void {
       />
       <figcaption>{{ picture.title }}</figcaption>
     </figure>
-    <button type="button" @click="replay">
-      Play again
-    </button>
+    <div class="demo__bar">
+      <button type="button" @click="replay">
+        Play again
+      </button>
+      <div v-if="!settings" class="demo__sizes" role="group" aria-label="Size of the pixels">
+        <button type="button" :aria-pressed="!small" @click="small = false">Large pixels</button>
+        <button type="button" :aria-pressed="small" @click="small = true">Small pixels</button>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -153,9 +162,19 @@ function replay(): void {
   opacity: 0.65;
 }
 
-.demo button {
+.demo__bar {
+  display: flex;
+  flex-wrap: wrap;
   grid-column: 1 / -1;
-  justify-self: start;
+  gap: 8px 24px;
+}
+
+.demo__sizes {
+  display: flex;
+  gap: 8px;
+}
+
+.demo button {
   padding: 10px 18px;
   border: 1px solid rgb(241 242 238 / 0.25);
   border-radius: 999px;
@@ -167,7 +186,8 @@ function replay(): void {
   transition: background-color 0.2s, color 0.2s;
 }
 
-.demo button:hover {
+.demo button:hover,
+.demo button[aria-pressed='true'] {
   background: #f1f2ee;
   color: #0e0e0e;
 }

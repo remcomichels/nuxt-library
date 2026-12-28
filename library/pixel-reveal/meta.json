@@ -12,7 +12,7 @@
     { "name": "alt", "type": "text", "default": "", "example": "A photo", "description": "Describes the image to screen readers. Leave it empty when the image is only decoration." },
     { "name": "pattern", "type": "choice", "default": "random", "options": ["random", "center", "sweep", "sharpen"], "description": "Which blocks come first. random: all over the image. center: from the middle outward. sweep: from one side to the other. sharpen: all blocks at once." },
     { "name": "direction", "type": "choice", "default": "up", "options": ["up", "down", "left", "right"], "description": "The way sweep moves. up starts at the bottom, right starts at the left. Only for sweep." },
-    { "name": "size", "type": "number", "default": 64, "min": 16, "max": 200, "step": 4, "description": "Size of the largest blocks, in pixels." },
+    { "name": "size", "type": "number", "default": 64, "min": 4, "max": 200, "step": 4, "description": "Size of the largest blocks, in pixels. Large blocks are cut into smaller ones until the image is sharp. Small ones, such as 8, fill the image like fine grain and then turn sharp at once." },
     { "name": "duration", "type": "number", "default": 1.6, "min": 0.2, "max": 5, "step": 0.1, "description": "How long the whole reveal takes, in seconds." },
     { "name": "start", "type": "number", "default": 80, "min": 10, "max": 100, "step": 1, "description": "How high the top edge must come before it plays, in % of the screen height. 100 is the bottom of the screen, 50 the middle." },
     { "name": "color", "type": "color", "default": null, "description": "Blocks have this color just before they show the image. Leave empty for no color." }
