@@ -43,11 +43,19 @@ test('the content is in the server HTML, and the grain is hidden from screen rea
   assert.match(html, /<div class="remco-grain__layer[^>]*aria-hidden="true"/)
 })
 
+test('the grain stands still, unless you ask for more', async () => {
+  const { page, close } = await openGrain()
+  try {
+    assert.equal(await style(page, noise, 'animationName'), 'none')
+    assert.equal(await page.locator(noise).evaluate(el => el.getAnimations().length), 0)
+  } finally { await close() }
+})
+
 test('the grain is visible, moves without a frame loop and rests off-screen', async () => {
-  const { page, errors, close } = await openGrain()
+  const { page, errors, close } = await openGrain({ settings: { fps: 12 } })
   try {
     const grainy = await roughness(page)
-    await page.evaluate(() => window.remco.set({ opacity: 0 }))
+    await page.evaluate(() => window.remco.set({ opacity: 0, fps: 12 }))
     await page.waitForFunction(() => getComputedStyle(document.querySelector('.remco-grain__layer')).opacity === '0')
     const clean = await roughness(page)
     assert.ok(grainy > clean + 1, `with grain ${grainy}, without ${clean}`)
@@ -140,7 +148,7 @@ test('cover puts the grain over the whole screen, and clicks and text selection 
 })
 
 test('still with reduced motion, gone in print and with forced colours', async () => {
-  const { page, close } = await openGrain({ reducedMotion: true })
+  const { page, close } = await openGrain({ reducedMotion: true, settings: { fps: 12 } })
   try {
     assert.equal(await style(page, noise, 'animationName'), 'none')
     assert.ok(await page.locator(layer).isVisible())
@@ -168,7 +176,7 @@ test('without a canvas the content is simply clean', async () => {
 })
 
 test('unmounting leaves no nodes, listeners or animations', async () => {
-  const { page, errors, close } = await openGrain()
+  const { page, errors, close } = await openGrain({ settings: { fps: 12 } })
   try {
     await page.evaluate(() => {
       window.removed = []

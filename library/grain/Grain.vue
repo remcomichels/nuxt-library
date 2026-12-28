@@ -53,7 +53,7 @@ const props = withDefaults(defineProps<{
   opacity?: number
   /** Size of one grain in px, rounded to whole pixels of the screen. */
   size?: number
-  /** How many times per second the grain changes. 0 keeps it still. */
+  /** How many times per second the grain changes. 0 keeps it still, like print. */
   fps?: number
   /** Black and white grain. Turn off for coloured grain. */
   monochrome?: boolean
@@ -64,7 +64,7 @@ const props = withDefaults(defineProps<{
 }>(), {
   opacity: 0.2,
   size: 1,
-  fps: 12,
+  fps: 0,
   monochrome: true,
   blendMode: 'normal',
   cover: false,
