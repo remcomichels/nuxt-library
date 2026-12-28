@@ -65,7 +65,7 @@ const pieces = [
 }
 
 .small {
-  color: #f0a58f;
+  color: light-dark(#a8432a, #f0a58f);
 }
 
 h2 {
@@ -81,7 +81,7 @@ h2 {
 .intro {
   max-width: 30em;
   margin-bottom: 28px !important;
-  color: #b9bab4;
+  color: light-dark(#4e504a, #b9bab4);
   text-wrap: pretty;
 }
 
@@ -103,17 +103,17 @@ a {
   align-items: center;
   gap: 16px;
   padding: 22px 0;
-  border-top: 1px solid #f1f2ee2b;
+  border-top: 1px solid light-dark(#0e0e0e2b, #f1f2ee2b);
 }
 
 .pieces li:last-child {
-  border-bottom: 1px solid #f1f2ee2b;
+  border-bottom: 1px solid light-dark(#0e0e0e2b, #f1f2ee2b);
 }
 
 time {
   align-self: start;
   padding-top: 5px;
-  color: #f0a58f;
+  color: light-dark(#a8432a, #f0a58f);
   font-size: 15px;
   font-variant-numeric: tabular-nums;
 }
@@ -128,13 +128,13 @@ h3 {
 
 .pieces p {
   margin-top: 4px;
-  color: #9b9d96;
+  color: light-dark(#5c5e58, #9b9d96);
   font-size: 15px;
 }
 
 svg {
   width: 70px;
-  stroke: #f1f2ee;
+  stroke: light-dark(#0e0e0e, #f1f2ee);
   stroke-width: 2;
   stroke-linecap: round;
   opacity: 0.7;

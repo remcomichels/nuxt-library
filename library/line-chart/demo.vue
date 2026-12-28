@@ -36,10 +36,10 @@ const season = ref(1)
 .demo {
   --remco-chart-1: #2fa8b8;
   --remco-chart-2: #e8794a;
-  --remco-chart-surface: #0e0e0e;
+  --remco-chart-surface: light-dark(#f1f2ee, #0e0e0e);
 
   width: 100%;
-  color: #f1f2ee;
+  color: light-dark(#0e0e0e, #f1f2ee);
 }
 
 header {

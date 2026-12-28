@@ -43,12 +43,12 @@ const total = (data: number[]) => kilos(data.reduce((sum, value) => sum + value,
 .demo {
   --remco-chart-1: #e0a526;
   --remco-chart-2: #8f8bf0;
-  --remco-chart-surface: #0e0e0e;
+  --remco-chart-surface: light-dark(#f1f2ee, #0e0e0e);
 
   width: 100%;
   max-width: 440px;
   margin: 0 auto;
-  color: #f1f2ee;
+  color: light-dark(#0e0e0e, #f1f2ee);
 }
 
 table {

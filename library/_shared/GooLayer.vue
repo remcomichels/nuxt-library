@@ -183,10 +183,10 @@ defineExpose({ wake, ready })
 }
 
 .remco-goo-layer__fill {
-  flood-color: var(--remco-gooey-fill, #262624);
+  flood-color: var(--remco-gooey-fill, light-dark(#fff, #262624));
 }
 
 .remco-goo-layer__edge {
-  flood-color: var(--remco-gooey-edge, rgb(255 255 255 / 0.12));
+  flood-color: var(--remco-gooey-edge, light-dark(rgb(0 0 0 / 0.14), rgb(255 255 255 / 0.12)));
 }
 </style>

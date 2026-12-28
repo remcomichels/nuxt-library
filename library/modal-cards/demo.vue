@@ -169,8 +169,8 @@ const shown = props.title ? projects.slice(1) : projects
 .card {
   overflow: hidden;
   border-radius: 14px;
-  color: #f1f2ee;
-  background: #171717;
+  color: light-dark(#0e0e0e, #f1f2ee);
+  background: light-dark(#fafaf8, #171717);
 }
 
 .art {
@@ -203,7 +203,7 @@ const shown = props.title ? projects.slice(1) : projects
 
 .kind {
   margin: 2px 0 0;
-  color: #a9aaa5;
+  color: light-dark(#5c5e58, #a9aaa5);
   font-size: 15px;
 }
 
@@ -254,13 +254,13 @@ const shown = props.title ? projects.slice(1) : projects
   gap: 18px 24px;
   margin: 36px 0;
   padding: 20px 0;
-  border: solid #3a3a38;
+  border: solid light-dark(#d2d3ce, #3a3a38);
   border-width: 1px 0;
   font-size: 15px;
 }
 
 .facts dt {
-  color: #a9aaa5;
+  color: light-dark(#5c5e58, #a9aaa5);
 }
 
 .facts dd {
@@ -288,7 +288,7 @@ const shown = props.title ? projects.slice(1) : projects
 }
 
 .quote footer {
-  color: #a9aaa5;
+  color: light-dark(#5c5e58, #a9aaa5);
   font-size: 15px;
 }
 
@@ -296,15 +296,15 @@ const shown = props.title ? projects.slice(1) : projects
   padding: 12px 20px;
   border: 0;
   border-radius: 99px;
-  color: #171717;
-  background: #f1f2ee;
+  color: light-dark(#f1f2ee, #171717);
+  background: light-dark(#0e0e0e, #f1f2ee);
   font: inherit;
   font-size: 16px;
   cursor: pointer;
 }
 
 .back:focus-visible {
-  outline: 2px solid #f1f2ee;
+  outline: 2px solid light-dark(#0e0e0e, #f1f2ee);
   outline-offset: 3px;
 }
 </style>

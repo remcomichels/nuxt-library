@@ -57,7 +57,7 @@ defineProps<{
 .note {
   max-width: 24em;
   margin: 0;
-  color: #a3a59f;
+  color: light-dark(#5c5e58, #a3a59f);
   font-size: 1.125rem;
   line-height: 1.5;
 }

@@ -47,7 +47,7 @@ function showAnchor() {
   jumpTimer = setTimeout(() => {
     const element = document.getElementById(id)
     element?.scrollIntoView({ block: 'center' })
-    element?.animate([{ backgroundColor: 'rgb(241 242 238 / 0.2)' }, {}], { duration: 1800, easing: 'ease-in' })
+    element?.animate([{ backgroundColor: 'light-dark(rgb(14 14 14 / 0.12), rgb(241 242 238 / 0.2))' }, {}], { duration: 1800, easing: 'ease-in' })
   }, 100)
 }
 onMounted(showAnchor)

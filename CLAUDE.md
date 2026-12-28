@@ -42,6 +42,9 @@ Rules:
   `whenReached`. `ease` as text is a CSS easing (check it with `CSS.supports`); as a choice it lists its options.
 - Scoped plain CSS. No LESS, Tailwind or UI library. Variables are named `--remco-<name>-*` and
   always have a fallback.
+- Every item works on a light and a dark page. Take colours from the page (`currentcolor`, `Canvas`) or write `light-dark(light, dark)`: both follow the CSS
+  `color-scheme`. What a script draws reads its colours again when they change: a 1ms `transition` on the element with `@transitionend`, or `isDark` and `onColorScheme` from `_shared/colorScheme`.
+  In a demo too, except on top of a picture.
 - Use the browser's own features first; add `gsap` only when it earns its place.
 - Content is in the server HTML and visible without JavaScript.
 - With reduced motion, show the content and skip the movement (`useReducedMotion`).

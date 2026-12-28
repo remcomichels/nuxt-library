@@ -62,7 +62,7 @@
   position: fixed;
   inset: 0;
   z-index: 60;
-  background: rgba(0, 0, 0, 0.6);
+  background: light-dark(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.6));
 
   &[data-state='open'] {
     animation: docs-search-fade 0.15s ease-out;
@@ -83,7 +83,7 @@
   border: 1px solid var(--docs-border-strong);
   border-radius: 14px;
   background: var(--docs-bg-elevated);
-  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 24px 80px light-dark(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.5));
   transform: translateX(-50%);
 
   &:focus {

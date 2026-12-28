@@ -5,7 +5,7 @@
   "howItWorks": "Every frame, engine.ts calculates where each dot sits on a 3D shape and draws it on a canvas. Dots at the back are smaller and fainter, which gives depth. Each state has its own generator function in engine.ts, so you can change one motion without touching the others. It pauses when it is off-screen.",
   "useWhen": "Next to an AI answer, a search or an upload that takes a few seconds. For very short waits, show nothing. Avoid many large orbs on one screen: each one draws hundreds of dots per frame.",
   "dependencies": {},
-  "shared": [],
+  "shared": ["colorScheme"],
   "variants": [
     { "group": "Working it out", "name": "Thinking", "title": "Thinking…", "settings": { "state": "thinking", "size": 80 } },
     { "group": "Working it out", "name": "Solving", "title": "Solving the problem…", "settings": { "state": "solving", "size": 28 } },
@@ -26,7 +26,7 @@
     { "name": "size", "type": "number", "default": 64, "min": 16, "max": 240, "step": 1, "description": "Width and height in pixels." },
     { "name": "speed", "type": "number", "default": 1, "min": 0.25, "max": 3, "step": 0.25, "description": "1 is normal speed, 2 is twice as fast." },
     { "name": "color", "type": "color", "default": null, "description": "Colour of the dots, as #rrggbb or rgb(). Leave empty for grayscale." },
-    { "name": "theme", "type": "choice", "default": "auto", "options": ["auto", "light", "dark"], "description": "The background it sits on. auto follows the visitor's light or dark setting, so set it yourself on a page with a fixed colour." },
+    { "name": "theme", "type": "choice", "default": "auto", "options": ["auto", "light", "dark"], "description": "The background it sits on. auto follows the CSS color-scheme of the page." },
     { "name": "dotDensity", "type": "number", "default": 1, "min": 0.25, "max": 3, "step": 0.25, "description": "How many dots. More dots cost more to draw." },
     { "name": "dotSize", "type": "number", "default": 1, "min": 0.25, "max": 3, "step": 0.25, "description": "How large the dots are." },
     { "name": "paused", "type": "boolean", "default": false, "description": "Freezes the motion." },

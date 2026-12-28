@@ -107,7 +107,7 @@ button {
   justify-self: center;
   margin-top: 8px;
   padding: 10px 18px;
-  border: 1px solid rgb(241 242 238 / 0.3);
+  border: 1px solid light-dark(rgb(14 14 14 / 0.3), rgb(241 242 238 / 0.3));
   border-radius: 99px;
   background: none;
   color: inherit;

@@ -108,15 +108,15 @@ const rings = Array.from({ length: 13 }, (_, ring) => {
 
 <style scoped>
 .demo {
-  --remco-scroll-progress-color: #ff7a4d;
-  --remco-scroll-progress-track: rgb(241 242 238 / 0.12);
+  --remco-scroll-progress-color: light-dark(#c4400f, #ff7a4d);
+  --remco-scroll-progress-track: light-dark(rgb(14 14 14 / 0.12), rgb(241 242 238 / 0.12));
   --remco-scroll-progress-size: 4px;
 }
 
 .screen {
   overflow: hidden;
   border-radius: 1rem;
-  background: #171815;
+  background: light-dark(#fafaf8, #171815);
   transform: translateZ(0);
 }
 
@@ -131,7 +131,7 @@ const rings = Array.from({ length: 13 }, (_, ring) => {
   padding: clamp(2rem, 7vw, 3.5rem) clamp(1.75rem, 7vw, 3.5rem) 8rem;
   font-size: 1.0625rem;
   line-height: 1.65;
-  color: #c9cbc4;
+  color: light-dark(#3f413c, #c9cbc4);
 }
 
 .page p {
@@ -145,10 +145,10 @@ article {
   margin: 0 auto;
   padding: var(--space) var(--space) 0;
   border-radius: 1rem;
-  background: #171815;
+  background: light-dark(#fafaf8, #171815);
   font-size: 1.0625rem;
   line-height: 1.65;
-  color: #c9cbc4;
+  color: light-dark(#3f413c, #c9cbc4);
 }
 
 .status {
@@ -159,9 +159,9 @@ article {
   gap: 0.6rem;
   margin: 3rem calc(var(--space) * -1) 0;
   padding: 0.9rem var(--space);
-  border-top: 1px solid rgb(241 242 238 / 0.1);
+  border-top: 1px solid light-dark(rgb(14 14 14 / 0.1), rgb(241 242 238 / 0.1));
   border-radius: 0 0 1rem 1rem;
-  background: #171815;
+  background: light-dark(#fafaf8, #171815);
   font-size: 0.875rem;
   line-height: 1.4;
   font-variant-numeric: tabular-nums;
@@ -170,17 +170,17 @@ article {
 .status svg {
   width: 1.5rem;
   fill: none;
-  stroke: rgb(241 242 238 / 0.15);
+  stroke: light-dark(rgb(14 14 14 / 0.15), rgb(241 242 238 / 0.15));
   stroke-width: 3;
   transform: rotate(-90deg);
 }
 
 .status circle + circle {
-  stroke: #ff7a4d;
+  stroke: light-dark(#c4400f, #ff7a4d);
 }
 
 .percent {
-  color: #f1f2ee;
+  color: light-dark(#0e0e0e, #f1f2ee);
 }
 
 .left {
@@ -193,7 +193,7 @@ h2 {
   font-weight: 600;
   line-height: 1.05;
   letter-spacing: -0.03em;
-  color: #f1f2ee;
+  color: light-dark(#0e0e0e, #f1f2ee);
   text-wrap: balance;
 }
 
@@ -203,7 +203,7 @@ h3 {
   font-weight: 600;
   line-height: 1.25;
   letter-spacing: -0.01em;
-  color: #f1f2ee;
+  color: light-dark(#0e0e0e, #f1f2ee);
 }
 
 p {
@@ -217,7 +217,7 @@ h3 + p {
 .intro {
   font-size: 1.25rem;
   line-height: 1.5;
-  color: #f1f2ee;
+  color: light-dark(#0e0e0e, #f1f2ee);
 }
 
 .chart {
@@ -226,9 +226,9 @@ h3 + p {
   height: clamp(12rem, 40vw, 17rem);
   margin: 2.5rem 0;
   border-radius: 0.75rem;
-  background: #16211f;
+  background: light-dark(#e3ebe6, #16211f);
   fill: none;
-  stroke: #7fb8a6;
+  stroke: light-dark(#2f7a64, #7fb8a6);
 }
 
 blockquote {
@@ -236,7 +236,7 @@ blockquote {
   font-size: 1.625rem;
   line-height: 1.3;
   letter-spacing: -0.015em;
-  color: #ff7a4d;
+  color: light-dark(#c4400f, #ff7a4d);
   text-wrap: balance;
 }
 </style>

@@ -39,8 +39,8 @@ const data = computed(() => POSTCARDS.split(',').map((row) => {
 <style scoped>
 .postcards {
   --remco-chart-1: #e8833a;
-  --remco-choropleth-chart-low: #96502c;
-  --remco-choropleth-chart-high: #ffe3b0;
+  --remco-choropleth-chart-low: light-dark(#f3c79d, #96502c);
+  --remco-choropleth-chart-high: light-dark(#6f2c0e, #ffe3b0);
 }
 
 header {

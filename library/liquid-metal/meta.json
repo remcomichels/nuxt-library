@@ -5,7 +5,7 @@
   "howItWorks": "A shader works out for every pixel how the surface leans there, and which part of an imaginary room with a window and a lamp it reflects. Red bends a little less than blue, which gives the rainbow along the edges. Slow noise lets it flow. The edge reaches for the pointer when that comes near, like a magnet. In letters, the words you put inside are drawn again as metal in exactly the same place, so they stay real text. All metal on a page shares one WebGL canvas, so you can use it on many buttons. It stops off-screen. Without WebGL or JavaScript you see still metal.",
   "useWhen": "For the one button that matters most, a small badge or a few large words. Used everywhere, it loses its value. It looks best on a dark background. Leave some room around it for the halo and don't cut it off with overflow: hidden. In letters, keep them large and bold.",
   "dependencies": {},
-  "shared": ["useRaf", "useReducedMotion"],
+  "shared": ["colorScheme", "useRaf", "useReducedMotion"],
   "variants": [
     { "name": "Light on its neighbour", "title": "Light on its neighbour", "settings": { "reflect": ".near", "glow": 1 }, "slot": "<button aria-label=\"Send\">↑</button>" },
     { "name": "Badge", "title": "Badge", "settings": { "look": "solid", "scale": 0.7 }, "slot": "<span class=\"badge\">New</span>" },
@@ -28,7 +28,7 @@
     { "name": "pull", "type": "number", "default": 1, "min": 0, "max": 2, "step": 0.1, "description": "How far the metal reaches for the pointer. 0 turns it off. Not in letters." }
   ],
   "cssVariables": [
-    { "name": "--remco-liquid-metal-background", "default": "#1b1b1a", "description": "Background inside the ring." },
+    { "name": "--remco-liquid-metal-background", "default": "light-dark(#fafaf8, #1b1b1a)", "description": "Background inside the ring." },
     { "name": "--remco-liquid-metal-color", "default": "#f1f2ee", "description": "Text colour inside the ring and on graphite." },
     { "name": "--remco-liquid-metal-solid-color", "default": "#14141a", "description": "Text colour on solid metal." }
   ]

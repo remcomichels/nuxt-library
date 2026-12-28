@@ -80,7 +80,7 @@ watch([value, held, () => ({ ...props })], () => nextTick(() => goo.value?.wake(
   isolation: isolate;
   width: 100%;
   height: calc(var(--size) * 1.4);
-  color: var(--remco-gooey-color, #f1f2ee);
+  color: var(--remco-gooey-color, light-dark(#0e0e0e, #f1f2ee));
 }
 
 .remco-gooey-slider.has-bubble {
@@ -95,7 +95,7 @@ watch([value, held, () => ({ ...props })], () => nextTick(() => goo.value?.wake(
 }
 
 .remco-gooey-slider:not(.is-liquid) > span {
-  background: var(--remco-gooey-fill, #262624);
+  background: var(--remco-gooey-fill, light-dark(#fff, #262624));
 }
 
 .remco-gooey-slider > .remco-gooey-slider__track {

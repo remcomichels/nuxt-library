@@ -25,13 +25,13 @@
     { "name": "closeLabel", "type": "advanced", "default": "Close", "description": "The name of the close button for screen readers. Change it on a website in another language." }
   ],
   "cssVariables": [
-    { "name": "--remco-modal-cards-background", "default": "#171717", "description": "Background of the details." },
-    { "name": "--remco-modal-cards-color", "default": "#f1f2ee", "description": "Text colour of the details." },
+    { "name": "--remco-modal-cards-background", "default": "light-dark(#fafaf8, #171717)", "description": "Background of the details." },
+    { "name": "--remco-modal-cards-color", "default": "light-dark(#0e0e0e, #f1f2ee)", "description": "Text colour of the details." },
     { "name": "--remco-modal-cards-backdrop", "default": "#000", "description": "Colour that covers the page behind the details." },
     { "name": "--remco-modal-cards-margin", "default": "clamp(12px, 3vw, 40px)", "description": "Smallest space between the details and the edge of the screen." },
-    { "name": "--remco-modal-cards-close-background", "default": "#171717", "description": "Background of the close button." },
-    { "name": "--remco-modal-cards-close-color", "default": "#f1f2ee", "description": "Colour of the cross in the close button." },
-    { "name": "--remco-modal-cards-scrollbar", "default": "#f1f2ee", "description": "Colour of the part of the scrollbar you drag." },
+    { "name": "--remco-modal-cards-close-background", "default": "light-dark(#fafaf8, #171717)", "description": "Background of the close button." },
+    { "name": "--remco-modal-cards-close-color", "default": "light-dark(#0e0e0e, #f1f2ee)", "description": "Colour of the cross in the close button." },
+    { "name": "--remco-modal-cards-scrollbar", "default": "light-dark(#0e0e0e, #f1f2ee)", "description": "Colour of the part of the scrollbar you drag." },
     { "name": "--remco-modal-cards-scrollbar-track", "default": "rgb(150 150 150 / 0.45)", "description": "Colour of the line behind it." },
     { "name": "--remco-modal-cards-focus", "default": "currentColor", "description": "Colour of the outline when the card or the close button has keyboard focus." }
   ]

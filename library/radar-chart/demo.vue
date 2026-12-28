@@ -41,7 +41,7 @@ const series = computed(() => [{ key: 'roast', label: roasts[chosen.value]!.name
 .tasting {
   --remco-chart-1: #d9822b;
   --remco-chart-2: #8a74e8;
-  --remco-chart-surface: #0e0e0e;
+  --remco-chart-surface: light-dark(#f1f2ee, #0e0e0e);
 }
 
 .choices {
@@ -65,8 +65,8 @@ button {
 }
 
 button[aria-pressed="true"] {
-  background: #f1f2ee;
-  color: #0e0e0e;
+  background: light-dark(#0e0e0e, #f1f2ee);
+  color: light-dark(#f1f2ee, #0e0e0e);
 }
 
 button:focus-visible {

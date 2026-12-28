@@ -95,7 +95,7 @@ button {
   display: block;
   width: 100%;
   padding: 14px 0;
-  border-bottom: 1px solid #f1f2ee2e;
+  border-bottom: 1px solid light-dark(#0e0e0e2e, #f1f2ee2e);
   font-size: clamp(32px, 8vw, 56px);
   font-weight: 500;
   letter-spacing: -0.04em;
@@ -106,7 +106,7 @@ button {
   box-sizing: border-box;
   width: 100%;
   padding: 14px 16px;
-  border: 1px solid #f1f2ee4d;
+  border: 1px solid light-dark(#0e0e0e4d, #f1f2ee4d);
   border-radius: 6px;
   background: none;
   color: inherit;
@@ -114,7 +114,7 @@ button {
 }
 
 .field::placeholder {
-  color: #f1f2eea6;
+  color: light-dark(#0e0e0ea6, #f1f2eea6);
 }
 
 .variant {
@@ -147,7 +147,7 @@ button {
 
 .pill {
   padding: 10px 18px;
-  border: 1px solid #f1f2ee40;
+  border: 1px solid light-dark(#0e0e0e40, #f1f2ee40);
   border-radius: 99px;
   font-size: 16px;
   line-height: 1.2;

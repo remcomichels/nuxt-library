@@ -127,12 +127,18 @@
     color: var(--docs-text);
   }
 
-  &[aria-disabled='true'] {
-    cursor: default;
+  // The icon shows what you get when you click.
+  .docs-theme-moon {
+    display: none;
+  }
+}
 
-    &:hover {
-      background: none;
-      color: var(--docs-text-muted);
-    }
+html[data-theme='light'] .docs-topbar-icon-btn {
+  .docs-theme-sun {
+    display: none;
+  }
+
+  .docs-theme-moon {
+    display: block;
   }
 }

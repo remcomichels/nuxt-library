@@ -19,7 +19,7 @@ defineProps<{
 <style scoped>
 .demo {
   container-type: inline-size;
-  background: #08080a;
+  background: light-dark(#f1f2ee, #08080a);
 }
 
 /* As high as fits its own width, not that of the screen: a variant can be small on a large screen. */

@@ -46,12 +46,12 @@ const power = (value: number) => `${value.toFixed(1)} MW`
   --remco-chart-1: #199e70;
   --remco-chart-2: #3987e5;
   --remco-chart-3: #c98500;
-  --remco-chart-surface: #0e0e0e;
+  --remco-chart-surface: light-dark(#f1f2ee, #0e0e0e);
 
   max-width: 720px;
   margin: 0 auto;
   padding: 16px 0;
-  color: #f1f2ee;
+  color: light-dark(#0e0e0e, #f1f2ee);
 }
 
 .head {
@@ -97,7 +97,7 @@ const power = (value: number) => `${value.toFixed(1)} MW`
 }
 
 .seasons button[aria-pressed='true'] {
-  background: #f1f2ee;
-  color: #0e0e0e;
+  background: light-dark(#0e0e0e, #f1f2ee);
+  color: light-dark(#f1f2ee, #0e0e0e);
 }
 </style>

@@ -47,7 +47,7 @@ onBeforeUnmount(() => sight?.disconnect())
   min-height: 420px;
   padding: 60px 16px;
   border-radius: 16px;
-  background: rgb(241 242 238 / 4%);
+  background: light-dark(rgb(14 14 14 / 4%), rgb(241 242 238 / 4%));
 }
 
 .list {

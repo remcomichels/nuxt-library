@@ -468,7 +468,7 @@ onBeforeUnmount(() => {
 /* Also undoes the browser's own look of a popover. */
 .remco-toast__list {
   --away: 1;
-  --paper: var(--remco-toast-background, #f6f2e9);
+  --paper: var(--remco-toast-background, light-dark(#fff, #f6f2e9));
   --ink: var(--remco-toast-color, #161512);
   position: fixed;
   inset: auto;
@@ -824,33 +824,33 @@ onBeforeUnmount(() => {
 }
 
 [data-look='glass'] {
-  --paper: var(--remco-toast-background, rgb(52 52 48 / 0.55));
-  --ink: var(--remco-toast-color, #fbfaf6);
+  --paper: var(--remco-toast-background, light-dark(rgb(255 255 255 / 0.55), rgb(52 52 48 / 0.55)));
+  --ink: var(--remco-toast-color, light-dark(#161512, #fbfaf6));
 }
 
 [data-look='glass'] .remco-toast__item {
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16), inset 0 1px 0 rgb(255 255 255 / 0.2), 0 18px 40px -12px rgb(0 0 0 / 0.5);
+  box-shadow: inset 0 0 0 1px light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.16)), inset 0 1px 0 light-dark(rgb(255 255 255 / 0.8), rgb(255 255 255 / 0.2)), 0 18px 40px -12px light-dark(rgb(0 0 0 / 0.3), rgb(0 0 0 / 0.5));
   backdrop-filter: blur(20px) saturate(1.6);
 }
 
 [data-look='glass'] .remco-toast__shape {
-  fill: var(--remco-toast-error, #ff8a75);
+  fill: var(--remco-toast-error, light-dark(#b52a14, #ff8a75));
 }
 
 [data-look='glass'] [data-type='success'] .remco-toast__shape {
-  fill: var(--remco-toast-success, #6fdca4);
+  fill: var(--remco-toast-success, light-dark(#17663f, #6fdca4));
 }
 
 [data-look='glass'] [data-type='warning'] .remco-toast__shape {
-  fill: var(--remco-toast-warning, #ffc266);
+  fill: var(--remco-toast-warning, light-dark(#8a4d00, #ffc266));
 }
 
 [data-look='glass'] .remco-toast__mark {
-  stroke: #1c1c1a;
+  stroke: light-dark(#fff, #1c1c1a);
 }
 
 [data-look='glass'] .remco-toast__action {
-  color: #1c1c1a;
+  color: light-dark(#fff, #1c1c1a);
 }
 
 [data-look='color'] {

@@ -92,7 +92,7 @@ const picture = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www
 }
 
 .demo__note {
-  color: rgb(241 242 238 / 0.6);
+  color: light-dark(rgb(14 14 14 / 0.6), rgb(241 242 238 / 0.6));
   font-size: 14px;
   letter-spacing: 0;
 }

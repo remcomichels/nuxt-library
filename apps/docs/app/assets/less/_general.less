@@ -1,40 +1,16 @@
-/* Force light mode — prevent browsers (Chrome Android Auto Dark, Samsung Internet, etc.)
-   from applying dark-mode color transformations to this site. */
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: light !important;
-  }
-
-  html {
-    color-scheme: light !important;
-    filter: none !important;
-    background-color: @white;
-    -webkit-color-scheme: light; // older WebKit
-  }
-
-  body {
-    background-color: @white;
-    color: @black;
-    // Disable Chrome's forced dark mode filter
-    -webkit-text-fill-color: unset;
-  }
-
-  h1, h2, h3, h4, h5, h6 {
-    color: @secondary;
-  }
-}
-
 /* Base typography */
-:root {
-  color-scheme: light !important;
-}
-
 html {
   scroll-behavior: initial;
   scrollbar-width: none;
   overflow-x: hidden;
   filter: none !important;
-  color-scheme: light !important;
+  // The theme switch in the docs sets data-theme (useTheme.ts). Colours written as
+  // light-dark(light, dark) follow color-scheme, and so do form controls.
+  color-scheme: dark;
+
+  &[data-theme='light'] {
+    color-scheme: light;
+  }
 
   &.stop-scroll {
     overflow: hidden;

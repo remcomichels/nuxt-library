@@ -99,7 +99,7 @@ onBeforeUnmount(() => clearTimeout(timer))
   padding: 48px clamp(16px, 5vw, 48px);
   overflow: clip;
   border-radius: 16px;
-  background: rgb(241 242 238 / 4%);
+  background: light-dark(rgb(14 14 14 / 4%), rgb(241 242 238 / 4%));
 }
 
 .scene p {
@@ -183,7 +183,7 @@ onBeforeUnmount(() => clearTimeout(timer))
 }
 
 .small {
-  color: #e8a27c;
+  color: light-dark(#a34a1c, #e8a27c);
 }
 
 .title {
@@ -255,12 +255,12 @@ onBeforeUnmount(() => clearTimeout(timer))
   grid-template-columns: 56px 1fr auto;
   gap: 12px;
   padding: 20px 0;
-  border-top: 1px solid #f1f2ee2b;
+  border-top: 1px solid light-dark(#0e0e0e2b, #f1f2ee2b);
 }
 
 .day,
 .time {
-  color: #a3a69f;
+  color: light-dark(#5c5e58, #a3a69f);
 }
 
 .closing {

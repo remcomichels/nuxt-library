@@ -35,7 +35,7 @@
   ],
   "cssVariables": [
     { "name": "--remco-gallery-height", "default": "min(80svh, 640px)", "description": "Height of the gallery." },
-    { "name": "--remco-gallery-fade", "default": "#08080a", "description": "The colour that the back darkens to. Use the colour of your page." },
-    { "name": "--remco-gallery-focus", "default": "#fff", "description": "Colour of the border around the picture or gallery with keyboard focus." }
+    { "name": "--remco-gallery-fade", "default": "light-dark(#f1f2ee, #08080a)", "description": "The colour that the back darkens to. Use the colour of your page." },
+    { "name": "--remco-gallery-focus", "default": "light-dark(#0e0e0e, #fff)", "description": "Colour of the border around the picture or gallery with keyboard focus." }
   ]
 }

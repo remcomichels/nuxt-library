@@ -237,8 +237,8 @@ defineExpose({ replay, skip: finish })
   width: 100%;
   height: 100%;
   pointer-events: auto;
-  color: var(--remco-intro-color, #f1f2ee);
-  background: var(--remco-intro-background, #0e0e0e);
+  color: var(--remco-intro-color, light-dark(#0e0e0e, #f1f2ee));
+  background: var(--remco-intro-background, light-dark(#f1f2ee, #0e0e0e));
   /* Plain CSS, so the cover also leaves when JavaScript fails to load. */
   animation: remco-intro-leave var(--duration) var(--ease) var(--delay) both;
 }
@@ -312,7 +312,7 @@ defineExpose({ replay, skip: finish })
 .remco-intro__strip {
   position: absolute;
   inset: 0;
-  background: var(--remco-intro-background, #0e0e0e);
+  background: var(--remco-intro-background, light-dark(#f1f2ee, #0e0e0e));
   animation: remco-intro-leave var(--ease) both;
 }
 
@@ -338,7 +338,7 @@ defineExpose({ replay, skip: finish })
 /* curve: a half ellipse on the edge that leaves last, deepest at full speed. */
 .remco-intro__bend {
   position: absolute;
-  background: var(--remco-intro-background, #0e0e0e);
+  background: var(--remco-intro-background, light-dark(#f1f2ee, #0e0e0e));
   animation: var(--duration) var(--delay) both;
 }
 

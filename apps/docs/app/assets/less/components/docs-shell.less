@@ -1,27 +1,20 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // Docs site design tokens + page shell.
 //
-// A monochrome dark theme, deliberately separate from the marketing site's
-// @background/@text aliases (those get flipped by _general.less's forced
-// light-mode override for OS dark-mode users — see the comment there). These
-// are plain CSS custom properties scoped to .docs-shell, computed once here
-// from the brand's @black/@white neutrals (already "not pure black/white")
-// so every other docs-*.less file can read them with plain var(...) — no
-// LESS-level auto-injection needed for a 4th file.
-//
-// Light mode is deliberately not built yet — swap these under a
-// `.docs-shell[data-theme="light"]` block when that lands.
+// Monochrome, from the brand's @black and @white (not pure black and white).
+// In light mode the two change places: light-dark(light, dark) follows the
+// theme switch in the top bar, see useTheme.ts.
 // ─────────────────────────────────────────────────────────────────────────────
 
 .docs-shell {
-  --docs-bg: @black;
-  --docs-bg-elevated: lighten(@black, 3%);
-  --docs-bg-hover: rgba(241, 242, 238, 0.06);
-  --docs-text: @white;
-  --docs-text-muted: rgba(241, 242, 238, 0.65);
-  --docs-text-faint: rgba(241, 242, 238, 0.38);
+  --docs-bg: @background;
+  --docs-bg-elevated: light-dark(lighten(@white, 3%), lighten(@black, 3%));
+  --docs-bg-hover: light-dark(rgba(14, 14, 14, 0.06), rgba(241, 242, 238, 0.06));
+  --docs-text: @text;
+  --docs-text-muted: light-dark(rgba(14, 14, 14, 0.65), rgba(241, 242, 238, 0.65));
+  --docs-text-faint: light-dark(rgba(14, 14, 14, 0.45), rgba(241, 242, 238, 0.38));
   --docs-border: @border;
-  --docs-border-strong: rgba(241, 242, 238, 0.25);
+  --docs-border-strong: light-dark(rgba(14, 14, 14, 0.25), rgba(241, 242, 238, 0.25));
   --docs-radius: max(8px, @vw8);
   --docs-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
   --docs-topbar-height: max(56px, @vw56);
@@ -38,11 +31,6 @@
   // .docs-main's bottom fade below, so its left edge lines up with where
   // the sidebar actually ends.
   --docs-sidebar-gap: max(24px, @vw24);
-
-  // Scoped to this subtree so native form controls (range/select/checkbox in
-  // the playground) render with dark chrome without touching the site-wide
-  // forced-light color-scheme in _general.less.
-  color-scheme: dark;
 
   position: relative;
   display: flex;

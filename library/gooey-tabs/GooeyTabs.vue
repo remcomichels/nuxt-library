@@ -101,7 +101,7 @@ watch([active, () => props.look, () => props.items], async () => {
   isolation: isolate;
   display: inline-flex;
   max-width: 100%;
-  color: var(--remco-gooey-color, #f1f2ee);
+  color: var(--remco-gooey-color, light-dark(#0e0e0e, #f1f2ee));
 }
 
 .remco-gooey-tabs__tab {
@@ -145,7 +145,7 @@ watch([active, () => props.look, () => props.items], async () => {
 
 /* Until the liquid is there, the chosen tab has its own background. */
 .remco-gooey-tabs:not(.is-liquid) :is(.is-active, .remco-gooey-tabs__dot) {
-  background: var(--remco-gooey-fill, #262624);
+  background: var(--remco-gooey-fill, light-dark(#fff, #262624));
 }
 
 .is-dots .remco-gooey-tabs__tab {

@@ -127,28 +127,28 @@ onBeforeUnmount(() => {
   min-height: 220px;
   padding: 24px;
   border-radius: 16px;
-  background: linear-gradient(120deg, #2b1a14, #4a2a1d 40%, #1d2f35);
+  background: linear-gradient(120deg, light-dark(#ffd9c4, #2b1a14), light-dark(#ffb491, #4a2a1d) 40%, light-dark(#b9dbe3, #1d2f35));
 }
 
 .buttons-only > button {
   padding: 11px 20px;
   border: 0;
   border-radius: 99px;
-  background: rgb(241 242 238 / 12%);
-  color: #f1f2ee;
+  background: light-dark(rgb(14 14 14 / 12%), rgb(241 242 238 / 12%));
+  color: light-dark(#0e0e0e, #f1f2ee);
   font: inherit;
   font-size: 16px;
   cursor: pointer;
 }
 
 .buttons-only > button:hover {
-  background: #f1f2ee;
-  color: #17130f;
+  background: light-dark(#0e0e0e, #f1f2ee);
+  color: light-dark(#f1f2ee, #17130f);
 }
 
 .demo {
   padding: clamp(24px, 6vw, 48px) clamp(20px, 5vw, 40px);
-  color: #f1ece0;
+  color: light-dark(#0e0e0e, #f1ece0);
 }
 
 .top {
@@ -161,18 +161,18 @@ onBeforeUnmount(() => {
 .table {
   flex: none;
   width: clamp(92px, 22vw, 148px);
-  fill: #d9b98a;
+  fill: light-dark(#b98d50, #d9b98a);
 }
 
 .table .is-free {
   fill: none;
-  stroke: #d9b98a;
+  stroke: light-dark(#b98d50, #d9b98a);
   stroke-width: 2;
   stroke-dasharray: 5 5;
 }
 
 .table .cloth {
-  fill: #f1ece0;
+  fill: light-dark(#fff, #f1ece0);
 }
 
 .table .stem {
@@ -208,7 +208,7 @@ onBeforeUnmount(() => {
   width: 100%;
   padding: 15px 0;
   border: 0;
-  border-top: 1px solid #f1ece02e;
+  border-top: 1px solid light-dark(#0e0e0e2e, #f1ece02e);
   background: none;
   color: inherit;
   font: inherit;
@@ -228,7 +228,7 @@ onBeforeUnmount(() => {
 
 @media (hover: hover) {
   .row:hover {
-    color: #ff8a5e;
+    color: light-dark(#c4400f, #ff8a5e);
   }
 }
 
@@ -238,8 +238,8 @@ onBeforeUnmount(() => {
   padding: 28px;
   border: 0;
   border-radius: 20px;
-  background: #26231d;
-  color: #f1ece0;
+  background: light-dark(#fafaf8, #26231d);
+  color: light-dark(#0e0e0e, #f1ece0);
 }
 
 .dialog::backdrop {
@@ -256,7 +256,7 @@ onBeforeUnmount(() => {
   width: 100%;
   margin-top: 8px;
   padding: 12px 14px;
-  border: 1px solid #f1ece066;
+  border: 1px solid light-dark(#0e0e0e66, #f1ece066);
   border-radius: 10px;
   background: none;
   color: inherit;
@@ -272,10 +272,10 @@ onBeforeUnmount(() => {
 
 .buttons button {
   padding: 10px 18px;
-  border: 1px solid #f1ece0;
+  border: 1px solid light-dark(#0e0e0e, #f1ece0);
   border-radius: 99px;
-  background: #f1ece0;
-  color: #26231d;
+  background: light-dark(#0e0e0e, #f1ece0);
+  color: light-dark(#f1f2ee, #26231d);
   font: inherit;
   font-size: 16px;
   cursor: pointer;

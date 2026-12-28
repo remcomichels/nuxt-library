@@ -32,7 +32,7 @@ const zones = [
 
 <style scoped>
 .demo {
-  --remco-chart-surface: #0e0e0e;
+  --remco-chart-surface: light-dark(#f1f2ee, #0e0e0e);
 }
 
 .moments {

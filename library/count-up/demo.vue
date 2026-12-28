@@ -77,7 +77,7 @@ const stats = computed(() => YEARS.find(({ year }) => year === selected.value) ?
 
 .label {
   margin: 12px 0 0;
-  color: #a3a59d;
+  color: light-dark(#5c5e58, #a3a59d);
 }
 
 .years {
@@ -91,23 +91,23 @@ const stats = computed(() => YEARS.find(({ year }) => year === selected.value) ?
   border: 0;
   border-bottom: 2px solid transparent;
   background: none;
-  color: #a3a59d;
+  color: light-dark(#5c5e58, #a3a59d);
   font: inherit;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
 
 .years button:hover {
-  color: #f1f2ee;
+  color: light-dark(#0e0e0e, #f1f2ee);
 }
 
 .years button[aria-pressed='true'] {
-  border-color: #d5f268;
-  color: #f1f2ee;
+  border-color: light-dark(#5f8a00, #d5f268);
+  color: light-dark(#0e0e0e, #f1f2ee);
 }
 
 .years button:focus-visible {
-  outline: 2px solid #d5f268;
+  outline: 2px solid light-dark(#5f8a00, #d5f268);
   outline-offset: 4px;
 }
 
@@ -117,11 +117,11 @@ const stats = computed(() => YEARS.find(({ year }) => year === selected.value) ?
   gap: 24px;
   margin: 0;
   padding-top: 24px;
-  border-top: 1px solid #33352f;
+  border-top: 1px solid light-dark(#c9cbc4, #33352f);
 }
 
 .stats dt {
-  color: #a3a59d;
+  color: light-dark(#5c5e58, #a3a59d);
   font-size: 15px;
 }
 

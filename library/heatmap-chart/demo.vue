@@ -47,9 +47,9 @@ const data = computed(() => {
 
 <style scoped>
 .sauna {
-  --remco-heatmap-chart-low: #38201a;
-  --remco-heatmap-chart-high: #ffb27a;
-  --remco-chart-surface: #0e0e0e;
+  --remco-heatmap-chart-low: light-dark(#f7dcc8, #38201a);
+  --remco-heatmap-chart-high: light-dark(#a33c14, #ffb27a);
+  --remco-chart-surface: light-dark(#f1f2ee, #0e0e0e);
 }
 
 .head {

@@ -41,7 +41,7 @@
     { "name": "--remco-chart-ink", "default": "currentcolor", "description": "Colour of the text." },
     { "name": "--remco-chart-muted", "default": "66% of the text colour", "description": "Colour of the name in the middle and the path." },
     { "name": "--remco-chart-grid", "default": "14% of the text colour", "description": "Colour of the empty ring when there is no data." },
-    { "name": "--remco-chart-tooltip-background", "default": "#1f1f1f", "description": "Background of the tooltip." },
-    { "name": "--remco-chart-tooltip-color", "default": "#f5f5f5", "description": "Text colour of the tooltip." }
+    { "name": "--remco-chart-tooltip-background", "default": "light-dark(#fff, #1f1f1f)", "description": "Background of the tooltip." },
+    { "name": "--remco-chart-tooltip-color", "default": "light-dark(#161616, #f5f5f5)", "description": "Text colour of the tooltip." }
   ]
 }

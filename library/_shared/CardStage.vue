@@ -348,6 +348,20 @@ function load(): void {
   })
 }
 
+/** `color` and `caret-color` carry the two CSS variables, so any notation works. */
+function readColours(): void {
+  if (!canvas.value) return
+  const style = getComputedStyle(canvas.value)
+  look.fade = numbers(style.color)
+  look.focus = numbers(style.caretColor)
+}
+
+/** The short transition on the canvas ends when a colour changed, for example when the page turns light. */
+function onRecolour(): void {
+  readColours()
+  draw()
+}
+
 function measure(): void {
   if (!canvas.value) return
   const { clientWidth: width, clientHeight: height } = canvas.value
@@ -355,10 +369,7 @@ function measure(): void {
   size = { width, height }
   canvas.value.width = Math.round(width * sharpness)
   canvas.value.height = Math.round(height * sharpness)
-  // `color` and `caret-color` carry the two CSS variables, so any notation works.
-  const style = getComputedStyle(canvas.value)
-  look.fade = numbers(style.color)
-  look.focus = numbers(style.caretColor)
+  readColours()
   // At once: changing the size makes the canvas empty.
   draw()
 }
@@ -432,7 +443,7 @@ defineExpose({ next: () => moveBy(1), previous: () => moveBy(-1), goTo })
     @keydown="onKeydown"
     @dragstart.prevent
   >
-    <canvas v-if="!failed" ref="canvas" class="remco-card-stage__canvas" aria-hidden="true" @click="onClick" @webglcontextlost="onLost" />
+    <canvas v-if="!failed" ref="canvas" class="remco-card-stage__canvas" aria-hidden="true" @click="onClick" @transitionend="onRecolour" @webglcontextlost="onLost" />
     <ul ref="list" class="remco-card-stage__list">
       <li v-for="(picture, index) in images" :key="index">
         <a v-if="picture.href !== undefined" :href="picture.href" @click="emit('select', index, $event)" @focus="onFocus(index, $event)" @blur="onBlur">
@@ -467,7 +478,7 @@ defineExpose({ next: () => moveBy(1), previous: () => moveBy(-1), goTo })
 }
 
 .remco-card-stage:focus-visible {
-  outline: 2px solid var(--remco-gallery-focus, #fff);
+  outline: 2px solid var(--remco-gallery-focus, light-dark(#0e0e0e, #fff));
   outline-offset: -2px;
 }
 
@@ -477,8 +488,9 @@ defineExpose({ next: () => moveBy(1), previous: () => moveBy(-1), goTo })
   width: 100%;
   height: 100%;
   max-width: none;
-  color: var(--remco-gallery-fade, #08080a);
-  caret-color: var(--remco-gallery-focus, #fff);
+  color: var(--remco-gallery-fade, light-dark(#f1f2ee, #08080a));
+  caret-color: var(--remco-gallery-focus, light-dark(#0e0e0e, #fff));
+  transition: color 1ms, caret-color 1ms;
 }
 
 /* Without JavaScript or WebGL: a plain row that scrolls sideways. */

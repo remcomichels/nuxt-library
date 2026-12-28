@@ -30,9 +30,9 @@
     { "name": "stagger", "type": "number", "default": 0.04, "min": 0, "max": 0.3, "step": 0.01, "description": "Seconds between one drop and the next." }
   ],
   "cssVariables": [
-    { "name": "--remco-gooey-fill", "default": "#262624", "description": "Colour of the liquid." },
-    { "name": "--remco-gooey-edge", "default": "rgb(255 255 255 / 0.12)", "description": "Colour of the thin line around it." },
-    { "name": "--remco-gooey-color", "default": "#f1f2ee", "description": "Colour of the text and icons on it." },
+    { "name": "--remco-gooey-fill", "default": "light-dark(#fff, #262624)", "description": "Colour of the liquid." },
+    { "name": "--remco-gooey-edge", "default": "light-dark(rgb(0 0 0 / 0.14), rgb(255 255 255 / 0.12))", "description": "Colour of the thin line around it." },
+    { "name": "--remco-gooey-color", "default": "light-dark(#0e0e0e, #f1f2ee)", "description": "Colour of the text and icons on it." },
     { "name": "--remco-gooey-focus", "default": "currentcolor", "description": "Colour of the outline with keyboard focus." }
   ]
 }

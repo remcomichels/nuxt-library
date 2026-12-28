@@ -461,7 +461,7 @@ defineExpose({ open, close })
 .remco-modal-cards__fill {
   position: absolute;
   inset: 0;
-  background: var(--remco-modal-cards-background, #171717);
+  background: var(--remco-modal-cards-background, light-dark(#fafaf8, #171717));
 }
 
 .remco-modal-cards__details {
@@ -471,7 +471,7 @@ defineExpose({ open, close })
   overflow: hidden auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
-  color: var(--remco-modal-cards-color, #f1f2ee);
+  color: var(--remco-modal-cards-color, light-dark(#0e0e0e, #f1f2ee));
 }
 
 /* ScrollBar replaces it. */
@@ -496,8 +496,8 @@ defineExpose({ open, close })
   padding: 0;
   border: 0;
   border-radius: 50%;
-  color: var(--remco-modal-cards-close-color, #f1f2ee);
-  background: var(--remco-modal-cards-close-background, #171717);
+  color: var(--remco-modal-cards-close-color, light-dark(#0e0e0e, #f1f2ee));
+  background: var(--remco-modal-cards-close-background, light-dark(#fafaf8, #171717));
   cursor: pointer;
 }
 

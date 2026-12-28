@@ -26,14 +26,14 @@
   .error-message {
 	font-size: 1.2rem;
 	margin-bottom: 2rem;
-	color: rgba(@white, 0.65);
+	color: light-dark(rgba(@black, 0.65), rgba(@white, 0.65));
   }
 
   .error-cta {
 	padding: 0.75rem 1.5rem;
 	font-size: 1rem;
-	color: @black;
-	background-color: @white;
+	color: @background;
+	background-color: @text;
 	border: none;
 	border-radius: 4px;
 	cursor: pointer;
@@ -41,5 +41,5 @@
   }
 
   .error-cta:hover {
-	background-color: rgba(@white, 0.85);
+	background-color: light-dark(rgba(@black, 0.85), rgba(@white, 0.85));
   }

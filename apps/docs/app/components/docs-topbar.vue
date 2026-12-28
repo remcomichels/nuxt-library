@@ -40,11 +40,13 @@
         <button
           type="button"
           class="docs-topbar-icon-btn"
-          aria-label="Settings"
-          aria-disabled="true"
-          title="Settings — coming soon"
+          aria-label="Switch between light and dark"
+          title="Light or dark"
+          @click="switchTheme"
         >
-          <Icon name="mdi:cog-outline" />
+          <!-- Both are in the HTML and CSS shows one, because the server doesn't know the theme. -->
+          <Icon name="mdi:weather-sunny" class="docs-theme-sun" />
+          <Icon name="mdi:weather-night" class="docs-theme-moon" />
         </button>
       </div>
     </div>
@@ -55,5 +57,6 @@
 // Shared with docs-sidebar.vue — same key, so the hamburger and the sidebar's
 // own close actions (link click, backdrop click) stay in sync without props.
 const route = useRoute()
+const { switchTheme } = useTheme()
 const sidebarOpen = useState('docsSidebarOpen', () => false)
 </script>

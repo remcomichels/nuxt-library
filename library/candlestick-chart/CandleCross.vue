@@ -62,12 +62,12 @@ line {
 }
 
 rect {
-  fill: var(--remco-chart-tooltip-background, #1f1f1f);
-  stroke: rgb(255 255 255 / 0.14);
+  fill: var(--remco-chart-tooltip-background, light-dark(#fff, #1f1f1f));
+  stroke: light-dark(rgb(0 0 0 / 0.12), rgb(255 255 255 / 0.14));
 }
 
 text {
-  fill: var(--remco-chart-tooltip-color, #f5f5f5);
+  fill: var(--remco-chart-tooltip-color, light-dark(#161616, #f5f5f5));
   font-weight: 500;
   font-size: 12px;
   font-variant-numeric: tabular-nums;

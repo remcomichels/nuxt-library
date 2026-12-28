@@ -50,7 +50,7 @@ defineProps<{
 }
 
 .demo__large em {
-  color: #a9b8a0;
+  color: light-dark(#4f6b42, #a9b8a0);
   font-family: Georgia, 'Times New Roman', serif;
   font-weight: 400;
 }
@@ -58,7 +58,7 @@ defineProps<{
 .demo__small {
   max-width: 34ch;
   margin: 0;
-  color: #b9bbb3;
+  color: light-dark(#4e504a, #b9bbb3);
   font-size: clamp(1.25rem, 4cqw, 1.75rem);
   font-weight: 400;
   line-height: 1.4;

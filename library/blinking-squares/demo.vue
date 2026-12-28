@@ -21,13 +21,13 @@ defineProps<{
 </template>
 
 <style scoped>
-/* The squares take the text colour of the hero: lit windows at night. */
+/* The squares take the text colour of the hero: lit windows at night, and the first sun in light mode. */
 .hero {
   container-type: inline-size;
   overflow: hidden;
   border-radius: 20px;
-  color: #ffc07a;
-  background: linear-gradient(#0b1524, #14233a);
+  color: light-dark(#d9641a, #ffc07a);
+  background: linear-gradient(light-dark(#dfe7f1, #0b1524), light-dark(#f3ece2, #14233a));
 }
 
 /* A soft shadow behind the words keeps them readable. */
@@ -38,8 +38,8 @@ defineProps<{
   align-items: flex-start;
   min-height: 600px;
   padding: 32px;
-  color: #fff4e4;
-  background: radial-gradient(ellipse var(--shadow-width, 80%) 65% at 15% 85%, rgb(14 26 44 / 92%) 35%, rgb(14 26 44 / 0%));
+  color: light-dark(#14233a, #fff4e4);
+  background: radial-gradient(ellipse var(--shadow-width, 80%) 65% at 15% 85%, light-dark(rgb(240 236 229 / 92%), rgb(14 26 44 / 92%)) 35%, light-dark(rgb(240 236 229 / 0%), rgb(14 26 44 / 0%)));
 }
 
 .brand {
@@ -63,7 +63,7 @@ defineProps<{
   margin: 24px 0 28px;
   font-size: 18px;
   line-height: 1.45;
-  color: #d5d9df;
+  color: light-dark(#3c4a5e, #d5d9df);
 }
 
 .link {
@@ -72,17 +72,17 @@ defineProps<{
   font-size: 16px;
   font-weight: 600;
   line-height: 1.2;
-  color: #14233a;
-  background: #ffc07a;
+  color: light-dark(#fff4e4, #14233a);
+  background: light-dark(#14233a, #ffc07a);
   text-decoration: none;
 }
 
 .link:hover {
-  background: #ffd7a8;
+  background: light-dark(#26395a, #ffd7a8);
 }
 
 .link:focus-visible {
-  outline: 2px solid #fff4e4;
+  outline: 2px solid light-dark(#14233a, #fff4e4);
   outline-offset: 3px;
 }
 

@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import Intro from '../../../library/intro/Intro.vue'
+
+useHead({ script: [{ innerHTML: themeScript, tagPosition: 'head', tagPriority: 'critical' }] })
 </script>
 
 <template>

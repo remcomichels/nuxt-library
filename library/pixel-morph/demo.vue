@@ -125,7 +125,7 @@ onBeforeUnmount(() => stopWaiting?.())
 }
 
 .demo__frame:focus-visible {
-  outline: 2px solid #f1f2ee;
+  outline: 2px solid light-dark(#0e0e0e, #f1f2ee);
   outline-offset: 4px;
 }
 
@@ -140,12 +140,12 @@ onBeforeUnmount(() => stopWaiting?.())
 
 .demo__bar p {
   margin: 0 4px;
-  color: rgb(241 242 238 / 0.65);
+  color: light-dark(rgb(14 14 14 / 0.65), rgb(241 242 238 / 0.65));
 }
 
 .demo button {
   padding: 9px 16px;
-  border: 1px solid rgb(241 242 238 / 0.25);
+  border: 1px solid light-dark(rgb(14 14 14 / 0.25), rgb(241 242 238 / 0.25));
   border-radius: 999px;
   background: none;
   color: inherit;
@@ -155,16 +155,16 @@ onBeforeUnmount(() => stopWaiting?.())
 }
 
 .demo button:hover {
-  border-color: #f1f2ee;
+  border-color: light-dark(#0e0e0e, #f1f2ee);
 }
 
 .demo button[aria-pressed='true'] {
-  background: #f1f2ee;
-  color: #0e0e0e;
+  background: light-dark(#0e0e0e, #f1f2ee);
+  color: light-dark(#f1f2ee, #0e0e0e);
 }
 
 .demo button:focus-visible {
-  outline: 2px solid #f1f2ee;
+  outline: 2px solid light-dark(#0e0e0e, #f1f2ee);
   outline-offset: 3px;
 }
 </style>

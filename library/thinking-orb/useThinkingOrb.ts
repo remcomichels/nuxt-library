@@ -3,13 +3,14 @@
 //
 // Vue wiring around the pure engine.ts: owns its own requestAnimationFrame
 // loop, sizes/scales the canvas for devicePixelRatio, resolves `theme:
-// 'auto'` via prefers-color-scheme, respects prefers-reduced-motion
+// 'auto'` via the CSS color-scheme of the page, respects prefers-reduced-motion
 // (paints one still frame instead of animating), and pauses drawing while
 // the canvas is off-screen, the document is hidden, or `paused` is set.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import type { MaybeRefOrGetter, Ref } from 'vue'
 import { onScopeDispose, toValue, watch } from 'vue'
+import { isDark, onColorScheme } from '../_shared/colorScheme'
 import { drawOrbFrame } from './engine'
 import type { OrbModeOptions, OrbState } from './types'
 
@@ -22,7 +23,7 @@ export interface UseThinkingOrbOptions {
   speed?: MaybeRefOrGetter<number>
   /** CSS colour (`#rrggbb` or `rgb()`/`rgba()`); omit/null for plain grayscale. */
   color?: MaybeRefOrGetter<string | null | undefined>
-  /** 'auto' follows the OS/browser prefers-color-scheme; 'light'/'dark' pin it. Default 'auto'. */
+  /** 'auto' follows the CSS color-scheme of the page; 'light'/'dark' pin it. Default 'auto'. */
   theme?: MaybeRefOrGetter<'auto' | 'light' | 'dark'>
   /** Multiplies dot/segment counts. Default 1. */
   dotDensity?: MaybeRefOrGetter<number>
@@ -52,7 +53,7 @@ export function useThinkingOrb(canvasRef: Ref<HTMLCanvasElement | null | undefin
   let isDocumentVisible = typeof document === 'undefined' || document.visibilityState !== 'hidden'
 
   const reducedMotionQuery = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null
-  const darkSchemeQuery = typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: dark)') : null
+  let dark = true
   const intersectionObserver = typeof IntersectionObserver === 'function'
     ? new IntersectionObserver((entries) => {
         const entry = entries[entries.length - 1]
@@ -65,7 +66,7 @@ export function useThinkingOrb(canvasRef: Ref<HTMLCanvasElement | null | undefin
     const theme = toValue(options.theme) ?? 'auto'
     if (theme === 'dark') return true
     if (theme === 'light') return false
-    return darkSchemeQuery?.matches ?? true
+    return dark
   }
 
   function shouldAnimate(): boolean {
@@ -172,12 +173,14 @@ export function useThinkingOrb(canvasRef: Ref<HTMLCanvasElement | null | undefin
       stop()
       return
     }
+    dark = isDark(canvas)
     if (intersectionObserver) intersectionObserver.observe(canvas)
     sync()
   }, { immediate: true })
 
   function handleReducedMotionChange(): void { sync() }
   function handleColorSchemeChange(): void {
+    if (canvasRef.value) dark = isDark(canvasRef.value)
     if ((toValue(options.theme) ?? 'auto') === 'auto' && !shouldAnimate()) paintStillFrame()
   }
   function handleVisibilityChange(): void {
@@ -186,13 +189,13 @@ export function useThinkingOrb(canvasRef: Ref<HTMLCanvasElement | null | undefin
   }
 
   reducedMotionQuery?.addEventListener('change', handleReducedMotionChange)
-  darkSchemeQuery?.addEventListener('change', handleColorSchemeChange)
+  const stopColorScheme = typeof document === 'undefined' ? undefined : onColorScheme(handleColorSchemeChange)
   if (typeof document !== 'undefined') document.addEventListener('visibilitychange', handleVisibilityChange)
 
   onScopeDispose(() => {
     stop()
     reducedMotionQuery?.removeEventListener('change', handleReducedMotionChange)
-    darkSchemeQuery?.removeEventListener('change', handleColorSchemeChange)
+    stopColorScheme?.()
     if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', handleVisibilityChange)
     intersectionObserver?.disconnect()
   })

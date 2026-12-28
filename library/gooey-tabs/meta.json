@@ -25,9 +25,9 @@
     { "name": "stretch", "type": "number", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "description": "How much a drop stretches while it moves. 0 keeps it as it is." }
   ],
   "cssVariables": [
-    { "name": "--remco-gooey-fill", "default": "#262624", "description": "Colour of the liquid." },
-    { "name": "--remco-gooey-edge", "default": "rgb(255 255 255 / 0.12)", "description": "Colour of the thin line around it." },
-    { "name": "--remco-gooey-color", "default": "#f1f2ee", "description": "Colour of the text and icons on it." },
+    { "name": "--remco-gooey-fill", "default": "light-dark(#fff, #262624)", "description": "Colour of the liquid." },
+    { "name": "--remco-gooey-edge", "default": "light-dark(rgb(0 0 0 / 0.14), rgb(255 255 255 / 0.12))", "description": "Colour of the thin line around it." },
+    { "name": "--remco-gooey-color", "default": "light-dark(#0e0e0e, #f1f2ee)", "description": "Colour of the text and icons on it." },
     { "name": "--remco-gooey-focus", "default": "currentcolor", "description": "Colour of the outline with keyboard focus." }
   ]
 }

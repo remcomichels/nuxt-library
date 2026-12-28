@@ -16,6 +16,9 @@ const filesCode = `my-website/
   app/components/remco/
     marquee/Marquee.vue
     _shared/useRaf.ts`
+const schemeCode = `html {
+  color-scheme: dark;
+}`
 const viteCode = `<script setup lang="ts">
 import Marquee from '@/components/remco/marquee/Marquee.vue'
 </` + `script>`
@@ -26,7 +29,7 @@ import Marquee from '@/components/remco/marquee/Marquee.vue'
     <p class="docs-eyebrow">Getting Started</p>
     <h1>Installation</h1>
     <p class="docs-lead">
-      Set up the <code>remco</code> command once per computer. A website itself needs no setup.
+      Set up the <code>remco</code> command once per computer. A website itself needs hardly any.
     </p>
 
     <h2>Once per computer</h2>
@@ -39,6 +42,17 @@ import Marquee from '@/components/remco/marquee/Marquee.vue'
     <p>The component is now part of your website, with the small helpers it uses:</p>
     <NuxtDocsCodeBlock :code="filesCode" label="Result" />
     <p>If a component needs a package such as GSAP, the command installs it too.</p>
+
+    <h2>Light and dark</h2>
+    <p>
+      The components follow the <code>color-scheme</code> of your website. Without it, a website
+      counts as light. Is yours dark? Then say so in your CSS:
+    </p>
+    <NuxtDocsCodeBlock :code="schemeCode" label="main.css" />
+    <p>
+      With a theme switch, change <code>color-scheme</code> along with it. Write your own colours as
+      <code>light-dark(#fff, #000)</code> and they follow too.
+    </p>
 
     <h2>Getting a newer version</h2>
     <p>

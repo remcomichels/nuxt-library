@@ -31,8 +31,8 @@
     { "name": "contained", "type": "advanced", "default": false, "description": "Cover the parent element instead of the whole screen. Give that parent position: relative." }
   ],
   "cssVariables": [
-    { "name": "--remco-intro-background", "default": "#0e0e0e", "description": "Background of the cover. Gradients and images work too." },
-    { "name": "--remco-intro-color", "default": "#f1f2ee", "description": "Text colour on the cover." },
+    { "name": "--remco-intro-background", "default": "light-dark(#f1f2ee, #0e0e0e)", "description": "Background of the cover. Gradients and images work too." },
+    { "name": "--remco-intro-color", "default": "light-dark(#0e0e0e, #f1f2ee)", "description": "Text colour on the cover." },
     { "name": "--remco-intro-count-size", "default": "clamp(72px, 24cqw, 340px)", "description": "Size of the number of count." },
     { "name": "--remco-intro-word-size", "default": "clamp(32px, 9cqw, 120px)", "description": "Size of the words." },
     { "name": "--remco-intro-zoom-origin", "default": "50% 50%", "description": "The point that zoom flies into. Put it on a thick part of your logo." },

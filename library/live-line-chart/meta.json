@@ -51,7 +51,7 @@
     { "name": "--remco-chart-grid", "default": "14% of the text colour", "description": "Colour of the grid lines." },
     { "name": "--remco-chart-axis", "default": "32% of the text colour", "description": "Colour of the base line and the line at the pointer." },
     { "name": "--remco-chart-pattern", "default": "30% of the text colour", "description": "Colour of the background pattern." },
-    { "name": "--remco-chart-tooltip-background", "default": "#1f1f1f", "description": "Background of the tooltip." },
-    { "name": "--remco-chart-tooltip-color", "default": "#f5f5f5", "description": "Text colour of the tooltip." }
+    { "name": "--remco-chart-tooltip-background", "default": "light-dark(#fff, #1f1f1f)", "description": "Background of the tooltip." },
+    { "name": "--remco-chart-tooltip-color", "default": "light-dark(#161616, #f5f5f5)", "description": "Text colour of the tooltip." }
   ]
 }

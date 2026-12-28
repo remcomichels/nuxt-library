@@ -62,7 +62,7 @@ const target = computed(() => typeof props.settings?.target === 'number' ? props
 
 <style scoped>
 .demo {
-  --remco-chart-surface: #0e0e0e;
+  --remco-chart-surface: light-dark(#f1f2ee, #0e0e0e);
   --remco-chart-1: #a86a14;
   --remco-chart-2: #45a5e6;
   --remco-chart-3: #d4688f;

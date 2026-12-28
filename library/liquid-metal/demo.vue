@@ -45,8 +45,8 @@ const look = computed(() => props.settings?.look ?? 'ring')
   min-height: 320px;
   overflow: hidden;
   border-radius: 16px;
-  background: rgb(241 242 238 / 4%);
-  color: #f1f2ee;
+  background: light-dark(rgb(14 14 14 / 4%), rgb(241 242 238 / 4%));
+  color: light-dark(#0e0e0e, #f1f2ee);
 }
 
 button {
@@ -94,8 +94,8 @@ svg {
   width: min(280px, 56vw);
   padding: 0 22px;
   border-radius: 99px;
-  background: #232322;
-  color: rgb(241 242 238 / 55%);
+  background: light-dark(#fff, #232322);
+  color: light-dark(rgb(14 14 14 / 55%), rgb(241 242 238 / 55%));
   font-size: 17px;
   line-height: 56px;
 }
@@ -105,7 +105,7 @@ svg {
   gap: 14px;
   align-items: center;
   margin: 0;
-  color: rgb(241 242 238 / 70%);
+  color: light-dark(rgb(14 14 14 / 70%), rgb(241 242 238 / 70%));
   font-size: clamp(24px, 4vw, 34px);
 }
 

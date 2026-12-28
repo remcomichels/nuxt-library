@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { isDark, onColorScheme } from '../_shared/colorScheme'
 import Globe from './Globe.vue'
 
 // Absent on the Preview tab, the live values on the Playground tab.
@@ -23,14 +24,28 @@ const arcs = studios.slice(1).map(({ location }) => ({ from: amsterdam.location,
 
 const globe = ref<InstanceType<typeof Globe>>()
 
+// On a light page the globe is light too. Its colours are drawn by WebGL, so CSS can't do this.
+const root = ref<HTMLElement>()
+const look = ref({})
+let stop: (() => void) | undefined
+onMounted(() => {
+  const update = () => {
+    const next = root.value && !isDark(root.value) ? { dark: 0, color: '#ffffff', glowColor: '#ffffff' } : {}
+    if (JSON.stringify(next) !== JSON.stringify(look.value)) look.value = next
+  }
+  update()
+  stop = onColorScheme(update)
+})
+onBeforeUnmount(() => stop?.())
+
 const coordinates = ([latitude, longitude]: [number, number]) =>
   `${Math.abs(latitude).toFixed(1)}° ${latitude < 0 ? 'S' : 'N'}, ${Math.abs(longitude).toFixed(1)}° ${longitude < 0 ? 'W' : 'E'}`
 </script>
 
 <template>
-  <div class="demo">
+  <div ref="root" class="demo">
     <section class="layout">
-      <Globe ref="globe" class="globe" :markers="markers" :arcs="arcs" v-bind="settings" />
+      <Globe ref="globe" class="globe" :markers="markers" :arcs="arcs" v-bind="{ ...look, ...settings }" />
       <div class="caption">
         <h3 class="title">{{ title ?? 'Five studios, one long working day' }}</h3>
         <!-- A variant card has no room for the list. -->
@@ -51,7 +66,7 @@ const coordinates = ([latitude, longitude]: [number, number]) =>
 <style scoped>
 .demo {
   container-type: inline-size;
-  color: #f1ece3;
+  color: light-dark(#0e0e0e, #f1ece3);
 }
 
 .layout {
@@ -92,7 +107,7 @@ const coordinates = ([latitude, longitude]: [number, number]) =>
   width: 100%;
   padding: 13px 0;
   border: 0;
-  border-top: 1px solid #f1ece326;
+  border-top: 1px solid light-dark(#0e0e0e26, #f1ece326);
   font: inherit;
   font-size: 15px;
   line-height: 1.3;
@@ -104,7 +119,7 @@ const coordinates = ([latitude, longitude]: [number, number]) =>
 
 .team,
 .place {
-  color: #a39c91;
+  color: light-dark(#655f55, #a39c91);
 }
 
 .place {
@@ -113,11 +128,11 @@ const coordinates = ([latitude, longitude]: [number, number]) =>
 
 .studio:hover .city,
 .studio:focus-visible .city {
-  color: #ff5b2e;
+  color: light-dark(#c4400f, #ff5b2e);
 }
 
 .studio:focus-visible {
-  outline: 2px solid #ff5b2e;
+  outline: 2px solid light-dark(#c4400f, #ff5b2e);
   outline-offset: -2px;
 }
 

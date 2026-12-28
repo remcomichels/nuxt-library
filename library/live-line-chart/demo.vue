@@ -55,7 +55,7 @@ onBeforeUnmount(() => clearTimeout(timer))
 <style scoped>
 .station {
   --remco-chart-1: #2bb3a6;
-  --remco-chart-ink: #eef3f1;
+  --remco-chart-ink: light-dark(#10211d, #eef3f1);
 
   padding: 24px 20px;
 }
@@ -81,12 +81,12 @@ onBeforeUnmount(() => clearTimeout(timer))
 }
 
 .weather button:hover {
-  color: #eef3f1;
+  color: light-dark(#10211d, #eef3f1);
 }
 
 .weather button[aria-pressed='true'] {
   background: rgb(238 243 241 / 0.12);
-  color: #eef3f1;
+  color: light-dark(#10211d, #eef3f1);
 }
 
 .weather button:focus-visible {

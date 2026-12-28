@@ -79,7 +79,7 @@ const image = computed(() => images[index.value]!)
 
 .demo button {
   padding: 10px 18px;
-  border: 1px solid rgb(241 242 238 / 0.25);
+  border: 1px solid light-dark(rgb(14 14 14 / 0.25), rgb(241 242 238 / 0.25));
   border-radius: 999px;
   background: none;
   color: inherit;
@@ -89,12 +89,12 @@ const image = computed(() => images[index.value]!)
 }
 
 .demo button:hover {
-  background: #f1f2ee;
-  color: #0e0e0e;
+  background: light-dark(#0e0e0e, #f1f2ee);
+  color: light-dark(#f1f2ee, #0e0e0e);
 }
 
 .demo button:focus-visible {
-  outline: 2px solid #f1f2ee;
+  outline: 2px solid light-dark(#0e0e0e, #f1f2ee);
   outline-offset: 3px;
 }
 </style>

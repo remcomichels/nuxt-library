@@ -11,7 +11,7 @@ const props = withDefaults(defineProps<{
   speed?: number
   /** `#rrggbb` or `rgb()`; empty draws grayscale. */
   color?: string | null
-  /** 'auto' follows the visitor's light or dark setting. */
+  /** 'auto' follows the CSS color-scheme of the page. */
   theme?: 'auto' | 'light' | 'dark'
   dotDensity?: number
   dotSize?: number

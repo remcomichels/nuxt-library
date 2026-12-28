@@ -9,20 +9,18 @@ const props = defineProps<{
   title?: string
 }>()
 
-// The docs are always dark, so "auto" means dark here.
-const theme = computed(() => props.settings?.theme === 'light' ? 'light' : 'dark')
 const size = computed(() => Number(props.settings?.size ?? 88))
 const text = computed(() => props.title ?? (props.settings ? '' : 'Working on it…'))
 </script>
 
 <template>
-  <div class="stage" :class="{ 'is-light': theme === 'light', 'is-small': size < 40 }">
+  <div class="stage" :class="{ 'is-light': settings?.theme === 'light', 'is-dark': settings?.theme === 'dark', 'is-small': size < 40 }">
     <!-- The text already says what is going on, so the orb needs no label of its own. -->
     <p v-if="text" class="pill" :style="{ '--size': `${size}px` }">
-      <ThinkingOrb v-bind="settings" :size="size" :theme="theme" label="" />
+      <ThinkingOrb v-bind="settings" :size="size" label="" />
       <span class="text">{{ text }}</span>
     </p>
-    <ThinkingOrb v-else v-bind="settings" :theme="theme" />
+    <ThinkingOrb v-else v-bind="settings" />
   </div>
 </template>
 
@@ -32,17 +30,23 @@ const text = computed(() => props.title ?? (props.settings ? '' : 'Working on it
   place-items: center;
   min-height: 340px;
   border-radius: 16px;
-  background: rgb(241 242 238 / 4%);
-  color: #f1f2ee;
+  background: light-dark(rgb(14 14 14 / 4%), rgb(241 242 238 / 4%));
+  color: light-dark(#0e0e0e, #f1f2ee);
 }
 
 .stage.is-small {
   min-height: 220px;
 }
 
+/* A fixed theme gets the background it is meant for. */
 .stage.is-light {
+  color-scheme: light;
   background: #f1f2ee;
-  color: #14141a;
+}
+
+.stage.is-dark {
+  color-scheme: dark;
+  background: #171717;
 }
 
 /* Everything grows with the orb. */

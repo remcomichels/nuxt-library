@@ -85,11 +85,11 @@ export default defineNuxtConfig({
 				},
 				{
 					name: "color-scheme",
-					content: "light",
+					content: "dark light",
 				},
 				{
 					"http-equiv": "color-scheme", // Samsung Internet / older Android
-					content: "light",
+					content: "dark light",
 				},
 			],
 		},

@@ -46,9 +46,9 @@ const tipStyle = computed(() => {
   width: max-content;
   padding: 10px 12px;
   border-radius: 10px;
-  background: var(--remco-chart-tooltip-background, #1f1f1f);
-  color: var(--remco-chart-tooltip-color, #f5f5f5);
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1), 0 12px 32px rgb(0 0 0 / 0.28);
+  background: var(--remco-chart-tooltip-background, light-dark(#fff, #1f1f1f));
+  color: var(--remco-chart-tooltip-color, light-dark(#161616, #f5f5f5));
+  box-shadow: 0 0 0 1px light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.1)), 0 12px 32px rgb(0 0 0 / 0.28);
   font-size: 13px;
   line-height: 1.45;
   pointer-events: none;

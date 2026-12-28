@@ -124,7 +124,7 @@ watch(() => props.target, (target, _before, onCleanup) => {
   left: 0;
   width: 100%;
   border-radius: inherit;
-  background: var(--remco-modal-cards-scrollbar, #f1f2ee);
+  background: var(--remco-modal-cards-scrollbar, light-dark(#0e0e0e, #f1f2ee));
 }
 
 .bar:hover .track,

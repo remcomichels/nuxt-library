@@ -27,7 +27,7 @@
     { "name": "label", "type": "text", "default": "Messages", "description": "Name of the group of messages for screen readers." }
   ],
   "cssVariables": [
-    { "name": "--remco-toast-background", "default": "#f6f2e9", "description": "Colour of a message, and of the words on its action button." },
+    { "name": "--remco-toast-background", "default": "light-dark(#fff, #f6f2e9)", "description": "Colour of a message, and of the words on its action button." },
     { "name": "--remco-toast-color", "default": "#161512", "description": "Colour of the text, and of the action button." },
     { "name": "--remco-toast-success", "default": "#1c7a4c", "description": "Colour of the icon for success." },
     { "name": "--remco-toast-warning", "default": "#a85f00", "description": "Colour of the icon for warning." },

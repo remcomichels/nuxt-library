@@ -122,7 +122,7 @@ const leaves = [[200, 500, 0], [200, 420, 1], [200, 340, 2], [200, 260, 3], [200
 }
 
 .demo {
-  color: #f1f2ee;
+  color: light-dark(#0e0e0e, #f1f2ee);
 }
 
 .art {
@@ -176,7 +176,7 @@ const leaves = [[200, 500, 0], [200, 420, 1], [200, 340, 2], [200, 260, 3], [200
   width: 48px;
   height: 48px;
   padding: 0;
-  border: 1px solid rgb(241 242 238 / 25%);
+  border: 1px solid light-dark(rgb(14 14 14 / 25%), rgb(241 242 238 / 25%));
   border-radius: 50%;
   background: none;
   color: inherit;
@@ -185,8 +185,8 @@ const leaves = [[200, 500, 0], [200, 420, 1], [200, 340, 2], [200, 260, 3], [200
 }
 
 .controls button:hover {
-  background: #f1f2ee;
-  color: #0e0e0e;
+  background: light-dark(#0e0e0e, #f1f2ee);
+  color: light-dark(#f1f2ee, #0e0e0e);
 }
 
 .controls svg {

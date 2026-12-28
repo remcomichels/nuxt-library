@@ -201,7 +201,7 @@ onBeforeUnmount(() => {
   padding: 24px clamp(16px, 5vw, 48px) 48px;
   overflow: clip;
   border-radius: 16px;
-  background: rgb(241 242 238 / 4%);
+  background: light-dark(rgb(14 14 14 / 4%), rgb(241 242 238 / 4%));
 }
 
 .scene button {
@@ -229,7 +229,7 @@ onBeforeUnmount(() => {
 .tools button:not(.dot, .live) {
   padding: 8px 14px;
   border-radius: 99px;
-  background: rgb(241 242 238 / 10%);
+  background: light-dark(rgb(14 14 14 / 10%), rgb(241 242 238 / 10%));
 }
 
 .tools button:disabled {
@@ -249,7 +249,7 @@ onBeforeUnmount(() => {
 }
 
 .tools .dot[aria-pressed='true'] {
-  outline: 2px solid #f1f2ee;
+  outline: 2px solid light-dark(#0e0e0e, #f1f2ee);
   outline-offset: 3px;
 }
 
@@ -274,7 +274,7 @@ onBeforeUnmount(() => {
   height: 58px;
   padding: 0 20px;
   border-radius: 12px;
-  background: #2a2a28;
+  background: light-dark(#fff, #2a2a28);
   font-size: 20px;
   transition: background-color 0.6s, color 0.6s;
 }
@@ -323,7 +323,7 @@ onBeforeUnmount(() => {
   align-self: flex-start;
   padding: 12px 18px;
   border-radius: 22px 22px 22px 6px;
-  background: #2f2f2c;
+  background: light-dark(#fff, #2f2f2c);
   font-size: 18px;
   line-height: 1.3;
   transform-origin: 0 100%;
@@ -349,14 +349,14 @@ onBeforeUnmount(() => {
 .tags button {
   padding: 12px 20px;
   border-radius: 99px;
-  background: #2f2f2c;
+  background: light-dark(#fff, #2f2f2c);
   font-size: clamp(17px, 4cqw, 22px);
   line-height: 1.2;
 }
 
 .tags button:hover {
-  background: #f1f2ee;
-  color: #17130f;
+  background: light-dark(#0e0e0e, #f1f2ee);
+  color: light-dark(#f1f2ee, #17130f);
 }
 
 .tags span {
@@ -419,7 +419,7 @@ onBeforeUnmount(() => {
 
 .controls button {
   padding: 8px 12px;
-  color: #a3a69f;
+  color: light-dark(#5c5e58, #a3a69f);
   transition: color 0.2s;
 }
 
@@ -428,11 +428,11 @@ onBeforeUnmount(() => {
 }
 
 .controls button:hover {
-  color: #f1f2ee;
+  color: light-dark(#0e0e0e, #f1f2ee);
 }
 
 .controls button[aria-pressed='true'] {
-  color: #f1f2ee;
+  color: light-dark(#0e0e0e, #f1f2ee);
   text-decoration: underline;
   text-underline-offset: 7px;
 }
@@ -454,7 +454,7 @@ onBeforeUnmount(() => {
 }
 
 .live[aria-pressed='false'] {
-  color: #a3a69f;
+  color: light-dark(#5c5e58, #a3a69f);
 }
 
 .live[aria-pressed='false']::before {

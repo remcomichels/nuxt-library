@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { isDark, onColorScheme } from '../_shared/colorScheme'
 import { useRaf } from '../_shared/useRaf'
 import { useReducedMotion } from '../_shared/useReducedMotion'
 import { useMetal } from './metalRenderer'
@@ -151,8 +152,13 @@ function layout(): void {
       ? { light: light.map(part => part * 0.65) as Rgb, dark }
       : { light, dark: dark.map((part, i) => part + (light[i]! - part) * 0.6) as Rgb }
   }
-  // Letters may not disappear into a dark page.
-  if (props.look === 'text') colors = { ...colors, dark: colors.dark.map((part, i) => part + (colors.light[i]! - part) * 0.2) as Rgb }
+  // Letters may not disappear into the page.
+  if (props.look === 'text') {
+    const { light, dark } = colors
+    colors = isDark(root.value)
+      ? { light, dark: dark.map((part, i) => part + (light[i]! - part) * 0.2) as Rgb }
+      : { light: light.map((part, i) => dark[i]! + (part - dark[i]!) * 0.62) as Rgb, dark }
+  }
   findNeighbours()
   if (props.look === 'text') writeLetters()
   draw()
@@ -208,6 +214,7 @@ function onPointer(event: PointerEvent): void {
 let sizes: ResizeObserver | undefined
 let sight: IntersectionObserver | undefined
 let words: MutationObserver | undefined
+let stopColorScheme: (() => void) | undefined
 let mounted = false
 onMounted(() => {
   if (!root.value || !canvas.value) return
@@ -225,6 +232,7 @@ onMounted(() => {
     update()
   }, { rootMargin: '50px' })
   sight.observe(root.value)
+  stopColorScheme = onColorScheme(() => { if (props.look === 'text') layout() })
   document.addEventListener('pointermove', onPointer, { passive: true })
   // Letters are drawn again once the website's own font is there.
   document.fonts?.ready.then(() => { if (mounted) layout() })
@@ -237,6 +245,7 @@ onBeforeUnmount(() => {
   sizes?.disconnect()
   sight?.disconnect()
   words?.disconnect()
+  stopColorScheme?.()
   document.removeEventListener('pointermove', onPointer)
   metal?.stop()
 })
@@ -299,8 +308,8 @@ canvas {
 }
 
 .is-ring .remco-liquid-metal__content {
-  background: var(--remco-liquid-metal-background, #1b1b1a);
-  color: var(--remco-liquid-metal-color, #f1f2ee);
+  background: var(--remco-liquid-metal-background, light-dark(#fafaf8, #1b1b1a));
+  color: var(--remco-liquid-metal-color, light-dark(#0e0e0e, #f1f2ee));
 }
 
 .is-solid .remco-liquid-metal__content {

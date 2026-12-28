@@ -19,13 +19,13 @@ defineProps<{
 
 <style scoped>
 .stage {
-  --remco-gooey-fill: #4a4a46;
+  --remco-gooey-fill: light-dark(#b9bab3, #4a4a46);
 
   display: grid;
   place-items: center;
   min-height: 300px;
   border-radius: 16px;
-  background: rgb(241 242 238 / 4%);
+  background: light-dark(rgb(14 14 14 / 4%), rgb(241 242 238 / 4%));
 }
 
 .slider {

@@ -114,7 +114,7 @@ const prints = [
 <style scoped>
 .print {
   display: block;
-  color: #f1e8d8;
+  color: light-dark(#0e0e0e, #f1e8d8);
   text-decoration: none;
 }
 
@@ -132,11 +132,11 @@ const prints = [
   padding-top: 9px;
   font-size: 13px;
   line-height: 1.3;
-  color: #a39b8e;
+  color: light-dark(#655f55, #a39b8e);
 }
 
 .title {
-  color: #f1e8d8;
+  color: light-dark(#0e0e0e, #f1e8d8);
 }
 
 .print:hover .title {

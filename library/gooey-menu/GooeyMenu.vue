@@ -130,7 +130,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutside))
   isolation: isolate;
   width: var(--size);
   height: var(--size);
-  color: var(--remco-gooey-color, #f1f2ee);
+  color: var(--remco-gooey-color, light-dark(#0e0e0e, #f1f2ee));
 }
 
 .remco-gooey-menu__button,
@@ -159,7 +159,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutside))
 
 /* Until the liquid is there, they are ordinary round buttons. */
 .remco-gooey-menu:not(.is-liquid) :is(.remco-gooey-menu__button, .remco-gooey-menu__item) {
-  background: var(--remco-gooey-fill, #262624);
+  background: var(--remco-gooey-fill, light-dark(#fff, #262624));
 }
 
 :is(.remco-gooey-menu__button, .remco-gooey-menu__item > *):focus-visible {

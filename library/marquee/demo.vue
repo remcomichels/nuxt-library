@@ -106,7 +106,7 @@ const scene = computed(() => {
   min-height: 380px;
   overflow: clip;
   border-radius: 16px;
-  background: rgb(241 242 238 / 4%);
+  background: light-dark(rgb(14 14 14 / 4%), rgb(241 242 238 / 4%));
 }
 
 .stage.low {
@@ -164,7 +164,7 @@ blockquote {
   margin: 0;
   padding: clamp(16px, 3vw, 26px);
   border-radius: 14px;
-  background: rgb(241 242 238 / 7%);
+  background: light-dark(rgb(14 14 14 / 7%), rgb(241 242 238 / 7%));
 }
 
 blockquote p {
@@ -215,6 +215,7 @@ blockquote footer {
 }
 
 .ribbon.back {
-  background: #f1f2ee;
+  background: light-dark(#17130f, #f1f2ee);
+  color: light-dark(#f1f2ee, #17130f);
 }
 </style>

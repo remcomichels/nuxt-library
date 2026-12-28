@@ -46,6 +46,6 @@ defineProps<{
 .text em {
   font-family: Georgia, 'Times New Roman', serif;
   font-weight: 400;
-  color: #d8ff7a;
+  color: light-dark(#4b7300, #d8ff7a);
 }
 </style>

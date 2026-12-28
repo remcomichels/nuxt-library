@@ -85,7 +85,7 @@ watch([isOpen, () => ({ ...props })], () => nextTick(() => goo.value?.wake()))
   position: relative;
   isolation: isolate;
   width: 100%;
-  color: var(--remco-gooey-color, #f1f2ee);
+  color: var(--remco-gooey-color, light-dark(#0e0e0e, #f1f2ee));
 }
 
 .remco-gooey-list__head,
@@ -115,7 +115,7 @@ watch([isOpen, () => ({ ...props })], () => nextTick(() => goo.value?.wake()))
 }
 
 .remco-gooey-list:not(.is-liquid) [data-drop] {
-  background: var(--remco-gooey-fill, #262624);
+  background: var(--remco-gooey-fill, light-dark(#fff, #262624));
 }
 
 :is(.remco-gooey-list__head, .remco-gooey-list__action):focus-visible {

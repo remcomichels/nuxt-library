@@ -45,7 +45,7 @@ defineProps<{
 }
 
 .demo__title em {
-  color: #d9ff6a;
+  color: light-dark(#4b7300, #d9ff6a);
 }
 
 .demo__text {

@@ -1,7 +1,7 @@
 {
   "title": "Card globe",
   "category": "Gallery",
-  "description": "A globe covered with rows of small picture cards. It turns slowly and you can spin it. Through the gaps you see the dark back.",
+  "description": "A globe covered with rows of small picture cards. It turns slowly and you can spin it. Through the gaps you see the back.",
   "howItWorks": "The cards lie in rows around the globe, with one row on the equator. Near the poles a row has fewer cards. The size of the cards changes a little, so that whole rows fit, with at most 400 cards. Pictures come back as often as needed, and the same ones stay apart. The graphics card draws and bends all cards at once (WebGL 2). When nothing moves, nothing is drawn. The real pictures and links stay in the page for the keyboard and screen readers. Tab goes from picture to picture and turns the globe to each one, and the arrow keys turn it by one card. Without JavaScript or WebGL it is a plain row that scrolls sideways. With reduced motion it stands still, but you can still drag it.",
   "useWhen": "Use it to show how much there is: covers, projects, products or photos. Drag sideways to turn it, and with a mouse also up and down to lean it. It works best with 10 to 100 pictures, and more than about 300 don't fit. The cards are small, so choose pictures with clear shapes. Don't use it when people have to compare pictures or read text in them. Pictures from another website must allow it with CORS headers, otherwise they don't show. Browsers allow about 16 WebGL drawings on a page, fewer on phones. Give the component a ref to call next(), previous() and goTo(index). It sends a select event with the index and the click when someone chooses a picture. Call preventDefault() on that click to stay on the page.",
   "dependencies": {},
@@ -35,7 +35,7 @@
   ],
   "cssVariables": [
     { "name": "--remco-gallery-height", "default": "min(80svh, 640px)", "description": "Height of the gallery." },
-    { "name": "--remco-gallery-fade", "default": "#08080a", "description": "Colour that the back darkens to. Use the colour of the page." },
-    { "name": "--remco-gallery-focus", "default": "#fff", "description": "Colour of the line around the picture that has keyboard focus." }
+    { "name": "--remco-gallery-fade", "default": "light-dark(#f1f2ee, #08080a)", "description": "Colour that the back darkens to. Use the colour of the page." },
+    { "name": "--remco-gallery-focus", "default": "light-dark(#0e0e0e, #fff)", "description": "Colour of the line around the picture that has keyboard focus." }
   ]
 }

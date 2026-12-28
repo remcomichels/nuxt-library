@@ -29,10 +29,11 @@
 @black:         #0E0E0E;
 
 // Semantic colors
-@text:          @white;
-@title:         @white;
-@background:    @black;
-@border:        rgba(@white, 0.15);
+// light-dark() is CSS: it can't go into a LESS colour function such as rgba() or lighten().
+@text:          light-dark(@black, @white);
+@title:         light-dark(@black, @white);
+@background:    light-dark(@white, @black);
+@border:        light-dark(rgba(@black, 0.15), rgba(@white, 0.15));
 
 // State colors
 @error:        #e74c3c;
