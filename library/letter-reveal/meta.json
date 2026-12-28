@@ -8,15 +8,17 @@
   "shared": ["useReducedMotion", "whenReached"],
   "slot": "Slowly coming into focus",
   "variants": [
+    { "name": "Random letters", "title": "Lights in a city going on", "settings": { "order": "random", "blur": 0, "duration": 0.7, "stagger": 0.07 } },
+    { "name": "From the middle", "title": "A stone in the water", "settings": { "order": "center", "stagger": 0.06, "blur": 8 } },
     { "name": "Without blur", "title": "Crisp type, straight to the point", "settings": { "blur": 0 } },
     { "name": "Heavy blur", "title": "Waking up without your glasses", "settings": { "blur": 24, "duration": 1.6 } },
-    { "name": "All at once", "title": "All talking at once", "settings": { "stagger": 0, "blur": 16 } },
-    { "name": "Slow", "title": "No hurry, we have all evening", "settings": { "stagger": 0.09 } }
+    { "name": "All at once", "title": "All talking at once", "settings": { "stagger": 0, "blur": 16 } }
   ],
   "settings": [
     { "name": "tag", "type": "choice", "default": "h2", "options": ["h1", "h2", "h3", "p", "span"], "description": "The HTML element around the text. Choose the one that fits your page structure." },
     { "name": "duration", "type": "number", "default": 0.9, "min": 0.1, "max": 3, "step": 0.1, "description": "How long one letter takes to become sharp, in seconds." },
     { "name": "stagger", "type": "number", "default": 0.03, "min": 0, "max": 0.15, "step": 0.005, "description": "The time between one letter and the next, in seconds. Every line starts at the same time." },
+    { "name": "order", "type": "choice", "default": "first", "options": ["first", "last", "center", "random"], "description": "Which letter of a line comes first. Center spreads out from the middle. Random looks mixed, but is the same every time." },
     { "name": "blur", "type": "number", "default": 6, "min": 0, "max": 30, "step": 1, "description": "How blurred a letter is at the start, in pixels. 0 only fades." },
     { "name": "start", "type": "number", "default": 80, "min": 10, "max": 100, "step": 1, "description": "How high the top edge must come before it plays, in % of the screen height. 100 is the bottom of the screen, 50 the middle." },
     { "name": "wait", "type": "boolean", "default": false, "description": "Keeps the text hidden while this is on. Turn it off to start, for example when your intro is finished." }

@@ -10,12 +10,12 @@ defineProps<{
 </script>
 
 <template>
-  <div class="demo">
+  <div class="demo" :class="{ 'is-single': title }">
     <LetterReveal class="statement" v-bind="settings">
       <template v-if="title">{{ title }}</template>
       <template v-else>Quiet type, <em>slowly</em> coming into focus</template>
     </LetterReveal>
-    <LetterReveal class="note" v-bind="settings" tag="p">
+    <LetterReveal v-if="!title" class="note" v-bind="settings" tag="p">
       Each letter arrives just after the last, like a lens finding its subject.
     </LetterReveal>
   </div>
@@ -32,6 +32,12 @@ defineProps<{
   margin-inline: auto;
   padding: 3rem 1.5rem;
   box-sizing: border-box;
+}
+
+.is-single {
+  max-width: none;
+  min-height: 320px;
+  padding-inline: 0;
 }
 
 .statement {

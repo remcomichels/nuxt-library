@@ -131,3 +131,22 @@ test('unmounting halfway leaves nothing running', async () => {
     await page.waitForSelector('.letter')
   })
 })
+
+test('the order decides which letter of a line comes first', async () => {
+  for (const [order, check] of Object.entries({
+    first: o => o[0] > o.at(-1),
+    last: o => o.at(-1) > o[0],
+    center: o => o[Math.floor(o.length / 2)] > o[0] && o[Math.floor(o.length / 2)] > o.at(-1),
+    random: o => o.some((value, i) => i > 0 && value > o[i - 1] + 0.1) && o.some((value, i) => i > 0 && value < o[i - 1] - 0.1),
+  })) {
+    await withItem({ width: 1000, settings: { order, duration: 0.8, stagger: 0.12 } }, async (page) => {
+      await scrollToDemo(page)
+      await page.waitForFunction(() => [...document.querySelectorAll('.statement .letter')].some(el => +el.style.opacity > 0.8))
+      const line = await page.$$eval('.statement .letter', (all) => {
+        const top = all[0].getBoundingClientRect().top
+        return all.filter(el => Math.abs(el.getBoundingClientRect().top - top) < 20).map(el => +el.style.opacity)
+      })
+      assert.ok(check(line), `${order}: ${line}`)
+    })
+  }
+})

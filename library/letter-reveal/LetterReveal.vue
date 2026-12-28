@@ -11,6 +11,8 @@ const props = withDefaults(defineProps<{
   duration?: number
   /** Seconds between two letters of a line. */
   stagger?: number
+  /** Which letter of a line comes first. 'random' is the same on every visit. */
+  order?: 'first' | 'last' | 'center' | 'random'
   /** Pixels of blur a letter starts with. */
   blur?: number
   /** Plays when the top edge is this far down the screen, in % of its height. */
@@ -21,6 +23,7 @@ const props = withDefaults(defineProps<{
   tag: 'h2',
   duration: 0.9,
   stagger: 0.03,
+  order: 'first',
   blur: 6,
   start: 80,
   wait: false,
@@ -85,19 +88,34 @@ function align(pieces: HTMLElement[]): (DOMRect | undefined)[] {
   return targets
 }
 
-/** Lines start together; within a line, each piece waits for the letters before it. */
+/** Lines start together. Within a line the order decides how long each piece waits, counted in letters. */
 function getDelays(pieces: HTMLElement[], boxes: (DOMRect | undefined)[]): number[] {
+  const lines: { from: number, size: number }[][] = []
   let lineMiddle = -Infinity
-  let lettersBefore = 0
-  return pieces.map((piece, i) => {
+  pieces.forEach((piece, i) => {
     const box = boxes[i]
-    if (box && box.top > lineMiddle) {
-      lineMiddle = box.top + box.height / 2
-      lettersBefore = 0
+    if (lines.length === 0 || (box && box.top > lineMiddle)) {
+      lines.push([])
+      if (box) lineMiddle = box.top + box.height / 2
     }
-    const delay = lettersBefore * props.stagger
-    lettersBefore += piece.textContent?.length ?? 0
-    return delay
+    const line = lines.at(-1)!
+    const last = line.at(-1)
+    line.push({ from: last ? last.from + last.size : 0, size: piece.textContent?.length ?? 0 })
+  })
+  let count = 0
+  return lines.flatMap((line) => {
+    const total = line.at(-1)!.from + line.at(-1)!.size
+    return line.map(({ from, size }) => {
+      count++
+      const turn = {
+        first: from,
+        last: total - from - size,
+        center: Math.abs(from + size / 2 - total / 2) * 2,
+        // Looks random, but is the same on every visit.
+        random: Math.abs(Math.sin(count * 12.9898) * 43758.5453 % 1) * total,
+      }[props.order]
+      return turn * props.stagger
+    })
   })
 }
 
