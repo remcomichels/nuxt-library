@@ -21,6 +21,5 @@ const COVERS: [title: string, alt: string, paper: string, art: string][] = [
 export const covers = COVERS.map(([title, alt, paper, art]) => ({
   title,
   alt: `${title}: ${alt}`,
-  href: `#${title.toLowerCase().replace(' ', '-')}`,
   src: `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600"><rect width="600" height="600" fill="${paper}"/>${art}</svg>`)}`,
 }))

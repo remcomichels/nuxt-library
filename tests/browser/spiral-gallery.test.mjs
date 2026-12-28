@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { openItem, renderOnServer } from '../../scripts/browser.mjs'
+import { linkedCovers } from './linkedCovers.mjs'
 
 // In the order of _shared/demoCovers.
 const COVERS = ['low-tide', 'rooms', 'paper-moon', 'field-notes', 'soft-landing', 'static', 'slow-machine', 'north-side', 'garden-wall', 'echo', 'harbour', 'weather']
 
 /** Opens the demo in the middle of the screen, standing still, with all covers loaded. */
 async function openSpiral(settings = {}, options = {}) {
-  const item = await openItem('spiral-gallery', { width: 1000, height: 800, settings: { speed: 0, ...settings }, ...options })
+  const item = await openItem('spiral-gallery', { width: 1000, height: 800, settings: { images: linkedCovers, speed: 0, ...settings }, ...options })
   const { page } = item
   try {
     await page.evaluate(() => document.querySelector('.remco-spiral-gallery').scrollIntoView({ block: 'center' }))
@@ -64,9 +65,9 @@ const widths = page => page.evaluate(async () => {
   })
 })
 
-test('the pictures and links are in the server HTML', async () => {
+test('the pictures are in the server HTML', async () => {
   const html = await renderOnServer('spiral-gallery')
-  for (const cover of COVERS) assert.ok(html.includes(`href="#${cover}"`), cover)
+  assert.equal(html.match(/<img /g).length, 12)
   assert.match(html, /alt="Low Tide: /)
 })
 
@@ -78,7 +79,7 @@ test('the first cover is in the middle, with its neighbours beside it on the slo
     assert.equal(await coverAt(30, 9), 'rooms')
     assert.equal(await coverAt(-30, -9), 'weather')
     // Eight and a half covers make one turn. The next turn is below the first.
-    await page.evaluate(() => window.remco.set({ speed: 0, rise: 42 }))
+    await page.evaluate(() => window.remco.set({ images: window.__settings.images, speed: 0, rise: 42 }))
     await page.waitForTimeout(300)
     assert.ok(['garden-wall', 'echo'].includes(await coverAt(0, 42)))
     assert.deepEqual(errors, [])
@@ -104,9 +105,9 @@ test('it moves up by itself, and down with a negative speed', async () => {
     for (const [speed, expected] of [[4, ['rooms', 'paper-moon', 'field-notes', 'soft-landing', 'static', 'slow-machine']], [-4, ['north-side', 'garden-wall', 'echo', 'harbour', 'weather']]]) {
       await page.evaluate(() => window.remco.show(false))
       await page.mouse.move(2, 2)
-      await page.evaluate((value) => { window.remco.set({ speed: value }); window.remco.show(true) }, speed)
+      await page.evaluate((value) => { window.remco.set({ images: window.__settings.images, speed: value }); window.remco.show(true) }, speed)
       await page.waitForTimeout(700)
-      await page.evaluate(() => window.remco.set({ speed: 0 }))
+      await page.evaluate(() => window.remco.set({ images: window.__settings.images, speed: 0 }))
       await page.waitForTimeout(500)
       assert.ok(expected.includes(await coverAt(0, 0)), `speed ${speed}`)
     }
@@ -120,7 +121,7 @@ test('taper makes one end narrower', async () => {
     const [top, bottom] = await widths(page)
     assert.ok(top > 100 && Math.abs(top - bottom) < top * 0.15, `straight: ${top} and ${bottom}`)
     for (const taper of [0.6, -0.6]) {
-      await page.evaluate(value => window.remco.set({ speed: 0, tilt: 0, rise: 30, cardSize: 18, taper: value }), taper)
+      await page.evaluate(value => window.remco.set({ images: window.__settings.images, speed: 0, tilt: 0, rise: 30, cardSize: 18, taper: value }), taper)
       await page.waitForTimeout(400)
       const [above, below] = await widths(page)
       const [narrow, wide] = taper > 0 ? [above, below] : [below, above]

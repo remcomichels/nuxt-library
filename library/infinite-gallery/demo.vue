@@ -93,7 +93,7 @@ const prints = [
 
 <template>
   <InfiniteGallery class="gallery" label="Screen prints from the archive" :item-width="250" v-bind="settings">
-    <a v-for="(print, index) in prints" :key="print.title" class="print" href="#archive">
+    <a v-for="(print, index) in prints" :key="print.title" class="print" href="#archive" @click.prevent>
       <svg
         class="art"
         :viewBox="`0 0 300 ${print.height}`"

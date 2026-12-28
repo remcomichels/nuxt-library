@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { openItem, renderOnServer } from '../../scripts/browser.mjs'
+import { linkedCovers } from './linkedCovers.mjs'
 
 /** Opens the demo in the middle of the screen, 1440 by 600 px, with all pictures drawn. x and y are in px from its middle. */
 async function openRing(settings, options) {
-  const item = await openItem('ring-gallery', { settings, ...options })
+  const item = await openItem('ring-gallery', { ...options, settings: { images: linkedCovers, ...settings } })
   const { page } = item
   try {
     await page.evaluate(() => document.querySelector('.remco-ring-gallery').scrollIntoView({ block: 'center' }))
@@ -74,7 +75,6 @@ const watch = (page, ms) => page.evaluate(time => new Promise((resolve) => {
 test('the pictures and links are in the server HTML', async () => {
   const html = await renderOnServer('ring-gallery')
   assert.equal(html.match(/<img/g).length, 12)
-  assert.match(html, /href="#low-tide"/)
 })
 
 test('horizontal: the next card is on the right, and nothing is above or below', async () => {
@@ -142,7 +142,7 @@ test('stepped waits at every card, flowing never does, and reduced motion stands
     // A card takes 2 seconds, of which it stands still for 0.9.
     const stepped = await watch(page, 3200)
     assert.ok(stepped.still > 600 && stepped.still < 1500 && stepped.changes > 20, JSON.stringify(stepped))
-    await page.evaluate(() => window.remco.set({ speed: 0.5, stepped: false }))
+    await page.evaluate(() => window.remco.set({ images: window.__settings.images, speed: 0.5, stepped: false }))
     const flowing = await watch(page, 2500)
     assert.ok(flowing.still < 300 && flowing.changes > 20, JSON.stringify(flowing))
     await page.emulateMedia({ reducedMotion: 'reduce' })

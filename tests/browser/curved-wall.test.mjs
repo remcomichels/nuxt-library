@@ -257,8 +257,7 @@ test('reduced motion: the wall is there and stands still, but you can drag it', 
   } finally { await close() }
 })
 
-test('the pictures are in the server HTML, with links', async () => {
+test('the pictures are in the server HTML', async () => {
   const html = await renderOnServer('curved-wall')
   assert.equal(html.match(/<img /g).length, 12)
-  assert.match(html, /href="#low-tide"/)
 })

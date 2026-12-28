@@ -2,10 +2,11 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createGlobe, MOST_CARDS } from '../../library/card-globe/globe.ts'
 import { openItem, renderOnServer } from '../../scripts/browser.mjs'
+import { linkedCovers } from './linkedCovers.mjs'
 
 const COVERS = ['low-tide', 'rooms', 'paper-moon', 'field-notes', 'soft-landing', 'static', 'slow-machine', 'north-side', 'garden-wall', 'echo', 'harbour', 'weather']
 // Standing still and seen from far away, so a place on the globe is easy to work out.
-const STILL = { speed: 0, tilt: 0, closeness: 1, smoothing: 0, size: 90, cardSize: 14, gap: 9 }
+const STILL = { images: linkedCovers, speed: 0, tilt: 0, closeness: 1, smoothing: 0, size: 90, cardSize: 14, gap: 9 }
 const globeOf = ({ size, cardSize, gap, ratio = 1 }, pictures = 12) => createGlobe({ width: cardSize / (size / 2), ratio, gap: gap / 100, pictures })
 
 async function openGlobe(settings, options) {

@@ -22,7 +22,7 @@ async function openGallery({ settings, ...options } = {}) {
       window.requestAnimationFrame = (callback) => { window.frameCount++; return request(callback) }
       window.clicks = 0
       document.addEventListener('click', (event) => {
-        if (event.target.closest('a') && !event.defaultPrevented) window.clicks++
+        if (event.target.closest('a')) window.clicks++
         event.preventDefault()
       })
       /** Every visible picture: where it is and which one. */

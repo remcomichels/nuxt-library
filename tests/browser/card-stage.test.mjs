@@ -2,12 +2,13 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { openItem, renderOnServer } from '../../scripts/browser.mjs'
+import { linkedCovers } from './linkedCovers.mjs'
 
 const STAGE = '.remco-card-stage'
 const STILL = { speed: 0, smoothing: 0.3 }
 
 async function withGallery(options, run) {
-  const { page, errors, close } = await openItem('ring-gallery', { width: 900, ...options })
+  const { page, errors, close } = await openItem('ring-gallery', { width: 900, ...options, settings: { images: linkedCovers, ...options.settings } })
   try {
     await page.evaluate(() => document.querySelector('main').scrollIntoView({ block: 'center' }))
     await run(page, errors)
@@ -53,22 +54,22 @@ const clicked = async (page, { x, y }) => {
   return page.evaluate(() => location.hash)
 }
 
-test('the server sends every picture with its description and link', async () => {
+test('the server sends every picture with its description', async () => {
   const html = await renderOnServer('ring-gallery')
   assert.equal(html.match(/<img /g).length, 12)
   assert.match(html, /alt="Low Tide:/)
-  assert.match(html, /href="#low-tide"/)
+  assert.doesNotMatch(html, /href=/, 'the demo has no links')
 })
 
 test('it draws, rests when nothing moves, and stops off-screen', () => withGallery({ settings: STILL }, async (page) => {
   await drawn(page)
   assert.equal(await framesIn(page, 300), 0, 'nothing moves')
-  await page.evaluate(() => window.remco.set({ stepped: false, speed: 1 }))
+  await page.evaluate(() => window.remco.set({ images: window.__settings.images, stepped: false, speed: 1 }))
   assert.ok(await framesIn(page, 300) > 5, 'it turns')
-  await page.evaluate(() => window.remco.set({ stepped: false, speed: 1, paused: true }))
+  await page.evaluate(() => window.remco.set({ images: window.__settings.images, stepped: false, speed: 1, paused: true }))
   await page.waitForTimeout(300)
   assert.equal(await framesIn(page, 300), 0, 'paused')
-  await page.evaluate(() => { window.remco.set({ stepped: false, speed: 1 }); scrollTo(0, 0) })
+  await page.evaluate(() => { window.remco.set({ images: window.__settings.images, stepped: false, speed: 1 }); scrollTo(0, 0) })
   await page.evaluate(() => { document.querySelector('main').style.marginTop = '2000px' })
   await page.waitForTimeout(300)
   assert.equal(await framesIn(page, 300), 0, 'off-screen')
@@ -86,6 +87,20 @@ test('a click opens the picture under the mouse, a drag does not', () => withGal
   assert.equal(await page.evaluate(() => location.hash), '')
   await page.waitForTimeout(900)
   assert.notEqual(await clicked(page, centre), '#low-tide')
+}))
+
+test('without links a click only tells which picture it was', () => withGallery({ settings: { ...STILL, images: linkedCovers.map(({ src, alt }) => ({ src, alt })) } }, async (page) => {
+  await drawn(page)
+  const centre = await middle(page)
+  const scrolled = await page.evaluate(() => scrollY)
+  assert.equal(await clicked(page, centre), '')
+  assert.equal(await page.evaluate(() => scrollY), scrolled)
+  assert.equal(await page.locator(STAGE).evaluate(stage => getComputedStyle(stage).cursor), 'grab')
+  // The click gave the gallery itself the focus, so the arrow keys still work.
+  const before = await page.locator(STAGE).screenshot()
+  await page.keyboard.press('ArrowRight')
+  await page.waitForTimeout(700)
+  assert.ok(!before.equals(await page.locator(STAGE).screenshot()))
 }))
 
 test('Tab brings a picture to the front, and the arrow keys go to the next', () => withGallery({ settings: STILL }, async (page) => {
@@ -118,7 +133,7 @@ test('reduced motion: it is drawn and stands still, but can be dragged', () => w
 
 test('smaller cards do not make the pictures load again', () => withGallery({ settings: { ...STILL, cardSize: 58 } }, async (page) => {
   await drawn(page)
-  await page.evaluate(() => window.remco.set({ speed: 0, cardSize: 12 }))
+  await page.evaluate(() => window.remco.set({ images: window.__settings.images, speed: 0, cardSize: 12 }))
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(resolve)))))
   const centre = await middle(page)
   const shot = await page.screenshot({ clip: { x: centre.x - 4, y: centre.y - 4, width: 8, height: 8 }, omitBackground: true })
