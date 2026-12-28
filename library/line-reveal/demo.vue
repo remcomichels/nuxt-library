@@ -2,13 +2,18 @@
 import LineReveal from './LineReveal.vue'
 
 // Absent on the Preview tab, the live values on the Playground tab.
-defineProps<{ settings?: Record<string, unknown> }>()
+defineProps<{
+  settings?: Record<string, unknown>
+  /** The heading of a variant. */
+  title?: string
+}>()
 </script>
 
 <template>
-  <div class="demo">
+  <div class="demo" :class="{ 'is-single': title }">
     <LineReveal tag="h2" class="demo__title" v-bind="settings">
-      Every good story begins <em>slowly,</em> line by line
+      <template v-if="title">{{ title }}</template>
+      <template v-else>Every good story begins <em>slowly,</em> line by line</template>
     </LineReveal>
     <LineReveal class="demo__text" v-bind="settings">
       Light slips under the door before the day has a name. A chair, a cup, a
@@ -23,6 +28,10 @@ defineProps<{ settings?: Record<string, unknown> }>()
   display: grid;
   gap: 40px;
   padding: 72px 24px;
+}
+
+.is-single {
+  padding: 40px 0;
 }
 
 .demo__title {

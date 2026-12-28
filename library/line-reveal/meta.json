@@ -1,15 +1,23 @@
 {
   "title": "Line reveal",
   "category": "Text",
-  "description": "Text that slides up line by line from behind a mask when you scroll to it.",
-  "howItWorks": "Your real text stays on the page, but is invisible until you scroll to it. At that moment the component looks where the browser breaks the lines, and puts a copy of each line in its own mask. GSAP slides the lines up inside their masks, one after the other. When the last line is done, the copy is removed and your real text is shown, so it wraps normally when the window changes.",
+  "description": "Text that slides into place line by line from behind a mask when you scroll to it.",
+  "howItWorks": "Your real text stays on the page, but is invisible until you scroll to it. At that moment the component looks where the browser breaks the lines, and puts a copy of each line in its own mask. GSAP slides the lines into place inside their masks, one after the other. When the last line is done, the copy is removed and your real text is shown, so it wraps normally when the window changes.",
   "useWhen": "Use it for headings, quotes and short paragraphs that deserve attention. Don't use it for every text on a page, or for long articles: people want to read those right away. Put only text and inline elements such as links or <em> inside.",
   "dependencies": { "gsap": "^3.14.2" },
   "shared": ["useReducedMotion", "whenReached"],
   "slot": "Every good story begins slowly, line by line",
+  "variants": [
+    { "name": "Tilted", "title": "Sheets of paper, laid down one by one", "settings": { "rotate": 7, "duration": 1.3, "stagger": 0.14, "ease": "expo.out" } },
+    { "name": "From above", "title": "Blinds coming down at the end of the day", "settings": { "direction": "down", "stagger": 0.12 } },
+    { "name": "From the side", "title": "Trains arriving at three platforms", "settings": { "direction": "right", "duration": 1.3, "stagger": 0.16, "ease": "expo.out" } },
+    { "name": "In one go", "title": "Everybody up at the same time", "settings": { "stagger": 0, "duration": 1.2, "ease": "power3.inOut" } }
+  ],
   "settings": [
     { "name": "tag", "type": "choice", "default": "p", "options": ["h1", "h2", "h3", "p", "span"], "description": "The HTML element around the text. Choose the one that fits your page structure." },
-    { "name": "duration", "type": "number", "default": 0.9, "min": 0.2, "max": 3, "step": 0.1, "description": "How many seconds one line takes to slide up." },
+    { "name": "direction", "type": "choice", "default": "up", "options": ["up", "down", "left", "right"], "description": "The way the lines move. Up comes from below, right comes from the left side." },
+    { "name": "rotate", "type": "number", "default": 0, "min": -15, "max": 15, "step": 1, "description": "How much a line is tilted at the start, in degrees. Only for up and down." },
+    { "name": "duration", "type": "number", "default": 0.9, "min": 0.2, "max": 3, "step": 0.1, "description": "How many seconds one line takes to slide into place." },
     { "name": "stagger", "type": "number", "default": 0.09, "min": 0, "max": 0.5, "step": 0.01, "description": "Seconds between one line and the next. With many lines it gets shorter, so the last line never waits longer than 2 seconds." },
     { "name": "ease", "type": "choice", "default": "power3.out", "options": ["power2.out", "power3.out", "expo.out", "power3.inOut", "none"], "description": "How the movement speeds up and slows down. In your code you can use every GSAP ease." },
     { "name": "start", "type": "number", "default": 85, "min": 10, "max": 100, "step": 1, "description": "How high the top edge must come before it plays, in % of the screen height. 100 is the bottom of the screen, 50 the middle." }

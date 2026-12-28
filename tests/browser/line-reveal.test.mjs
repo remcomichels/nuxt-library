@@ -168,3 +168,35 @@ test('unmounting halfway leaves nothing running', () => withItem({ settings: SLO
   assert.equal(await count(), 0)
   assert.equal(await page.evaluate(() => document.querySelector('main').children.length), 0)
 }))
+
+test('from every direction, and tilted, a line starts completely behind its mask and ends in place', () =>
+  withItem({ width: 600, settings: { duration: 0.3, stagger: 0 } }, async (page) => {
+    await scrollToText(page)
+    await waitFor(page, 'done')
+    const FROM = { up: [0, 1], down: [0, -1], left: [1, 0], right: [-1, 0] }
+    for (const [direction, side] of Object.entries(FROM)) {
+      for (const rotate of [0, 8, -8]) {
+        const name = `${direction} ${rotate}`
+        await page.evaluate(next => window.remco.set(next), { duration: 0.6, stagger: 0.5, ease: 'none', direction, rotate })
+        await waitFor(page, 'playing')
+        // The last line still waits. Where is it, and how much of it shows inside its mask?
+        const { shown, at, tilted } = await page.evaluate(() => {
+          const mask = lr.masks(lr.roots()[0]).at(-1)
+          const [outer, inner] = [mask.getBoundingClientRect(), mask.firstChild.getBoundingClientRect()]
+          const across = Math.min(outer.right, inner.right) - Math.max(outer.left, inner.left)
+          const down = Math.min(outer.bottom, inner.bottom) - Math.max(outer.top, inner.top)
+          const away = (a, b) => Math.abs(a - b) < 5 ? 0 : Math.sign(a - b)
+          return {
+            shown: Math.min(across, down),
+            at: [away(inner.left + inner.right, outer.left + outer.right), away(inner.top + inner.bottom, outer.top + outer.bottom)],
+            tilted: Math.abs(new DOMMatrix(getComputedStyle(mask.firstChild).transform).b) > 0.1,
+          }
+        })
+        assert.ok(shown < 1, `${name}: ${shown}px shows`)
+        const upright = direction === 'up' || direction === 'down'
+        assert.equal(at[upright ? 1 : 0], side[upright ? 1 : 0], `${name} comes from the right side`)
+        assert.equal(tilted, upright && rotate !== 0, `${name} is tilted`)
+      }
+    }
+    await waitFor(page, 'done')
+  }))

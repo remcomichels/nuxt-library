@@ -7,7 +7,11 @@ import { whenReached } from '../_shared/whenReached'
 const props = withDefaults(defineProps<{
   /** The HTML element to render. */
   tag?: 'h1' | 'h2' | 'h3' | 'p' | 'span'
-  /** Seconds one line takes to slide up. */
+  /** The way the lines move: 'up' comes from below, 'right' comes from the left. */
+  direction?: 'up' | 'down' | 'left' | 'right'
+  /** Degrees a line is tilted at the start. Only for up and down. */
+  rotate?: number
+  /** Seconds one line takes to slide into place. */
   duration?: number
   /** Seconds between one line and the next. */
   stagger?: number
@@ -17,6 +21,8 @@ const props = withDefaults(defineProps<{
   start?: number
 }>(), {
   tag: 'p',
+  direction: 'up',
+  rotate: 0,
   duration: 0.9,
   stagger: 0.09,
   ease: 'power3.out',
@@ -89,8 +95,15 @@ function build(): void {
   }))
   for (const element of copy.value.querySelectorAll('[id]')) element.removeAttribute('id')
 
+  const { direction, rotate } = props
+  const sideways = direction === 'left' || direction === 'right'
+  // A tilted line turns around the end that is nearest to its mask, so the other end can't stick out.
+  const hinge = (rotate > 0) === (direction === 'up') ? '0%' : '100%'
   tween = gsap.from(lines, {
-    yPercent: 100,
+    // A bit more than the width, because the mask is wider than the line.
+    ...(sideways
+      ? { xPercent: direction === 'left' ? 105 : -105 }
+      : { yPercent: direction === 'up' ? 100 : -100, rotation: rotate, transformOrigin: `${hinge} ${direction === 'up' ? '0%' : '100%'}` }),
     duration: props.duration,
     ease: props.ease,
     stagger: Math.min(props.stagger, MAX_TOTAL_STAGGER / lines.length),
@@ -146,7 +159,7 @@ onBeforeUnmount(stop)
 
 watch(reduced, (isReduced) => { if (isReduced) finish() })
 // After the render, because a new tag means a new element.
-watch(() => [props.tag, props.duration, props.stagger, props.ease, props.start], wait, { flush: 'post' })
+watch(() => [props.tag, props.direction, props.rotate, props.duration, props.stagger, props.ease, props.start], wait, { flush: 'post' })
 </script>
 
 <template>
