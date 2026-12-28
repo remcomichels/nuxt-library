@@ -1,0 +1,41 @@
+{
+  "title": "Profit/Loss line",
+  "category": "Charts",
+  "description": "A line that changes colour exactly where it crosses a base value.",
+  "howItWorks": "Give it a list of objects, the key for the labels below and the key of the value. Above the base the line has one colour, below it another, with a soft fill in between. The highest and lowest point get a sign, a number and a word, so the chart also works without colour. The line draws itself when the chart comes into view, and the fill rises from the base behind it. When the data changes, everything glides to its new place. Point at the chart, touch it or use the arrow keys to see the values.",
+  "useWhen": "Use it for one value over time that can be good or bad: profit and loss, or above and below a target. To compare several lines, use the line chart.",
+  "dependencies": {},
+  "shared": ["chart", "ChartFrame", "ChartAxes", "useSmooth", "useRaf", "useReducedMotion", "whenReached"],
+  "slot": "",
+  "usage": { "script": "const data = [\n  { month: 'Jan', result: -1200 },\n  { month: 'Feb', result: 450 },\n  { month: 'Mar', result: 1640 },\n]" },
+  "settings": [
+    { "name": "data", "type": "advanced", "bind": "data", "description": "One object per point. Use null for a missing value: the line then has a gap." },
+    { "name": "x", "type": "advanced", "example": "month", "description": "The key with the text for below the chart." },
+    { "name": "y", "type": "advanced", "example": "result", "description": "The key with the value." },
+    { "name": "label", "type": "advanced", "example": "Result per month", "description": "What the chart shows, in one sentence, for screen readers." },
+    { "name": "base", "type": "number", "default": 0, "min": -10000, "max": 10000, "step": 500, "description": "The value where the colour changes, such as 0, a target or a budget." },
+    { "name": "above", "type": "text", "default": "Profit", "description": "The word for everything above the base." },
+    { "name": "below", "type": "text", "default": "Loss", "description": "The word for everything below the base." },
+    { "name": "peaks", "type": "boolean", "default": true, "description": "Shows the number and the word at the highest and the lowest point." },
+    { "name": "area", "type": "boolean", "default": true, "description": "Shows a soft fill between the line and the base." },
+    { "name": "height", "type": "number", "default": 320, "min": 160, "max": 640, "step": 10, "description": "The height in pixels. The width follows the page." },
+    { "name": "curve", "type": "choice", "default": "smooth", "options": ["smooth", "straight", "step"], "description": "How the points are connected." },
+    { "name": "grid", "type": "boolean", "default": true, "description": "Shows thin lines behind the chart." },
+    { "name": "duration", "type": "number", "default": 1.6, "min": 0, "max": 4, "step": 0.1, "description": "How long the entrance takes, in seconds. 0 skips it." },
+    { "name": "start", "type": "number", "default": 85, "min": 0, "max": 100, "step": 5, "description": "Plays when the top of the chart is this far down the screen, in % of the screen height." },
+    { "name": "format", "type": "advanced", "description": "A function that turns a value into text, such as value => `€${value}`." }
+  ],
+  "cssVariables": [
+    { "name": "--remco-profit-loss-chart-above", "default": "the first series colour", "description": "Colour of the line and fill above the base." },
+    { "name": "--remco-profit-loss-chart-below", "default": "the second series colour", "description": "Colour of the line and fill below the base." },
+    { "name": "--remco-chart-1", "default": "#338ced", "description": "Colour of the first series. All charts share these variables." },
+    { "name": "--remco-chart-2", "default": "#e76624", "description": "Colour of the second series." },
+    { "name": "--remco-chart-surface", "default": "Canvas", "description": "The background behind the chart. Dots get a thin edge in this colour." },
+    { "name": "--remco-chart-ink", "default": "currentcolor", "description": "Colour of the text." },
+    { "name": "--remco-chart-muted", "default": "66% of the text colour", "description": "Colour of the labels along the axes." },
+    { "name": "--remco-chart-grid", "default": "14% of the text colour", "description": "Colour of the grid lines." },
+    { "name": "--remco-chart-axis", "default": "32% of the text colour", "description": "Colour of the base line and the line at the pointer." },
+    { "name": "--remco-chart-tooltip-background", "default": "#1f1f1f", "description": "Background of the tooltip." },
+    { "name": "--remco-chart-tooltip-color", "default": "#f5f5f5", "description": "Text colour of the tooltip." }
+  ]
+}
