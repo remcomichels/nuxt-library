@@ -1,6 +1,5 @@
 {
   "title": "Gooey list",
-  "new": true,
   "category": "Gooey",
   "description": "A bar that opens into a list, with rows that drip out from under it.",
   "howItWorks": "Closed, the rows lie behind the bar. Open, they slide out one by one and let go of each other. Behind the content lies one drawing with a drop for every part. That drawing is blurred and then made sharp again, so drops that come close grow together. Text and icons lie in front of it and stay sharp. The drawing follows the real elements and stops when nothing moves. Listen to @select, or give the rows an href. The icon and item slots take your own content, and v-model:open opens it from outside.",

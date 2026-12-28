@@ -1,6 +1,5 @@
 {
   "title": "Liquid metal",
-  "new": true,
   "category": "Metal",
   "description": "Metal that flows: around a button, as a badge or in letters, with a halo and light on what stands next to it.",
   "howItWorks": "A shader works out for every pixel how the surface leans there, and which part of an imaginary room with a window and a lamp it reflects. Red bends a little less than blue, which gives the rainbow along the edges. Slow noise lets it flow. The edge reaches for the pointer when that comes near, like a magnet. In letters, the words you put inside are drawn again as metal in exactly the same place, so they stay real text. All metal on a page shares one WebGL canvas, so you can use it on many buttons. It stops off-screen. Without WebGL or JavaScript you see still metal.",

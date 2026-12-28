@@ -1,6 +1,5 @@
 {
   "title": "Gooey slider",
-  "new": true,
   "category": "Gooey",
   "description": "A slider with a drop that stretches while you drag it.",
   "howItWorks": "It is the browser's own slider with a drawing behind it, so the keyboard, touch and screen readers work as usual. Behind the content lies one drawing with a drop for every part. That drawing is blurred and then made sharp again, so drops that come close grow together. Text and icons lie in front of it and stay sharp. The drawing follows the real elements and stops when nothing moves. Follow the value with v-model.",

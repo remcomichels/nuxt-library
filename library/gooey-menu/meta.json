@@ -1,6 +1,5 @@
 {
   "title": "Gooey menu",
-  "new": true,
   "category": "Gooey",
   "description": "A round button that other buttons pull themselves loose from, like drops of syrup.",
   "howItWorks": "Click the button and the others leave it one by one. Behind the content lies one drawing with a drop for every part. That drawing is blurred and then made sharp again, so drops that come close grow together. Text and icons lie in front of it and stay sharp. The drawing follows the real elements and stops when nothing moves. Escape or a click next to it closes the menu. Listen to @select, or give an item an href. The button and item slots take your own icons, and v-model:open opens it from outside.",

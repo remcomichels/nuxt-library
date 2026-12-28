@@ -1,6 +1,5 @@
 {
   "title": "Gooey tabs",
-  "new": true,
   "category": "Gooey",
   "description": "Tabs with a drop behind the chosen one, which pulls a thread to the next.",
   "howItWorks": "Two drops go to the tab you choose. The second is slower, so a thread hangs between them until it catches up. Behind the content lies one drawing with a drop for every part. That drawing is blurred and then made sharp again, so drops that come close grow together. Text and icons lie in front of it and stay sharp. The drawing follows the real elements and stops when nothing moves. Follow the choice with v-model, which is the number of the tab, starting at 0.",
