@@ -8,10 +8,10 @@
   "shared": ["useRaf", "useReducedMotion"],
   "slot": "<article>First slide</article>\n<article>Second slide</article>\n<article>Third slide</article>\n<article>Fourth slide</article>\n<article>Fifth slide</article>",
   "variants": [
-    { "name": "Curved outwards", "title": "The outside of the drum", "settings": { "curve": "out", "slideWidth": 130 } },
-    { "name": "Tilted", "title": "Hung a little crooked", "settings": { "tilt": 16, "slideWidth": 130 } },
-    { "name": "Nearly flat", "title": "Straight along the wall", "settings": { "radius": 3000, "dim": 0, "slideWidth": 130 } },
-    { "name": "Tight curve", "title": "Round the corner", "settings": { "radius": 400, "slideWidth": 130 } }
+    { "name": "Curved outwards", "title": "The outside of the drum", "settings": { "curve": "out", "slideWidth": 160 } },
+    { "name": "Tilted", "title": "Hung a little crooked", "settings": { "tilt": 16, "slideWidth": 160 } },
+    { "name": "Nearly flat", "title": "Straight along the wall", "settings": { "radius": 3000, "dim": 0, "slideWidth": 160 } },
+    { "name": "Tight curve", "title": "Round the corner", "settings": { "radius": 400, "slideWidth": 160 } }
   ],
   "settings": [
     { "name": "slideWidth", "type": "number", "default": 320, "min": 120, "max": 800, "step": 10, "description": "Width of a slide in pixels. On a narrow screen a slide is never wider than 70% of the gallery." },
