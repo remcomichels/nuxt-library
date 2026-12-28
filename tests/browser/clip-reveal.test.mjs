@@ -120,3 +120,60 @@ test('unmounting halfway leaves nothing running', () =>
     await page.waitForFunction(() => !document.querySelector('.remco-clip-reveal') && window.running.playState === 'idle')
     await page.evaluate(() => scrollTo(0, 0))
   }))
+
+/** How much of the first picture shows at this part of the movement, from 0 to 1, measured in a grid of points. */
+const shown = (page, part) => page.evaluate(async ([clip, part]) => {
+  const element = document.querySelector(clip)
+  for (const animation of document.getAnimations()) {
+    animation.pause()
+    animation.currentTime = animation.effect.getComputedTiming().endTime * part
+  }
+  await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))
+  const { left, top, width, height } = element.getBoundingClientRect()
+  const points = Array.from({ length: 400 }, (_, i) => [(i % 20 + 0.5) / 20, (Math.floor(i / 20) + 0.5) / 20])
+  const hit = points.map(([x, y]) => element.contains(document.elementFromPoint(left + x * width, top + y * height)))
+  const at = (x, y) => hit[Math.floor(y * 20) * 20 + Math.floor(x * 20)]
+  return { share: hit.filter(Boolean).length / 400, middle: at(0.5, 0.5), left: at(0, 0.5), right: at(0.99, 0.5), top: at(0.5, 0), corner: at(0, 0) }
+}, [CLIP, part])
+
+test('every shape starts closed, ends completely open and leaves nothing behind', () =>
+  withItem({ width: 700, height: 900, settings: { duration: 2, delay: 0, ease: 'linear' } }, async (page) => {
+    await scrollToDemo(page)
+    for (const shape of ['side', 'circle', 'curtain', 'window', 'slant', 'blinds']) {
+      for (const direction of ['up', 'down', 'left', 'right']) {
+        await page.evaluate(next => window.remco.set({ duration: 2, delay: 0, ease: 'linear', ...next }), { shape, direction })
+        await page.waitForFunction(clip => document.querySelector(clip).getAnimations().length === 1, CLIP)
+        const name = `${shape} ${direction}`
+        assert.equal((await shown(page, 0)).share, 0, `${name} starts closed`)
+        const half = (await shown(page, 0.5)).share
+        assert.ok(half > 0.15 && half < 0.85, `${name} is halfway: ${half}`)
+        assert.equal((await shown(page, 0.999)).share, 1, `${name} ends open`)
+      }
+    }
+    await page.evaluate(() => document.getAnimations().forEach(animation => animation.finish()))
+    await allOpen(page)
+  }))
+
+test('each shape opens in its own way', () =>
+  withItem({ width: 700, height: 900, settings: { duration: 2, delay: 0, ease: 'linear' } }, async (page) => {
+    await scrollToDemo(page)
+    const half = async (settings) => {
+      await page.evaluate(next => window.remco.set({ duration: 2, delay: 0, ease: 'linear', ...next }), settings)
+      await page.waitForTimeout(80)
+      return shown(page, 0.45)
+    }
+    const circle = await half({ shape: 'circle' })
+    assert.deepEqual([circle.middle, circle.left, circle.corner], [true, false, false])
+    // Sideways or up and down, both halves at once.
+    const curtain = await half({ shape: 'curtain', direction: 'right' })
+    assert.deepEqual([curtain.middle, curtain.top, curtain.left, curtain.right], [true, true, false, false])
+    const upright = await half({ shape: 'curtain', direction: 'up' })
+    assert.deepEqual([upright.middle, upright.top, upright.left, upright.right], [true, false, true, true])
+    const window = await half({ shape: 'window' })
+    assert.deepEqual([window.middle, window.top, window.left], [true, false, false])
+    const slant = await half({ shape: 'slant', direction: 'right' })
+    assert.deepEqual([slant.left, slant.right], [true, false])
+    // Some of every slat, so it shows on both sides.
+    const blinds = await half({ shape: 'blinds', direction: 'right' })
+    assert.ok(blinds.left && blinds.share > 0.3 && blinds.share < 0.7)
+  }))

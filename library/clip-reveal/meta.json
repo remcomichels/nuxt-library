@@ -1,14 +1,22 @@
 {
   "title": "Clip reveal",
   "category": "Image",
-  "description": "Uncovers an image, or any other content, from one side when it scrolls into view.",
+  "description": "Uncovers an image, or any other content, from one side or in another shape when it scrolls into view.",
   "howItWorks": "The content is always at its final place and size, but clip-path hides it. When the component reaches the start line, the hidden part shrinks to nothing while the content zooms out to its normal size. When it is done, all these styles are removed, so shadows and pop-ups inside the content work again. For rounded corners, give the component itself a border-radius and overflow: hidden.",
   "useWhen": "Use it for a few large images or panels that deserve attention. Don't use it for long text or for every image on a page, because visitors then keep waiting for content. For an image at the top of the page, know that the server shows it first, so it can be visible for a moment before it plays.",
   "dependencies": {},
   "shared": ["useReducedMotion", "whenReached"],
   "slot": "<img src=\"/photo.jpg\" alt=\"A photo\">",
+  "variants": [
+    { "name": "Circle", "title": "Noon at the ridge", "settings": { "shape": "circle", "duration": 1.4 } },
+    { "name": "Curtain", "title": "First light", "settings": { "shape": "curtain", "direction": "right", "duration": 1.4 } },
+    { "name": "Growing window", "title": "Dusk from the cabin", "settings": { "shape": "window", "duration": 1.4, "scale": 1.4 } },
+    { "name": "Slanted edge", "title": "Rain moving in", "settings": { "shape": "slant", "direction": "right", "duration": 1.2 } },
+    { "name": "Blinds", "title": "Moon over the valley", "settings": { "shape": "blinds", "direction": "right", "duration": 1.2, "scale": 1 } }
+  ],
   "settings": [
-    { "name": "direction", "type": "choice", "default": "up", "options": ["up", "down", "left", "right"], "description": "The way the opening moves. Up starts at the bottom, right starts at the left side." },
+    { "name": "shape", "type": "choice", "default": "side", "options": ["side", "circle", "curtain", "window", "slant", "blinds"], "description": "What the opening looks like. Side opens from one edge, curtain to both sides at once, slant with a sloping edge, and blinds in seven strips. Circle and window grow from the middle." },
+    { "name": "direction", "type": "choice", "default": "up", "options": ["up", "down", "left", "right"], "description": "The way the opening moves. Up starts at the bottom, right starts at the left side. For a curtain it only matters if this is sideways or up and down. A circle and a window don't use it." },
     { "name": "duration", "type": "number", "default": 1, "min": 0.2, "max": 3, "step": 0.1, "description": "How long the reveal takes, in seconds." },
     { "name": "delay", "type": "number", "default": 0, "min": 0, "max": 2, "step": 0.05, "description": "Wait before it starts, in seconds. Use small steps, such as 0.1, to open items in a row one after another." },
     { "name": "scale", "type": "number", "default": 1.15, "min": 1, "max": 1.6, "step": 0.01, "description": "How far the content is zoomed in at the start. It settles at its normal size. 1 means no zoom." },
