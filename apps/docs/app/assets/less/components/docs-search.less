@@ -1,3 +1,22 @@
+// First: the search button hides its keys on a phone, further down.
+.docs-search-trigger kbd,
+.docs-search-foot kbd {
+  display: inline-flex;
+  gap: max(4px, @vw4);
+  align-items: center;
+  justify-content: center;
+  min-width: max(22px, @vw22);
+  height: max(22px, @vw22);
+  padding: 0 max(6px, @vw6);
+  border: 1px solid var(--docs-border);
+  border-radius: max(5px, @vw5);
+  color: var(--docs-text-muted);
+  // The system font: its ⌘ and arrows are as tall as its letters.
+  font-family: system-ui, sans-serif;
+  font-size: max(12px, @vw12);
+  line-height: 1;
+}
+
 .docs-search-trigger {
   display: flex;
   align-items: center;
@@ -37,24 +56,6 @@
       display: none;
     }
   }
-}
-
-.docs-search-trigger kbd,
-.docs-search-foot kbd {
-  display: inline-flex;
-  gap: max(4px, @vw4);
-  align-items: center;
-  justify-content: center;
-  min-width: max(22px, @vw22);
-  height: max(22px, @vw22);
-  padding: 0 max(6px, @vw6);
-  border: 1px solid var(--docs-border);
-  border-radius: max(5px, @vw5);
-  color: var(--docs-text-muted);
-  // The system font: its ⌘ and arrows are as tall as its letters.
-  font-family: system-ui, sans-serif;
-  font-size: max(12px, @vw12);
-  line-height: 1;
 }
 
 .docs-search-overlay {
