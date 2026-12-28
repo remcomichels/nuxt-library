@@ -53,7 +53,7 @@ const data = computed(() => {
       <div class="berries" role="group" aria-label="Cursor">
         <button v-for="name in ['cross', 'column'] as const" :key="name" type="button" :aria-pressed="cursor === name" @click="cursor = name">{{ name === 'cross' ? 'Cross' : 'Column' }}</button>
       </div>
-      <p v-if="cursor === 'cross'" class="hint">Press and hold for 3 seconds to see all values, then drag.</p>
+      <p v-if="cursor === 'cross'" class="hint">Press and hold to see all values, then drag.</p>
     </div>
   </div>
 </template>

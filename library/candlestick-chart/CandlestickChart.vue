@@ -29,7 +29,7 @@ const props = withDefaults(defineProps<{
   duration?: number
   start?: number
   format?: (value: number) => string
-}>(), { height: 320, volume: true, lastPrice: true, hollow: 'rising', merge: true, cursor: 'column', hold: 3, grid: true, legend: true, duration: 1.8, start: 85, format: undefined })
+}>(), { height: 320, volume: true, lastPrice: true, hollow: 'rising', merge: true, cursor: 'column', hold: 0.5, grid: true, legend: true, duration: 1.8, start: 85, format: undefined })
 
 const RISING = 'var(--remco-candlestick-chart-rising, var(--remco-chart-1, #338ced))'
 const FALLING = 'var(--remco-candlestick-chart-falling, var(--remco-chart-2, #e76624))'
