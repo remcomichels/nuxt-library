@@ -5,14 +5,15 @@
   "howItWorks": "Give it the newest number and it adds a point to the line. The line moves on evenly, also when the numbers arrive irregularly, and the scale glides along. Point at the line, touch it or use the arrow keys: it waits while you read, and then catches up. Visitors can pause it. It stops when nobody can see it and only remembers what fits in view. With reduced motion it changes once per second, without sliding.",
   "useWhen": "Use it for something that changes while you watch, such as visitors on the site or the wind right now. For numbers that are already complete, a line chart is clearer.",
   "dependencies": {},
-  "shared": ["chart", "chartColors", "ChartFrame", "ChartLoading", "ChartAxes", "useSmooth", "useRaf", "useReducedMotion", "whenReached", "ChartTooltip", "ChartHover", "useGlide"],
+  "shared": ["chart", "chartColors", "ChartFrame", "ChartLoading", "ChartAxes", "useSmooth", "useRaf", "useReducedMotion", "whenReached", "ChartTooltip", "ChartHover", "useGlide", "chartExtras", "ChartBehind"],
   "slot": "",
   "usage": { "script": "const value = ref(20)\n\n// Replace this with your own numbers, for example from a WebSocket.\nlet timer: ReturnType<typeof setInterval> | undefined\nonMounted(() => {\n  timer = setInterval(() => { value.value += Math.random() * 4 - 2 }, 800)\n})\nonBeforeUnmount(() => clearInterval(timer))" },
   "variants": [
     { "name": "Straight", "title": "Wind at Sharp Rock", "settings": { "curve": "straight" } },
     { "name": "Steps", "title": "Wind at Stair Point", "settings": { "curve": "step" } },
     { "name": "Last 15 seconds", "title": "Wind this very moment", "settings": { "seconds": 15 } },
-    { "name": "Clean", "title": "Wind in Quiet Bay", "settings": { "grid": false, "height": 180 } }
+    { "name": "Clean", "title": "Wind in Quiet Bay", "settings": { "grid": false, "height": 180 } },
+    { "name": "Squared paper", "title": "Wind on squared paper", "settings": { "background": "squares", "grid": false } }
   ],
   "settings": [
     { "name": "value", "type": "advanced", "bind": "value", "description": "The newest number. Every change adds a point to the line. Use null when there is no value: the line then has a gap." },
@@ -26,7 +27,10 @@
     { "name": "pauseLabel", "type": "text", "default": "Pause", "description": "Name of the pause button for screen readers. Change it when your website is in another language." },
     { "name": "height", "type": "number", "default": 320, "min": 160, "max": 640, "step": 10, "description": "The height in pixels. The width follows the page." },
     { "name": "curve", "type": "choice", "default": "smooth", "options": ["smooth", "straight", "step"], "description": "How the points are connected." },
+    { "name": "background", "type": "choice", "default": "none", "options": ["none", "dots", "squares", "lines", "hatch"], "description": "A quiet pattern behind the chart that fades out at the corners." },
     { "name": "grid", "type": "boolean", "default": true, "description": "Shows thin lines behind the chart." },
+    { "name": "gridLines", "type": "choice", "default": "solid", "options": ["solid", "dashed", "faded"], "description": "How those lines look. faded disappears towards the sides." },
+    { "name": "loading", "type": "boolean", "default": false, "description": "Shows a moving placeholder. When it turns off, the line appears." },
     { "name": "duration", "type": "number", "default": 1.2, "min": 0, "max": 4, "step": 0.1, "description": "How long the entrance takes, in seconds. 0 skips it." },
     { "name": "start", "type": "number", "default": 85, "min": 0, "max": 100, "step": 5, "description": "Plays when the top of the chart is this far down the screen, in % of the screen height." },
     { "name": "format", "type": "advanced", "description": "A function that turns a value into text, such as value => `€${value}`." }
@@ -46,6 +50,7 @@
     { "name": "--remco-chart-muted", "default": "66% of the text colour", "description": "Colour of the labels along the axes." },
     { "name": "--remco-chart-grid", "default": "14% of the text colour", "description": "Colour of the grid lines." },
     { "name": "--remco-chart-axis", "default": "32% of the text colour", "description": "Colour of the base line and the line at the pointer." },
+    { "name": "--remco-chart-pattern", "default": "30% of the text colour", "description": "Colour of the background pattern." },
     { "name": "--remco-chart-tooltip-background", "default": "#1f1f1f", "description": "Background of the tooltip." },
     { "name": "--remco-chart-tooltip-color", "default": "#f5f5f5", "description": "Text colour of the tooltip." }
   ]

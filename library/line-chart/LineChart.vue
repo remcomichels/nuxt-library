@@ -32,7 +32,7 @@ const props = withDefaults(defineProps<{
   /** A dashed line to compare with, such as { value: 2500, label: 'Goal' }. */
   reference?: { value: number, label?: string }
   /** What happens at a missing value: an empty space, a line across it or a dashed line across it. */
-  missing?: 'gap' | 'connect' | 'dashed'
+  gaps?: 'open' | 'connect' | 'dashed'
   /** How many of the last points are an expectation. They get a dashed line. */
   forecast?: number
   forecastLabel?: string
@@ -56,7 +56,7 @@ const props = withDefaults(defineProps<{
   format?: (value: number) => string
 }>(), {
   height: 320, curve: 'natural', endLabels: true, dots: false, zero: true, reference: undefined,
-  missing: 'gap', forecast: 0, forecastLabel: 'Forecast', values: false, trend: false, notes: () => [], bands: () => [], background: 'none',
+  gaps: 'open', forecast: 0, forecastLabel: 'Forecast', values: false, trend: false, notes: () => [], bands: () => [], background: 'none',
   grid: true, gridLines: 'solid', select: false, brush: false, loading: false, legend: true, duration: 1.6, start: 85, format: undefined,
 })
 
@@ -77,6 +77,8 @@ const near = ref<number | null>(null)
 const zoom = ref<[number, number]>([0, Math.max(0, props.data.length - 1)])
 const zooming = ref(false)
 watch(() => props.data.length, (count) => { zoom.value = [0, Math.max(0, count - 1)] })
+// Other points in sight: what someone compared is gone. At once, before anything is drawn with it.
+watch([zoom, () => props.data.length], () => { range.value = null }, { flush: 'sync' })
 const rows = computed(() => props.brush && !props.loading ? props.data.slice(zoom.value[0], zoom.value[1] + 1) : props.data)
 const highlighted = computed(() => focused.value ?? (range.value ? null : near.value))
 /** Whether there was an entrance: only then a glow is left to fade out. */
@@ -178,7 +180,7 @@ const zeroLine = computed(() => {
 })
 
 /** Without the missing points when the line runs across them. */
-const joined = (line: ChartPoint[]) => props.missing === 'gap' ? line : line.filter(point => Number.isFinite(point.y))
+const joined = (line: ChartPoint[]) => props.gaps === 'open' ? line : line.filter(point => Number.isFinite(point.y))
 /** The height of a line at any x, in pixels. NaN where the line isn't. */
 function heightAt(line: ChartPoint[], x: number): number {
   if (line.length < 2) return line[0]?.y ?? Number.NaN
@@ -258,7 +260,7 @@ const drawing = computed(() => lines.value.map((line, s) => {
   const pieces: Array<{ from: number, to: number }> = []
   row.forEach((value, i) => {
     if (!Number.isFinite(value)) return
-    if (pieces.length > 0 && (props.missing === 'connect' || pieces.at(-1)!.to === i - 1)) pieces.at(-1)!.to = i
+    if (pieces.length > 0 && (props.gaps === 'connect' || pieces.at(-1)!.to === i - 1)) pieces.at(-1)!.to = i
     else pieces.push({ from: i, to: i })
   })
   const parts = pieces.map(({ from, to }) => {
@@ -267,7 +269,7 @@ const drawing = computed(() => lines.value.map((line, s) => {
     return { points: own, d: linePath(own, props.curve), part, single: from === to }
   })
   // The empty places between the pieces, from the end of one to the start of the next.
-  const bridges = props.missing === 'dashed' ? parts.slice(1).map((part, p) => ({ d: linePath([parts[p]!.points.at(-1)!, part.points[0]!], 'straight'), shown: part.part > 0 })) : []
+  const bridges = props.gaps === 'dashed' ? parts.slice(1).map((part, p) => ({ d: linePath([parts[p]!.points.at(-1)!, part.points[0]!], 'straight'), shown: part.part > 0 })) : []
   return { ...line, parts, bridges, done, end: points.value[s]![last], labelY: labelY(s), pen: done > 0 && done < 1 ? parts.findLast(({ part }) => part > 0) : undefined }
 }))
 
@@ -318,7 +320,7 @@ const tip = computed(() => {
     rows: lines.value.map(line => ({ label: line.label, color: line.color, value: show(valueOf(row, line.key)) })),
   }
 })
-const joinedFor = (line: ChartPoint[]) => props.missing === 'connect' ? joined(line) : line
+const joinedFor = (line: ChartPoint[]) => props.gaps === 'connect' ? joined(line) : line
 const hoverLines = computed(() => active.value === null
   ? []
   : lines.value.map((line, i) => ({

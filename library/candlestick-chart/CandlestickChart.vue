@@ -1,9 +1,15 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import ChartAxes from '../_shared/ChartAxes.vue'
+import ChartBehind from '../_shared/ChartBehind.vue'
+import ChartBrush from '../_shared/ChartBrush.vue'
 import ChartFrame from '../_shared/ChartFrame.vue'
+import ChartFront from '../_shared/ChartFront.vue'
 import ChartHover from '../_shared/ChartHover.vue'
 import { enter, formatCompact, formatNumber, labelWidth, linear, niceScale } from '../_shared/chart'
+import type { ChartGridLines } from '../_shared/chart'
+import { trendOf } from '../_shared/chartExtras'
+import type { ChartBackground, ChartBand, ChartNote } from '../_shared/chartExtras'
 import { useSmooth } from '../_shared/useSmooth'
 import CandleCross from './CandleCross.vue'
 import { decimalsOf, joinCandles, priceLabels, rectPath, replay, toCandle } from './candles'
@@ -24,12 +30,27 @@ const props = withDefaults(defineProps<{
   cursor?: 'column' | 'cross'
   /** With the cross: seconds to press before all values of a candle show. */
   hold?: number
+  /** A straight dashed line that shows where the price is going. */
+  trend?: boolean
+  notes?: ChartNote[]
+  bands?: ChartBand[]
+  background?: ChartBackground
   grid?: boolean
+  gridLines?: ChartGridLines
+  /** Compare two candles by dragging over the chart. Not with the cross, which is dragged itself. */
+  select?: boolean
+  /** A strip below the chart to zoom in with. */
+  brush?: boolean
+  loading?: boolean
   legend?: boolean
   duration?: number
   start?: number
   format?: (value: number) => string
-}>(), { height: 320, volume: true, lastPrice: true, hollow: 'rising', merge: true, cursor: 'column', hold: 0.5, grid: true, legend: true, duration: 1.8, start: 85, format: undefined })
+}>(), {
+  height: 320, volume: true, lastPrice: true, hollow: 'rising', merge: true, cursor: 'column', hold: 0.5,
+  trend: false, notes: () => [], bands: () => [], background: 'none', grid: true, gridLines: 'solid', select: false, brush: false, loading: false,
+  legend: true, duration: 1.8, start: 85, format: undefined,
+})
 
 const RISING = 'var(--remco-candlestick-chart-rising, var(--remco-chart-1, #338ced))'
 const FALLING = 'var(--remco-candlestick-chart-falling, var(--remco-chart-2, #e76624))'
@@ -40,9 +61,18 @@ const width = ref(640)
 const progress = ref(1)
 const active = ref<number | null>(null)
 const focused = ref<number | null>(null)
+/** The two points someone compares. */
+const range = ref<[number, number] | null>(null)
+/** What the strip below the chart shows: the first and last row. */
+const zoom = ref<[number, number]>([0, Math.max(0, props.data.length - 1)])
+const zooming = ref(false)
+watch(() => props.data.length, (count) => { zoom.value = [0, Math.max(0, count - 1)] })
+// Other points in sight: what someone compared is gone. At once, before anything is drawn with it.
+watch([zoom, () => props.data.length], () => { range.value = null }, { flush: 'sync' })
+const shown = computed(() => props.brush && !props.loading ? props.data.slice(zoom.value[0], zoom.value[1] + 1) : props.data)
 
-const names = computed(() => props.data.map(row => String(row[props.x] ?? '')))
-const rows = computed(() => props.data.map(toCandle))
+const names = computed(() => shown.value.map(row => String(row[props.x] ?? '')))
+const rows = computed(() => shown.value.map(toCandle))
 const known = computed(() => rows.value.filter(row => Number.isFinite(row.open)))
 const scale = computed(() => {
   let min = Infinity
@@ -83,7 +113,7 @@ const mostVolume = computed(() => candles.value.reduce((most, { volume }) => vol
 const smooth = useSmooth(() => [
   scale.value.min, scale.value.max, mostVolume.value || 1,
   ...candles.value.flatMap(({ open, high, low, close, volume }) => [open, high, low, close, volume]),
-])
+], () => zooming.value ? 0 : 0.7)
 const moving = computed(() => candles.value.map((_, i) => {
   const [open = Number.NaN, high = Number.NaN, low = Number.NaN, close = Number.NaN, volume = Number.NaN] = smooth.value.slice(3 + i * 5, 8 + i * 5)
   return { open, high, low, close, volume }
@@ -169,7 +199,28 @@ function changeOf(open: number, close: number): string {
   const sign = change > 0 ? '+' : change < 0 ? '−' : ''
   return sign + (open === 0 ? show(Math.abs(change)) : `${formatNumber(Math.abs(change / open) * 100)}%`)
 }
+/** All candles from the first to the last that someone compares, as one. */
+function compared([a, b]: [number, number]) {
+  const some = candles.value.slice(Math.min(a, b), Math.max(a, b) + 1)
+  const priced = some.filter(candle => Number.isFinite(candle.open))
+  const [first, end] = [priced[0], priced.at(-1)]
+  if (!first || !end) return null
+  return {
+    title: `${names.value[some[0]!.from]} – ${names.value[some.at(-1)!.to]}`, open: first.open, close: end.close,
+    high: priced.reduce((most, { high }) => Math.max(most, high), -Infinity), low: priced.reduce((least, { low }) => Math.min(least, low), Infinity),
+  }
+}
 const tip = computed(() => {
+  const all = range.value && compared(range.value)
+  if (range.value && all) {
+    return {
+      x: toX(range.value[1]), y: toY.value(all.close), title: all.title,
+      rows: [
+        { value: changeOf(all.open, all.close), label: all.close > all.open ? 'Rising' : all.close < all.open ? 'Falling' : 'Unchanged', color: all.close >= all.open ? RISING : FALLING },
+        { value: show(all.open), label: 'Open' }, { value: show(all.high), label: 'High' }, { value: show(all.low), label: 'Low' }, { value: show(all.close), label: 'Close' },
+      ],
+    }
+  }
   const candle = active.value === null ? undefined : candles.value[active.value]
   if (active.value === null || !candle) return null
   const { open, high, low, close, volume } = candle
@@ -225,6 +276,29 @@ function onKey(event: KeyboardEvent): void {
 }
 onBeforeUnmount(release)
 
+// --- What goes behind and in front of the candles ------------------------------
+const plot = computed(() => ({ left: box.value.left, right: box.value.right, top: box.value.top, bottom: box.value.price }))
+/** The candle that holds this row: with many rows, a candle can hold several. */
+const candleOf = (name: string | number) => {
+  const row = names.value.indexOf(String(name))
+  return row === -1 ? -1 : candles.value.findIndex(({ from, to }) => row >= from && row <= to)
+}
+function xOf(name: string | number, side: 'from' | 'to'): number | undefined {
+  const i = candleOf(name)
+  return i === -1 ? undefined : (i + (side === 'from' ? 0 : 1)) * slot.value
+}
+const trends = computed(() => {
+  const trend = props.trend ? trendOf(candles.value.map(candle => candle.close), 0.5) : null
+  if (!trend) return []
+  const y = linear([smooth.value[0]!, smooth.value[1]!], [box.value.price, box.value.top])
+  return [{ from: y(trend.from), to: y(trend.to), color: 'currentcolor' }]
+})
+const notePlaces = computed(() => props.notes.flatMap((note) => {
+  const i = candleOf(note.at)
+  return i === -1 ? [] : [{ x: toX(i), y: toY.value(moving.value[i]!.high), text: note.text }]
+}))
+const rangePlaces = computed<[number, number] | null>(() => range.value && [Math.min(...range.value) * slot.value, (Math.max(...range.value) + 1) * slot.value])
+
 const table = computed(() => ({
   columns: [props.x, 'Open', 'High', 'Low', 'Close', ...hasVolume.value ? ['Volume'] : []],
   rows: rows.value.map(({ open, high, low, close, volume }, i) => [
@@ -243,15 +317,16 @@ const legendItems = computed(() => props.legend && known.value.length > 0
 
 <template>
   <ChartFrame
-    v-model:width="width" v-model:progress="progress" v-model:active="active" v-model:focused="focused"
-    class="remco-candlestick-chart" :class="{ 'has-cross': cursor === 'cross' }" :label :height :table :tip :locate :xs="candles.map((_, i) => toX(i))" :count="candles.length" :duration :start :legend="legendItems"
+    v-model:width="width" v-model:progress="progress" v-model:active="active" v-model:focused="focused" v-model:range="range"
+    class="remco-candlestick-chart" :class="{ 'has-cross': cursor === 'cross' }" :label :height :table :tip :locate :xs="candles.map((_, i) => toX(i))" :count="candles.length" :duration :start :legend="legendItems" :loading placeholder="bars" :select="select && cursor === 'column'"
     :hide-tip="cursor === 'cross' && mouseY !== null && pressing !== 'held'"
     @pointerdown="press" @pointerup="release" @pointercancel="release" @lostpointercapture="release" @touchmove="keep" @contextmenu="keep" @keydown="onKey"
   >
+    <ChartBehind v-bind="plot" :background :bands :to-y="toY" :x-of="xOf" />
     <ChartHover v-if="cursor === 'column'" :top="box.top" :bottom="box.bottom" :width :lines="[]" :band="Math.max(slot, 6)" />
     <ChartAxes
       :left="box.left" :right="box.right" :top="box.top" :bottom="box.bottom" :x="xTicks" :y="yTicks.map(({ at }) => ({ at, label: '' }))"
-      :grid="grid ? 'y' : 'none'" :baseline="hasVolume ? box.bottom : undefined" :tip="cursor === 'cross' ? tip : null" :width
+      :lines="gridLines" :grid="grid ? 'y' : 'none'" :baseline="hasVolume ? box.bottom : undefined" :tip="cursor === 'cross' ? tip : null" :width
     />
     <template v-for="tick in yTicks" :key="tick.label">
       <text v-if="!tag || Math.abs(tick.at - tag.y) > 16" class="text" :class="{ 'is-covered': cursor === 'cross' && tip && Math.abs(tick.at - crossY) < 18 }" :x="box.right + 12" :y="tick.at" dy="0.35em">{{ tick.label }}</text>
@@ -268,9 +343,16 @@ const legendItems = computed(() => props.legend && known.value.length > 0
       <rect :x="box.right + 6" :y="tag.y - 10" :width="tagWidth" height="20" rx="4" />
       <text :x="box.right + 12" :y="tag.y" dy="0.35em">{{ tag.text }}</text>
     </g>
+    <ChartFront v-bind="plot" :trends :notes="notePlaces" :range="rangePlaces" :ready="progress === 1" />
     <template v-if="cursor === 'cross'">
       <CandleCross :y="crossY" :top="box.top" :bottom="box.bottom" :right="box.right" :value-at="valueAt" :waiting="pressing === 'waiting' ? hold : null" />
       <ChartHover :top="box.top" :bottom="box.bottom" :width :lines="[]" :cross="false" :label="tip?.title" />
+    </template>
+    <template v-if="brush && data.length > 2" #below>
+      <ChartBrush
+        v-model:range="zoom" v-model:dragging="zooming" :left="box.left" :right="width - box.right" :names="data.map(row => String(row[x] ?? ''))"
+        :lines="[{ color: 'currentcolor', values: data.map(row => typeof row.close === 'number' ? row.close : Number.NaN) }]"
+      />
     </template>
   </ChartFrame>
 </template>

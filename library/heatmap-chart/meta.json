@@ -25,6 +25,7 @@
     { "name": "values", "type": "boolean", "default": false, "description": "Shows the numbers in the cells, but only when they all fit." },
     { "name": "missing", "type": "text", "default": "No data", "description": "The text for cells without a value." },
     { "name": "legend", "type": "boolean", "default": true, "description": "Shows the colour scale above the chart." },
+    { "name": "loading", "type": "boolean", "default": false, "description": "Shows a moving placeholder. When it turns off, the chart comes in." },
     { "name": "duration", "type": "number", "default": 1.6, "min": 0, "max": 4, "step": 0.1, "description": "How long the entrance takes, in seconds. 0 skips it." },
     { "name": "start", "type": "number", "default": 85, "min": 0, "max": 100, "step": 5, "description": "Plays when the top of the chart is this far down the screen, in % of the screen height." },
     { "name": "format", "type": "advanced", "description": "A function that turns a value into text, such as value => `€${value}`." }

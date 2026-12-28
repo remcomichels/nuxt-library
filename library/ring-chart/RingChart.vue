@@ -20,12 +20,14 @@ const props = withDefaults(defineProps<{
   names?: 'numbers' | 'percent' | 'none'
   /** The headings of the table for screen readers. */
   columns?: string[]
+  /** Shows a placeholder instead of the chart. When it turns off, the entrance plays. */
+  loading?: boolean
   duration?: number
   start?: number
   format?: (value: number, ring: Ring) => string
 }>(), {
   height: 320, thickness: 22, gap: 5, track: 18, names: 'numbers', columns: () => ['Name', 'Value', 'Goal', 'Progress'],
-  duration: 1.8, start: 85, format: undefined,
+  loading: false, duration: 1.8, start: 85, format: undefined,
 })
 
 // The plot is a square: as wide as `height`, or narrower when there is no room.
@@ -130,7 +132,7 @@ const table = computed(() => ({
     <div class="rings" :style="{ flexBasis: `${height}px` }">
       <ChartFrame
         v-model:width="size" v-model:progress="progress" v-model:active="active"
-        :label :height="size" :table :tip :locate :count="data.length" :duration :start
+        :label :height="size" :table :tip :locate :count="data.length" :duration :start :loading placeholder="circle"
       >
         <defs>
           <radialGradient :id="`${id}-shadow`">

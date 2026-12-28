@@ -22,12 +22,14 @@ const props = withDefaults(defineProps<{
   values?: boolean
   missing?: string
   legend?: boolean
+  /** Shows a placeholder instead of the chart. When it turns off, the entrance plays. */
+  loading?: boolean
   duration?: number
   start?: number
   format?: (value: number) => string
 }>(), {
   columns: undefined, rows: undefined, height: 320, middle: undefined, min: undefined, max: undefined, radius: 3,
-  values: false, missing: 'No data', legend: true, duration: 1.6, start: 85, format: undefined,
+  values: false, missing: 'No data', legend: true, loading: false, duration: 1.6, start: 85, format: undefined,
 })
 
 const width = ref(640)
@@ -234,7 +236,7 @@ const key = computed(() => {
       <span v-if="grid.includes(null)" class="none"><span>{{ missing }}</span></span>
     </div>
     <ChartFrame
-      v-model:width="width" :active :label :height :table :tip :locate :count="cells.length" :duration :start
+      v-model:width="width" :active :label :height :table :tip :locate :count="cells.length" :duration :start :loading placeholder="bars"
       @update:active="onActive" @update:progress="onProgress"
     >
       <ChartAxes v-bind="box" :x="columnTicks" :y="rowTicks" grid="none" />

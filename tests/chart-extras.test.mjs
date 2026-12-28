@@ -44,6 +44,8 @@ test('changeText', () => {
   assert.equal(changeText(0, 5), '+5')
   assert.equal(changeText(-100, -50), '+50 (+50%)')
   assert.equal(changeText(5, 5), '0 (0%)')
+  // From profit to loss a percentage says nothing.
+  assert.equal(changeText(4700, -900), '−5,600')
   assert.equal(changeText(NaN, 5), '–')
 })
 test('ditherPath gets emptier downwards and never grows out of hand', () => {

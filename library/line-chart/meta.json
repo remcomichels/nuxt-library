@@ -13,9 +13,9 @@
     { "name": "Steps", "title": "Nights booked, stair by stair", "settings": { "curve": "step" } },
     { "name": "With dots", "title": "Nights booked, dot by dot", "settings": { "dots": true, "endLabels": false } },
     { "name": "Small", "title": "Nights booked, in short", "settings": { "height": 160, "grid": false, "legend": false } },
-    { "name": "Expectation", "title": "Nights booked, and what is next", "settings": { "forecast": 3, "gridLines": "dashed"} },
-    { "name": "With a trend", "title": "Nights booked, on the whole", "settings": { "trend": true, "background": "dots", "grid": false} },
-    { "name": "Zoom strip", "title": "Nights booked, up close", "settings": { "brush": true, "endLabels": false} }
+    { "name": "Expectation", "title": "Nights booked, and what is next", "settings": { "forecast": 3, "gridLines": "dashed" } },
+    { "name": "With a trend", "title": "Nights booked, on the whole", "settings": { "trend": true, "background": "dots", "grid": false } },
+    { "name": "Zoom strip", "title": "Nights booked, up close", "settings": { "brush": true, "endLabels": false } }
   ],
   "settings": [
     { "name": "data", "type": "advanced", "bind": "data", "description": "One object per point. Use null for a missing value: the line then has a gap." },
@@ -28,7 +28,7 @@
     { "name": "dots", "type": "boolean", "default": false, "description": "Shows a dot at every value. They disappear when the values are too close together." },
     { "name": "zero", "type": "boolean", "default": true, "description": "Starts the numbers on the left at zero. Turn it off to see small differences between large numbers." },
     { "name": "reference", "type": "advanced", "description": "A dashed line to compare with, such as { value: 2500, label: 'Goal' }." },
-    { "name": "missing", "type": "choice", "default": "gap", "options": ["gap", "connect", "dashed"], "description": "What the line does at a missing value: stop, run across it, or run across it with dots." },
+    { "name": "gaps", "type": "choice", "default": "open", "options": ["open", "connect", "dashed"], "description": "What the line does at a missing value: stop, run across it, or run across it with dots." },
     { "name": "forecast", "type": "number", "default": 0, "min": 0, "max": 24, "step": 1, "description": "How many of the last points are an expectation. They get a dashed line." },
     { "name": "forecastLabel", "type": "text", "default": "Forecast", "description": "The word beside the name of such a point." },
     { "name": "values", "type": "boolean", "default": false, "description": "Shows the numbers at the points. Numbers that don't fit are left out, peaks and dips go first." },

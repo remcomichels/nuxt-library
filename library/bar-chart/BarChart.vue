@@ -1,9 +1,15 @@
 <script setup lang="ts">
-import { computed, ref, useId } from 'vue'
+import { computed, ref, useId, watch } from 'vue'
 import ChartAxes from '../_shared/ChartAxes.vue'
+import ChartBehind from '../_shared/ChartBehind.vue'
+import ChartFill from '../_shared/ChartFill.vue'
 import ChartFrame from '../_shared/ChartFrame.vue'
+import ChartFront from '../_shared/ChartFront.vue'
 import { enter, formatCompact, formatNumber, labelWidth, linear, niceScale, pickLabels } from '../_shared/chart'
+import type { ChartGridLines } from '../_shared/chart'
 import { chartColor } from '../_shared/chartColors'
+import { changeText, trendOf } from '../_shared/chartExtras'
+import type { ChartBackground, ChartBand, ChartNote } from '../_shared/chartExtras'
 import { useSmooth } from '../_shared/useSmooth'
 import { barPath, widest, wrapName } from './bars'
 
@@ -23,14 +29,33 @@ const props = withDefaults(defineProps<{
   values?: boolean
   thickness?: number
   radius?: number
+  /** solid, slanted stripes, or small squares that get fewer towards zero. */
+  fill?: 'solid' | 'pattern' | 'dither'
+  /** A dashed line at this value. */
+  target?: number
+  targetLabel?: string
+  /** How many of the last groups are an expectation. They get stripes. */
+  forecast?: number
+  forecastLabel?: string
+  /** A straight dashed line per series that shows where it is going. For standing bars that are not stacked. */
+  trend?: boolean
+  /** For standing bars. */
+  notes?: ChartNote[]
+  bands?: ChartBand[]
+  background?: ChartBackground
   grid?: boolean
+  gridLines?: ChartGridLines
+  /** Compare two groups by dragging over the chart. */
+  select?: boolean
+  loading?: boolean
   legend?: boolean
   duration?: number
   start?: number
   format?: (value: number) => string
 }>(), {
   height: 320, direction: 'vertical', stack: false, values: false, thickness: 24, radius: 4,
-  grid: true, legend: true, duration: 1.2, start: 85, format: undefined,
+  fill: 'solid', target: undefined, targetLabel: 'Target', forecast: 0, forecastLabel: 'Forecast', trend: false, notes: () => [], bands: () => [], background: 'none',
+  grid: true, gridLines: 'solid', select: false, loading: false, legend: true, duration: 1.2, start: 85, format: undefined,
 })
 
 const LINE = 15 // the height of a line of text
@@ -38,6 +63,9 @@ const width = ref(640)
 const progress = ref(1)
 const active = ref<number | null>(null)
 const focused = ref<number | null>(null)
+/** The two points someone compares. */
+const range = ref<[number, number] | null>(null)
+watch(() => props.data.length, () => { range.value = null }, { flush: 'sync' })
 const clip = useId()
 
 const horizontal = computed(() => props.direction === 'horizontal')
@@ -67,7 +95,7 @@ function spansOf(row: number[], mostlyDown: boolean[]) {
   })
 }
 const reach = computed(() => {
-  const ends = spans.value.flat().map(span => span.to).filter(Number.isFinite)
+  const ends = [...spans.value.flat().map(span => span.to), props.target ?? Number.NaN].filter(Number.isFinite)
   return { min: ends.reduce((a, b) => Math.min(a, b), 0), max: ends.reduce((a, b) => Math.max(a, b), 0) }
 })
 const nice = computed(() => niceScale(reach.value.min, reach.value.max))
@@ -205,10 +233,17 @@ function locate(x: number, y: number): number | null {
   const { left, top, band } = layout.value
   return Math.max(0, Math.min(count.value - 1, Math.floor((horizontal.value ? y - top : x - left) / band)))
 }
+const isForecast = (i: number) => i >= count.value - Math.min(count.value - 1, Math.round(props.forecast))
 const tip = computed(() => {
-  const i = active.value
+  const i = range.value ? range.value[1] : active.value
   if (i === null || !props.data[i]) return null
-  const rows = bars.value.map((bar, s) => ({ label: bar.label, color: bar.color, value: show(numbers.value[i]![s]!) }))
+  // Comparing: what changed between the two groups, from first to last.
+  const [from, to] = range.value ? [Math.min(...range.value), Math.max(...range.value)] : [i, i]
+  const title = range.value ? `${names.value[from]} – ${names.value[to]}` : isForecast(i) ? `${names.value[i]} · ${props.forecastLabel}` : names.value[i]
+  const rows = bars.value.map((bar, s) => ({
+    label: bar.label, color: bar.color,
+    value: range.value ? changeText(numbers.value[from]![s]!, numbers.value[to]![s]!, props.format ?? formatNumber) : show(numbers.value[i]![s]!),
+  }))
   const own = marks.value.filter(mark => mark.i === i).map(mark => mark.end)
   const middle = centre(i)
   const half = groups.value.size / 2
@@ -217,40 +252,78 @@ const tip = computed(() => {
     const about = 46 + rows.length * 19
     const edge = middle > props.height / 2 ? middle - half - 6 - about : middle + half + 6
     const y = about < props.height * 0.7 ? edge / (1 - about / props.height) : middle
-    return { x: Math.max(zeroAt.value, ...own), y: Math.max(0, Math.min(props.height, y)), title: names.value[i], rows }
+    return { x: Math.max(zeroAt.value, ...own), y: Math.max(0, Math.min(props.height, y)), title, rows }
   }
   // Beside the group. The tooltip opens towards the middle of the chart.
   const x = middle > width.value / 2 ? Math.max(width.value / 2 + 0.1, middle - half) : Math.min(width.value / 2, middle + half)
-  return { x, y: Math.min(zeroAt.value, ...own), title: names.value[i], rows }
+  return { x, y: Math.min(zeroAt.value, ...own), title, rows }
 })
 const table = computed(() => ({
   columns: [props.x, ...bars.value.map(bar => bar.label)],
   rows: numbers.value.map((row, i) => [names.value[i]!, ...row.map(show)]),
 }))
-const isDimmed = (i: number, s: number) => focused.value !== null ? focused.value !== s : active.value !== null && active.value !== i
+const isDimmed = (i: number, s: number) => focused.value !== null ? focused.value !== s : range.value ? i < Math.min(...range.value) || i > Math.max(...range.value) : active.value !== null && active.value !== i
+
+// --- What goes behind and in front of the bars ---------------------------------
+const plot = computed(() => ({ left: layout.value.left, right: layout.value.right, top: layout.value.top, bottom: layout.value.bottom, horizontal: horizontal.value }))
+function xOf(name: string | number, side: 'from' | 'to'): number | undefined {
+  const i = names.value.indexOf(String(name))
+  return i === -1 ? undefined : centre(i) + (side === 'from' ? -0.5 : 0.5) * groups.value.band
+}
+const goal = computed(() => typeof props.target === 'number' && Number.isFinite(props.target) && count.value > 0
+  ? { at: toValue.value(props.target), label: props.targetLabel, value: showEnd(props.target) }
+  : null)
+const trends = computed(() => props.trend && !horizontal.value && !props.stack
+  ? bars.value.flatMap((bar, s) => {
+      const trend = trendOf(numbers.value.map(row => row[s]!), 0.5)
+      return trend ? [{ from: toValue.value(trend.from), to: toValue.value(trend.to), color: bar.color, dimmed: focused.value !== null && focused.value !== s }] : []
+    })
+  : [])
+const notePlaces = computed(() => horizontal.value
+  ? []
+  : props.notes.flatMap((note) => {
+      const i = names.value.indexOf(note.at)
+      const s = Math.max(0, props.series.findIndex(bar => bar.key === note.series))
+      const mark = marks.value[i * props.series.length + s]
+      return i === -1 || !mark ? [] : [{ x: mark.middle, y: mark.end, text: note.text, color: bars.value[s]!.color }]
+    }))
+const rangePlaces = computed<[number, number] | null>(() => {
+  if (!range.value) return null
+  const [from, to] = [Math.min(...range.value), Math.max(...range.value)]
+  return [centre(from) - groups.value.band / 2, centre(to) + groups.value.band / 2]
+})
+/** Squares only get fewer towards zero when all bars stand on it. */
+const evenly = computed(() => horizontal.value || reach.value.min < 0)
+const paintOf = (i: number, s: number) => isForecast(i) ? `url(#${clip}-later-${s})` : props.fill === 'solid' ? bars.value[s]!.color : `url(#${clip}-paint-${s})`
 </script>
 
 <template>
   <ChartFrame
-    v-model:width="width" v-model:progress="progress" v-model:active="active" v-model:focused="focused"
-    class="remco-bar-chart" :label :height :table :tip :locate :count :duration :start
+    v-model:width="width" v-model:progress="progress" v-model:active="active" v-model:focused="focused" v-model:range="range"
+    class="remco-bar-chart" :label :height :table :tip :locate :count :duration :start :select :loading placeholder="bars"
     :legend="legend && bars.length > 1 ? bars.map(bar => ({ label: bar.label, color: bar.color })) : []"
   >
     <defs>
+      <template v-for="(bar, s) in bars" :key="bar.key">
+        <ChartFill v-if="fill !== 'solid'" :id="`${clip}-paint-${s}`" :kind="fill" :color="bar.color" :top="layout.top" :bottom="layout.bottom" :from="evenly ? 0.6 : 0.95" :to="evenly ? 0.6 : 0.2" />
+        <ChartFill v-if="forecast > 0" :id="`${clip}-later-${s}`" kind="pattern" :color="bar.color" />
+      </template>
       <!-- Groups that slide in when the data gets longer. -->
       <clipPath :id="clip">
         <rect v-if="horizontal" :x="0" :y="layout.top" :width :height="layout.bottom - layout.top" />
         <rect v-else :x="layout.left" :y="0" :width="Math.max(0, layout.right - layout.left)" :height />
       </clipPath>
     </defs>
+    <ChartBehind v-bind="plot" :background :bands :to-y="toValue" :x-of="xOf" />
     <ChartAxes
+      :lines="gridLines"
       :left="layout.left" :right="layout.right" :top="layout.top" :bottom="layout.bottom"
       :x="horizontal ? ticks : []" :y="horizontal ? [] : ticks" :grid="grid ? (horizontal ? 'x' : 'y') : 'none'"
     />
     <g :clip-path="gliding ? `url(#${clip})` : undefined">
       <path
         v-for="mark in marks" :key="mark.key" class="bar" :class="{ 'is-dimmed': isDimmed(mark.i, mark.s) }"
-        :d="mark.d" :fill="bars[mark.s]!.color"
+        :d="mark.d" :fill="paintOf(mark.i, mark.s)"
       />
       <text
         v-for="end in endLabels" :key="end.key" class="end" :class="{ 'is-dimmed': isDimmed(end.i, 0) }"
@@ -263,6 +336,7 @@ const isDimmed = (i: number, s: number) => focused.value !== null ? focused.valu
       v-for="name in nameLabels" :key="name.key" class="name"
       :x="name.x" :y="name.y" dy="0.35em" :text-anchor="horizontal ? 'end' : 'middle'"
     >{{ name.text }}</text>
+    <ChartFront v-bind="plot" :trends :notes="notePlaces" :goal :range="rangePlaces" :ready="progress === 1" />
   </ChartFrame>
 </template>
 

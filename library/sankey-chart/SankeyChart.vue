@@ -24,12 +24,14 @@ const props = withDefaults(defineProps<{
   values?: boolean
   /** The headings of the table for screen readers. */
   columns?: string[]
+  /** Shows a placeholder instead of the chart. When it turns off, the entrance plays. */
+  loading?: boolean
   duration?: number
   start?: number
   format?: (value: number) => string
 }>(), {
   nodes: () => [], height: 320, nodeWidth: 10, gap: 18, bend: 0.5, align: 'edges', bandColor: 'gradient', values: true,
-  columns: () => ['From', 'To', 'Value'], duration: 1.8, start: 85, format: undefined,
+  columns: () => ['From', 'To', 'Value'], loading: false, duration: 1.8, start: 85, format: undefined,
 })
 
 interface Box { column: number, top: number, size: number }
@@ -241,7 +243,7 @@ onMounted(() => watch(() => layout.value.loops.join(), (loops) => {
 <template>
   <ChartFrame
     v-model:width="width" v-model:progress="progress" v-model:active="active"
-    class="remco-sankey-chart" :label :height :table :tip :locate :count="parts.length" :duration :start
+    class="remco-sankey-chart" :label :height :table :tip :locate :count="parts.length" :duration :start :loading placeholder="bars"
   >
     <defs v-if="bandColor === 'gradient'">
       <template v-for="shape in shapes" :key="shape.key">

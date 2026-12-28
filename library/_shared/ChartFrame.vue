@@ -32,7 +32,7 @@ const props = withDefaults(defineProps<{
   select?: boolean
   /** Shows a placeholder instead of the marks. When it turns off, the entrance plays. */
   loading?: boolean
-  placeholder?: 'line' | 'bars' | 'circle'
+  placeholder?: 'line' | 'bars' | 'dots' | 'circle'
   /** Seconds the entrance takes. 0 skips it. */
   duration?: number
   /** Plays when the top edge is this far down the screen, in % of its height. */
@@ -94,27 +94,29 @@ provide(MARKER, computed(() => {
   return pointer.value === null || !props.xs || reduced.value ? props.tip.x : magnet(props.xs, pointer.value)
 }))
 
-function point(event: PointerEvent): void {
+/** Returns the point that is now active. */
+function point(event: PointerEvent): number | null {
   const box = plot.value?.getBoundingClientRect()
-  if (!box?.width || !props.locate) return
+  if (!box?.width || !props.locate) return null
   withKeyboard.value = false
   const x = (event.clientX - box.left) * width.value / box.width
-  const before = active.value
-  active.value = props.locate(x, (event.clientY - box.top) * props.height / box.height)
-  if (selecting && active.value === null) active.value = before
-  if (selecting && active.value !== null) range.value = active.value === selecting.from ? null : [selecting.from, active.value]
+  // While selecting, a place without a point keeps the last one. Not `active.value` after this: a model only changes once the parent has it.
+  const found = props.locate(x, (event.clientY - box.top) * props.height / box.height) ?? (selecting ? active.value : null)
+  active.value = found
+  if (selecting && found !== null) range.value = found === selecting.from ? null : [selecting.from, found]
   pointer.value = x
   clearTimeout(restTimer)
   restTimer = setTimeout(() => { pointer.value = null }, 160)
+  return found
 }
 
 /** From where someone is dragging, until the button is released. */
 let selecting: { from: number } | null = null
 function press(event: PointerEvent): void {
   range.value = null
-  point(event)
-  if (!props.select || event.pointerType === 'touch' || event.button !== 0 || active.value === null) return
-  selecting = { from: active.value }
+  const from = point(event)
+  if (!props.select || event.pointerType === 'touch' || event.button !== 0 || from === null) return
+  selecting = { from }
   // Also follows the mouse outside the chart.
   plot.value?.setPointerCapture(event.pointerId)
 }

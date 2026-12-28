@@ -21,10 +21,12 @@ const props = withDefaults(defineProps<{
   shade?: number
   labels?: boolean
   legend?: boolean
+  /** Shows a placeholder instead of the chart. When it turns off, the entrance plays. */
+  loading?: boolean
   duration?: number
   start?: number
   format?: (value: number) => string
-}>(), { height: 480, rings: 3, hole: 30, shade: 20, labels: true, legend: true, duration: 1.6, start: 85, format: undefined })
+}>(), { height: 480, rings: 3, hole: 30, shade: 20, labels: true, legend: true, loading: false, duration: 1.6, start: 85, format: undefined })
 
 const FONT = 12
 
@@ -291,7 +293,7 @@ const legendItems = computed(() => {
     <ChartFrame
       v-model:width="width" v-model:progress="progress" v-model:active="active" v-model:focused="focused"
       class="frame" :class="{ 'can-open': current?.hasChildren }" :label :height="tall" :table :tip :locate :count="visible.length"
-      :duration :start :legend="legendItems" @click="onClick"
+      :duration :start :loading placeholder="circle" :legend="legendItems" @click="onClick"
     >
       <path v-if="visible.length === 0" class="empty" :d="partPath(centre.x, centre.y, holeRadius, radius - 2, 0, 1)" fill-rule="evenodd" />
       <g v-for="shape in shapes" :key="shape.part.id" class="part" :class="{ 'is-dimmed': shape.dimmed }" :style="{ '--part': shape.color }">

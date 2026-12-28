@@ -1,9 +1,13 @@
 <script setup lang="ts">
 import { computed, defineComponent, ref, watch } from 'vue'
 import ChartAxes from '../_shared/ChartAxes.vue'
+import ChartBehind from '../_shared/ChartBehind.vue'
 import ChartFrame from '../_shared/ChartFrame.vue'
+import ChartFront from '../_shared/ChartFront.vue'
 import { formatCompact, formatNumber, labelWidth, niceScale, pickLabels } from '../_shared/chart'
+import type { ChartGridLines } from '../_shared/chart'
 import { chartColor } from '../_shared/chartColors'
+import type { ChartBackground, ChartBand, ChartNote } from '../_shared/chartExtras'
 import { useSmooth } from '../_shared/useSmooth'
 import { axisOf, cutLine, domainOf, dotAt, mixStage, placeLabels, sameStage, trendOf } from './layout'
 import type { Axis, Place, Stage } from './layout'
@@ -37,14 +41,21 @@ const props = withDefaults(defineProps<{
   labels?: string[]
   trend?: boolean
   height?: number
+  /** Texts at a dot: at is the name of the dot. */
+  notes?: ChartNote[]
+  /** From and to are numbers, on both axes. */
+  bands?: ChartBand[]
+  background?: ChartBackground
   grid?: boolean
+  gridLines?: ChartGridLines
+  loading?: boolean
   legend?: boolean
   duration?: number
   start?: number
   format?: (value: number, key: string) => string
 }>(), {
   size: undefined, group: undefined, name: undefined, xLabel: undefined, yLabel: undefined, sizeLabel: undefined, xRange: undefined, yRange: undefined, sizeMax: undefined,
-  labels: () => [], trend: false, height: 380, grid: true, legend: true, duration: 1.4, start: 85, format: undefined,
+  labels: () => [], trend: false, height: 380, notes: () => [], bands: () => [], background: 'none', grid: true, gridLines: 'solid', loading: false, legend: true, duration: 1.4, start: 85, format: undefined,
 })
 
 const REACH = 28 // how far from a dot the pointer may be, in pixels
@@ -223,6 +234,13 @@ const tip = computed(() => {
     ],
   }
 })
+const valueToX = (value: string | number) => toX(Number(value) * now.value.x.scale + now.value.x.shift)
+const valueToY = (value: number) => toY(value * now.value.y.scale + now.value.y.shift)
+const notePlaces = computed(() => props.notes.flatMap((note) => {
+  const dot = dots.value.find(one => one.name === note.at)
+  const place = dot && now.value.places.get(dot.key)
+  return dot && place ? [{ ...circleOf(place), text: note.text, color: colorOf(slotOf(dot.group)) }] : []
+}))
 const table = computed(() => ({
   columns: [...(props.name === undefined ? [] : [props.name]), names.value.x, names.value.y, ...(props.size === undefined ? [] : [names.value.size]), ...(props.group === undefined ? [] : [props.group])],
   rows: props.data.map(row => [
@@ -235,12 +253,13 @@ const table = computed(() => ({
 <template>
   <ChartFrame
     v-model:width="width" v-model:active="active" v-model:focused="focused"
-    class="remco-scatter-chart" :label :height :table :tip :locate :count="dots.length" :duration :start
+    class="remco-scatter-chart" :label :height :table :tip :locate :count="dots.length" :duration :start :loading placeholder="dots"
     :legend="legend && legendItems.length > 1 ? legendItems.map(item => ({ label: item.label, color: colorOf(item.slot) })) : []"
     @update:progress="onProgress"
   >
     <Live>
-      <ChartAxes v-bind="box" :x="xTicks" :y="yTicks" :grid="grid ? 'both' : 'none'" />
+      <ChartBehind v-bind="box" :background :bands :to-y="valueToY" :x-of="valueToX" />
+      <ChartAxes v-bind="box" :lines="gridLines" :x="xTicks" :y="yTicks" :grid="grid ? 'both' : 'none'" />
       <text v-if="names.y" class="axis-name" x="0" y="12">{{ cut(names.y, width) }}</text>
       <text v-if="sizeNote" class="axis-name" :x="width" y="12" text-anchor="end">{{ sizeNote }}</text>
       <text v-if="names.x" class="axis-name" :x="width" :y="height - 6" text-anchor="end">{{ cut(names.x, width) }}</text>
@@ -263,6 +282,7 @@ const table = computed(() => ({
         <text :x="round(spot.x + spot.dx)" :y="round(spot.y + spot.dy)" dy="0.35em" :text-anchor="spot.anchor">{{ spot.name }}</text>
       </g>
     </g>
+    <ChartFront v-bind="box" :notes="notePlaces" :ready="phase === 'done'" />
   </ChartFrame>
 </template>
 

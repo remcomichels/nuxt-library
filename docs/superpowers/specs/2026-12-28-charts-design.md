@@ -23,7 +23,7 @@ For charts with axes: area, bar, line, composed, scatter, candlestick, profit-lo
 | `notes` | A label with a line to one point: `{ at, series, text }` |
 | `axis` in `series` | `left` or `right`: a second scale |
 | `values` | Numbers at the points, left out where they would collide |
-| `missing` | gap, connect or dashed for missing values |
+| `gaps` | open, connect or dashed at missing values |
 | `forecast` | The last points are an expectation: dashed, with a hatched area |
 | `target` | A dashed goal line with a label |
 | `select` | Drag over the chart to compare a range |

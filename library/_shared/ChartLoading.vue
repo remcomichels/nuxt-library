@@ -4,7 +4,7 @@ import { linePath } from './chart'
 
 // Takes the place of the marks while a chart waits for its data: a grey shape
 // that breathes. Goes inside a chart's <svg>.
-const props = withDefaults(defineProps<{ width: number, height: number, kind?: 'line' | 'bars' | 'circle' }>(), { kind: 'line' })
+const props = withDefaults(defineProps<{ width: number, height: number, kind?: 'line' | 'bars' | 'dots' | 'circle' }>(), { kind: 'line' })
 
 const HEIGHTS = [0.42, 0.55, 0.38, 0.62, 0.5, 0.74, 0.58, 0.83, 0.68, 0.9]
 const bottom = computed(() => props.height - 34)
@@ -24,6 +24,12 @@ const radius = computed(() => Math.max(10, Math.min(props.width, props.height) *
         <rect
           v-for="(part, i) in HEIGHTS" :key="i" class="bar" rx="4" :style="{ animationDelay: `${i * 0.09}s` }"
           :x="(i + 0.25) * step" :y="bottom - part * (bottom - 20)" :width="step / 2" :height="part * (bottom - 20)"
+        />
+      </template>
+      <template v-else-if="kind === 'dots'">
+        <circle
+          v-for="i in 18" :key="i" class="bar" :r="5 + i * 7 % 9" :style="{ animationDelay: `${i * 0.07}s` }"
+          :cx="(i - 0.5) * width / 18" :cy="bottom - (0.15 + 0.6 * (i / 18) + (i * 37 % 10 - 5) * 0.03) * (bottom - 20)"
         />
       </template>
       <template v-else>

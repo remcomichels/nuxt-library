@@ -9,7 +9,8 @@ const TYPES = ['number', 'boolean', 'choice', 'color', 'text', 'advanced']
 const UI_LIBRARIES = /^(reka-ui|radix-vue|shadcn-vue|@headlessui\/|@nuxt\/ui|vuetify)/
 
 const withoutComments = code => code.replace(/\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->|(^|\s)\/\/.*$/gm, '$1')
-const importsOf = code => [...code.matchAll(/(?:\bfrom|\bimport)\s*\(?\s*['"]([^'"]+)['"]/g)].map(match => match[1])
+// Not the text 'from' between quotes.
+const importsOf = code => [...code.matchAll(/(?<!['"`])(?:\bfrom|\bimport)\s*\(?\s*['"]([^'"]+)['"]/g)].map(match => match[1])
 const packageOf = specifier => specifier.split('/').slice(0, specifier.startsWith('@') ? 2 : 1).join('/')
 
 /** Can the playground show this value for this setting? */

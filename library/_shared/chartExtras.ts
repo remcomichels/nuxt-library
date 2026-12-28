@@ -10,22 +10,34 @@ export interface ChartBand { from?: string | number, to?: string | number, axis?
 export interface ChartNote { at: string, series?: string, text: string }
 export interface ChartArea { left: number, right: number, top: number, bottom: number }
 
-/** The straight line through the values with the smallest error: its height at the first and the last place. NaN values don't count. */
-export function trendOf(values: number[]): { from: number, to: number } | null {
+/**
+ * The straight line through the values with the smallest error: its height at the
+ * first and the last place. NaN values don't count. `beyond` makes it longer on both
+ * sides, in places: 0.5 for charts where every name has a column of its own.
+ */
+export function trendOf(values: number[], beyond = 0): { from: number, to: number } | null {
   const known = values.flatMap((value, i) => Number.isFinite(value) ? [{ i, value }] : [])
   if (known.length < 2) return null
   const middle = known.reduce((sum, { i }) => sum + i, 0) / known.length
   const mean = known.reduce((sum, { value }) => sum + value, 0) / known.length
   const slope = known.reduce((sum, { i, value }) => sum + (i - middle) * (value - mean), 0) / known.reduce((sum, { i }) => sum + (i - middle) ** 2, 0)
-  return { from: mean - slope * middle, to: mean + slope * (values.length - 1 - middle) }
+  return { from: mean - slope * (middle + beyond), to: mean + slope * (values.length - 1 - middle + beyond) }
 }
 
-/** A band as a rectangle in pixels, cut off at the edges of the plot. Null when nothing of it is in sight. */
-export function placeBand(band: ChartBand, area: ChartArea, toY: (value: number) => number, xOf: (name: string | number) => number | undefined): ChartArea | null {
-  const onX = band.axis === 'x'
+/** The place of a name. For names with a column of their own, `side` tells which edge of it. */
+export type ChartPlace = (name: string | number, side: 'from' | 'to') => number | undefined
+/**
+ * A band as a rectangle in pixels, cut off at the edges of the plot. Null when nothing
+ * of it is in sight. In a `horizontal` chart the names are on the left and the values below.
+ */
+export function placeBand(band: ChartBand, area: ChartArea, toY: (value: number) => number, xOf: ChartPlace, horizontal = false): ChartArea | null {
+  const named = band.axis === 'x'
+  const onX = named !== horizontal
   const [low, high] = onX ? [area.left, area.right] : [area.top, area.bottom]
-  const place = (value: string | number | undefined, edge: number) => value === undefined ? edge : onX ? xOf(value) : toY(Number(value))
-  const ends = [place(band.from, onX ? low : high), place(band.to, onX ? high : low)]
+  // Values go up, everything else goes to the right or down.
+  const up = !named && !horizontal
+  const place = (value: string | number | undefined, side: 'from' | 'to', edge: number) => value === undefined ? edge : named ? xOf(value, side) : toY(Number(value))
+  const ends = [place(band.from, 'from', up ? high : low), place(band.to, 'to', up ? low : high)]
   if (ends.some(end => end === undefined || !Number.isFinite(end))) return null
   const from = Math.max(low, Math.min(...ends as number[]))
   const to = Math.min(high, Math.max(...ends as number[]))
@@ -77,12 +89,12 @@ export function placeNote(point: ChartPoint, text: string, area: ChartArea): { x
   return { below, y: below ? Math.min(area.bottom - 8, point.y + 40) : point.y - 38, x: Math.max(area.left + half, Math.min(area.right - half, point.x)) }
 }
 
-/** The difference between two values: '+420 (+35%)'. */
+/** The difference between two values: '+420 (+35%)'. No percentage from zero, or from plus to minus. */
 export function changeText(from: number, to: number, format: (value: number) => string = formatNumber): string {
   if (!Number.isFinite(from) || !Number.isFinite(to)) return '–'
   const sign = (value: number) => value > 0 ? '+' : ''
   const difference = Number((to - from).toPrecision(12))
-  const percent = from === 0 ? '' : ` (${sign(difference / Math.abs(from))}${formatNumber(Math.round(difference / Math.abs(from) * 100))}%)`
+  const percent = from === 0 || from * to < 0 ? '' : ` (${sign(difference / Math.abs(from))}${formatNumber(Math.round(difference / Math.abs(from) * 100))}%)`
   return `${sign(difference)}${format(difference)}${percent}`
 }
 

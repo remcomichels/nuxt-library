@@ -25,6 +25,7 @@
     { "name": "labels", "type": "choice", "default": "auto", "options": ["auto", "list", "none"], "description": "Where the names are. Auto puts them beside the slices when there is room, and otherwise in a list with values below." },
     { "name": "center", "type": "text", "default": "", "description": "Text in the hole. Empty shows the total. For your own HTML, use the slot." },
     { "name": "caption", "type": "text", "default": "Total", "description": "Small text below the total, such as the unit." },
+    { "name": "loading", "type": "boolean", "default": false, "description": "Shows a moving placeholder. When it turns off, the chart comes in." },
     { "name": "duration", "type": "number", "default": 1.2, "min": 0, "max": 4, "step": 0.1, "description": "How long the entrance takes, in seconds. 0 skips it." },
     { "name": "start", "type": "number", "default": 85, "min": 0, "max": 100, "step": 5, "description": "Plays when the top of the chart is this far down the screen, in % of the screen height." },
     { "name": "format", "type": "advanced", "description": "A function that turns a value into text, such as value => `€${value}`." }

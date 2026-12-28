@@ -5,12 +5,13 @@
   "howItWorks": "Give it a list of objects and the keys for the two axes. The dots land from left to right when the chart comes into view. When the data changes, they travel to their new place. Point near a dot, touch it or use the arrow keys to see its values. Screen readers get the same numbers as a table.",
   "useWhen": "Use it to show how two numbers belong together, and which ones stand out. It stays smooth with 1,000 dots. For something that changes over time, a line chart is clearer.",
   "dependencies": {},
-  "shared": ["chart", "chartColors", "ChartFrame", "ChartLoading", "ChartAxes", "useSmooth", "useRaf", "useReducedMotion", "whenReached", "ChartTooltip", "useGlide"],
+  "shared": ["chart", "chartColors", "ChartFrame", "ChartLoading", "ChartAxes", "useSmooth", "useRaf", "useReducedMotion", "whenReached", "ChartTooltip", "useGlide", "chartExtras", "ChartBehind", "ChartFront"],
   "slot": "",
   "usage": { "script": "const data = [\n  { name: 'Alba', price: 12, score: 81 },\n  { name: 'Corvo', price: 19, score: 88 },\n  { name: 'Lume', price: 27, score: 86 },\n  { name: 'Selva', price: 34, score: 93 },\n]" },
   "variants": [
     { "name": "Clean", "title": "Clear water", "settings": { "grid": false, "legend": false } },
-    { "name": "Low", "title": "Skimming the surface", "settings": { "height": 240, "legend": false } }
+    { "name": "Low", "title": "Skimming the surface", "settings": { "height": 240, "legend": false } },
+    { "name": "Dotted paper", "title": "Lakes on dotted paper", "settings": { "background": "dots", "grid": false } }
   ],
   "settings": [
     { "name": "data", "type": "advanced", "bind": "data", "description": "One object per dot. A dot needs a number for both axes: without one of them it is left out." },
@@ -29,7 +30,12 @@
     { "name": "labels", "type": "advanced", "description": "The names of the dots that get a label, the most important first. A label without room is left out." },
     { "name": "trend", "type": "boolean", "default": false, "description": "Draws the straight line that fits all dots best." },
     { "name": "height", "type": "number", "default": 380, "min": 160, "max": 640, "step": 10, "description": "The height in pixels. The width follows the page." },
+    { "name": "notes", "type": "advanced", "default": [], "description": "Texts at a point, such as { at: 'Lake Orr', text: 'The deepest' }. at is the name of the dot." },
+    { "name": "bands", "type": "advanced", "default": [], "description": "Marks a range, such as { from: 10, to: 20, label: 'Normal' } on the vertical axis, or with axis: 'x' on the horizontal one. Add pattern: true for stripes, or a color." },
+    { "name": "background", "type": "choice", "default": "none", "options": ["none", "dots", "squares", "lines", "hatch"], "description": "A quiet pattern behind the chart that fades out at the corners." },
     { "name": "grid", "type": "boolean", "default": true, "description": "Shows thin lines behind the chart." },
+    { "name": "gridLines", "type": "choice", "default": "solid", "options": ["solid", "dashed", "faded"], "description": "How those lines look. faded disappears towards the sides." },
+    { "name": "loading", "type": "boolean", "default": false, "description": "Shows a moving placeholder. When it turns off, the dots land." },
     { "name": "legend", "type": "boolean", "default": true, "description": "Shows the names above the chart. One group never gets a legend." },
     { "name": "duration", "type": "number", "default": 1.4, "min": 0, "max": 4, "step": 0.1, "description": "How long the entrance takes, in seconds. 0 skips it." },
     { "name": "start", "type": "number", "default": 85, "min": 0, "max": 100, "step": 5, "description": "Plays when the top of the chart is this far down the screen, in % of the screen height." },
@@ -49,6 +55,7 @@
     { "name": "--remco-chart-muted", "default": "66% of the text colour", "description": "Colour of the labels along the axes." },
     { "name": "--remco-chart-grid", "default": "14% of the text colour", "description": "Colour of the grid lines." },
     { "name": "--remco-chart-axis", "default": "32% of the text colour", "description": "Colour of the base line and the line at the pointer." },
+    { "name": "--remco-chart-pattern", "default": "30% of the text colour", "description": "Colour of the background pattern." },
     { "name": "--remco-chart-tooltip-background", "default": "#1f1f1f", "description": "Background of the tooltip." },
     { "name": "--remco-chart-tooltip-color", "default": "#f5f5f5", "description": "Text colour of the tooltip." }
   ]

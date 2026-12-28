@@ -25,10 +25,12 @@ const props = withDefaults(defineProps<{
   center?: string
   /** Small text below it. */
   caption?: string
+  /** Shows a placeholder instead of the chart. When it turns off, the entrance plays. */
+  loading?: boolean
   duration?: number
   start?: number
   format?: (value: number) => string
-}>(), { height: 320, hole: 66, max: 6, other: 'Other', radius: 5, labels: 'auto', center: '', caption: 'Total', duration: 1.2, start: 85, format: undefined })
+}>(), { height: 320, hole: 66, max: 6, other: 'Other', radius: 5, labels: 'auto', center: '', caption: 'Total', loading: false, duration: 1.2, start: 85, format: undefined })
 
 defineSlots<{ default?: (props: { total: number, active: { label: string, value: number, share: number } | null }) => unknown }>()
 
@@ -210,7 +212,7 @@ const table = computed(() => ({
     <div class="pie">
       <ChartFrame
         v-model:width="width" v-model:progress="progress" v-model:active="active"
-        :label :height :table :tip :locate :count="slices.length" :duration :start
+        :label :height :table :tip :locate :count="slices.length" :duration :start :loading placeholder="circle"
       >
         <g :transform="`translate(${middle.x} ${middle.y})`">
           <path v-if="slices.length === 0" class="empty" :d="slicePath(inner, outer, 0, 1, 0, 0)" />

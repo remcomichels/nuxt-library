@@ -2,7 +2,7 @@
 import { computed, useId } from 'vue'
 import { labelWidth } from './chart'
 import { placeBand } from './chartExtras'
-import type { ChartBackground, ChartBand } from './chartExtras'
+import type { ChartBackground, ChartBand, ChartPlace } from './chartExtras'
 
 // What a chart can have behind its marks: a pattern over the whole plot, and
 // bands that mark a range. Goes inside a chart's <svg>, before ChartAxes.
@@ -14,21 +14,23 @@ const props = withDefaults(defineProps<{
   bottom: number
   background?: ChartBackground
   bands?: ChartBand[]
-  /** The place of a value on the y axis. */
+  /** Names on the left and values below. */
+  horizontal?: boolean
+  /** The place of a value along its axis. */
   toY: (value: number) => number
-  /** The place of a name on the x axis. */
-  xOf: (name: string | number) => number | undefined
+  /** The place of a name along its axis. */
+  xOf: ChartPlace
 }>(), { background: 'none', bands: () => [] })
 
 const id = useId()
 const wide = computed(() => Math.max(0, props.right - props.left))
 const tall = computed(() => Math.max(0, props.bottom - props.top))
 const placed = computed(() => props.bands.flatMap((band, i) => {
-  const place = placeBand(band, props, props.toY, props.xOf)
+  const place = placeBand(band, props, props.toY, props.xOf, props.horizontal)
   if (!place) return []
   const [width, height] = [place.right - place.left, place.bottom - place.top]
   const fits = band.label && labelWidth([band.label]) + 16 <= width && height >= 20
-  return [{ i, x: place.left, y: place.top, width, height, onX: band.axis === 'x', color: band.color ?? 'currentcolor', pattern: band.pattern, label: fits ? band.label : '' }]
+  return [{ i, x: place.left, y: place.top, width, height, onX: (band.axis === 'x') !== props.horizontal, color: band.color ?? 'currentcolor', pattern: band.pattern, label: fits ? band.label : '' }]
 }))
 </script>
 

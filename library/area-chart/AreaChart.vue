@@ -70,6 +70,8 @@ const range = ref<[number, number] | null>(null)
 const zoom = ref<[number, number]>([0, Math.max(0, props.data.length - 1)])
 const zooming = ref(false)
 watch(() => props.data.length, (count) => { zoom.value = [0, Math.max(0, count - 1)] })
+// Other points in sight: what someone compared is gone. At once, before anything is drawn with it.
+watch([zoom, () => props.data.length], () => { range.value = null }, { flush: 'sync' })
 const rows = computed(() => props.brush && !props.loading ? props.data.slice(zoom.value[0], zoom.value[1] + 1) : props.data)
 
 const names = computed(() => rows.value.map(row => String(row[props.x] ?? '')))

@@ -23,12 +23,14 @@ const props = withDefaults(defineProps<{
   thickness?: number
   height?: number
   legend?: boolean
+  /** Shows a placeholder instead of the chart. When it turns off, the entrance plays. */
+  loading?: boolean
   duration?: number
   start?: number
   format?: (value: number) => string
 }>(), {
   min: 0, max: 100, caption: '', target: undefined, targetLabel: 'Target', zones: () => [], variant: 'ticks', sweep: 240, thickness: 20,
-  height: 300, legend: true, duration: 1.6, start: 85, format: undefined,
+  height: 300, legend: true, loading: false, duration: 1.6, start: 85, format: undefined,
 })
 
 /** How far the ticks around the value stick out. */
@@ -287,7 +289,7 @@ const table = computed(() => {
 <template>
   <ChartFrame
     v-model:width="width" v-model:progress="progress" v-model:active="active" v-model:focused="focused"
-    class="remco-gauge-chart" :class="tipSide" :label="spokenLabel" :height :table :tip :locate :count :duration :start
+    class="remco-gauge-chart" :class="tipSide" :label="spokenLabel" :height :table :tip :locate :count :duration :start :loading placeholder="circle"
     :legend="legend ? areas.map(zone => ({ label: zone.label, color: zone.color })) : []"
   >
     <g v-for="(part, i) in segments" :key="`part-${i}`" class="part" :class="{ 'is-dimmed': isDimmed(part.index) }" :fill="part.color">

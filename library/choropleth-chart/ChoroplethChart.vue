@@ -16,10 +16,12 @@ const props = withDefaults(defineProps<{
   noData?: string
   height?: number
   legend?: boolean
+  /** Shows a placeholder instead of the chart. When it turns off, the entrance plays. */
+  loading?: boolean
   duration?: number
   start?: number
   format?: (value: number) => string
-}>(), { region: 'world', steps: 5, split: 'even', gap: 1, noData: 'No data', height: 560, legend: true, duration: 1.8, start: 85, format: undefined })
+}>(), { region: 'world', steps: 5, split: 'even', gap: 1, noData: 'No data', height: 560, legend: true, loading: false, duration: 1.8, start: 85, format: undefined })
 
 const LEGEND = 48
 const width = ref(640)
@@ -165,7 +167,7 @@ const table = computed(() => {
   <ChartFrame
     v-model:width="width" v-model:active="active" class="remco-choropleth-chart"
     :style="{ ...colors, '--map-ratio': ratio, '--map-max': `${height - below}px`, '--map-below': `${below}px` }"
-    :label :height="mapHeight + below" :table :tip :locate :count="known.length" :duration :start @update:progress="onProgress"
+    :label :height="mapHeight + below" :table :tip :locate :count="known.length" :duration :start :loading placeholder="dots" @update:progress="onProgress"
   >
     <g :key="region" class="map" :class="[`is-${phase}`, { 'is-new': moved }]" :style="{ '--wave': `${duration}s` }">
       <path

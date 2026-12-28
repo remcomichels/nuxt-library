@@ -24,10 +24,12 @@ const props = withDefaults(defineProps<{
   dots?: boolean
   grid?: boolean
   legend?: boolean
+  /** Shows a placeholder instead of the chart. When it turns off, the entrance plays. */
+  loading?: boolean
   duration?: number
   start?: number
   format?: (value: number) => string
-}>(), { height: 380, shape: 'polygon', max: 0, rings: 4, fill: 12, dots: true, grid: true, legend: true, duration: 1.2, start: 85, format: undefined })
+}>(), { height: 380, shape: 'polygon', max: 0, rings: 4, fill: 12, dots: true, grid: true, legend: true, loading: false, duration: 1.2, start: 85, format: undefined })
 
 const width = ref(640)
 const progress = ref(1)
@@ -122,7 +124,7 @@ const table = computed(() => ({
 <template>
   <ChartFrame
     v-model:width="width" v-model:progress="progress" v-model:active="active" v-model:focused="focused"
-    class="remco-radar-chart" :label :height :table :tip :locate :count :duration :start
+    class="remco-radar-chart" :label :height :table :tip :locate :count :duration :start :loading placeholder="circle"
     :legend="legend && lines.length > 1 ? lines.map(line => ({ label: line.label, color: line.color, shape: 'line' })) : []"
   >
     <g v-if="grid" class="rings">

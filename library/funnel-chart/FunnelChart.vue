@@ -17,10 +17,12 @@ const props = withDefaults(defineProps<{
   flow?: number
   gap?: number
   grid?: boolean
+  /** Shows a placeholder instead of the chart. When it turns off, the entrance plays. */
+  loading?: boolean
   duration?: number
   start?: number
   format?: (value: number) => string
-}>(), { height: 320, direction: 'horizontal', shape: 'centered', flow: 70, gap: 2, grid: true, duration: 1.8, start: 85, format: undefined })
+}>(), { height: 320, direction: 'horizontal', shape: 'centered', flow: 70, gap: 2, grid: true, loading: false, duration: 1.8, start: 85, format: undefined })
 
 const HUE = 'var(--remco-chart-1, #338ced)'
 const NAME = 13
@@ -216,7 +218,7 @@ const table = computed(() => ({
 <template>
   <ChartFrame
     v-model:width="width" v-model:progress="progress" v-model:active="active"
-    class="remco-funnel-chart" :label :height :table :tip :locate :count="data.length" :duration :start
+    class="remco-funnel-chart" :label :height :table :tip :locate :count="data.length" :duration :start :loading placeholder="bars"
   >
     <path v-if="dividers" class="grid" :d="dividers" />
     <path

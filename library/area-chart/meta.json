@@ -13,9 +13,9 @@
     { "name": "Share of the whole", "title": "Who powers Skerrow, in %", "settings": { "stack": "percent", "fill": "solid" } },
     { "name": "Steps", "title": "Skerrow step by step, in MW", "settings": { "curve": "step", "fill": "flat" } },
     { "name": "Without lines", "title": "Skerrow in full colour, in MW", "settings": { "line": false, "fill": "solid", "grid": false } },
-    { "name": "Stripes", "title": "A pinstriped day of power", "settings": { "fill": "pattern"} },
-    { "name": "Little squares", "title": "Power, printed on paper", "settings": { "fill": "dither", "background": "squares", "grid": false} },
-    { "name": "Expectation", "title": "Power until late tonight", "settings": { "forecast": 12} }
+    { "name": "Stripes", "title": "A pinstriped day of power", "settings": { "fill": "pattern" } },
+    { "name": "Little squares", "title": "Power, printed on paper", "settings": { "fill": "dither", "background": "squares", "grid": false } },
+    { "name": "Expectation", "title": "Power until late tonight", "settings": { "forecast": 12 } }
   ],
   "settings": [
     { "name": "data", "type": "advanced", "bind": "data", "description": "One object per point. Use null for a missing value: the area then has a gap. In a stack it counts as nothing." },

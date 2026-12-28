@@ -5,14 +5,16 @@
   "howItWorks": "Give it a list of objects, the key for the labels below and the key of the value. Above the base the line has one colour, below it another, with a soft fill in between. The highest and lowest point get a sign, a number and a word, so the chart also works without colour. The line draws itself when the chart comes into view, and the fill rises from the base behind it. When the data changes, everything glides to its new place. Point at the chart, touch it or use the arrow keys to see the values.",
   "useWhen": "Use it for one value over time that can be good or bad: profit and loss, or above and below a target. To compare several lines, use the line chart.",
   "dependencies": {},
-  "shared": ["chart", "ChartFrame", "ChartLoading", "ChartAxes", "useSmooth", "useRaf", "useReducedMotion", "whenReached", "ChartTooltip", "useGlide", "ChartHover"],
+  "shared": ["chart", "ChartFrame", "ChartLoading", "ChartAxes", "useSmooth", "useRaf", "useReducedMotion", "whenReached", "ChartTooltip", "useGlide", "ChartHover", "chartExtras", "ChartBehind", "ChartFront", "ChartBrush"],
   "slot": "",
   "usage": { "script": "const data = [\n  { month: 'Jan', result: -1200 },\n  { month: 'Feb', result: 450 },\n  { month: 'Mar', result: 1640 },\n]" },
   "variants": [
     { "name": "Only the line", "title": "Løyra, just the waterline", "settings": { "area": false } },
     { "name": "Straight", "title": "Løyra, sharp turns ahead", "settings": { "curve": "straight" } },
     { "name": "Steps", "title": "Løyra, down the ladder", "settings": { "curve": "step" } },
-    { "name": "Clean", "title": "Løyra on a calm sea", "settings": { "peaks": false, "grid": false } }
+    { "name": "Clean", "title": "Løyra on a calm sea", "settings": { "peaks": false, "grid": false } },
+    { "name": "With numbers", "title": "Løyra, every month counted", "settings": { "values": true, "gridLines": "faded" } },
+    { "name": "Expectation", "title": "Løyra, the months ahead", "settings": { "forecast": 4, "background": "squares", "grid": false } }
   ],
   "settings": [
     { "name": "data", "type": "advanced", "bind": "data", "description": "One object per point. Use null for a missing value: the line then has a gap." },
@@ -26,7 +28,18 @@
     { "name": "area", "type": "boolean", "default": true, "description": "Shows a soft fill between the line and the base." },
     { "name": "height", "type": "number", "default": 320, "min": 160, "max": 640, "step": 10, "description": "The height in pixels. The width follows the page." },
     { "name": "curve", "type": "choice", "default": "natural", "options": ["natural", "smooth", "straight", "step"], "description": "How the points are connected. Natural is the roundest, but can go a little past your values. Smooth never does." },
+    { "name": "values", "type": "boolean", "default": false, "description": "Shows the numbers at the points. Numbers that don't fit are left out, peaks and dips go first. They take the place of the words at the peaks." },
+    { "name": "forecast", "type": "number", "default": 0, "min": 0, "max": 24, "step": 1, "description": "How many of the last points are an expectation. They get a dashed line." },
+    { "name": "forecastLabel", "type": "text", "default": "Forecast", "description": "The word beside the name of such a point." },
+    { "name": "trend", "type": "boolean", "default": false, "description": "Shows a straight dashed line: where it is going." },
+    { "name": "notes", "type": "advanced", "default": [], "description": "Texts at a point, such as { at: 'Aug', text: 'New shop' }. at is the name of the point." },
+    { "name": "bands", "type": "advanced", "default": [], "description": "Marks a range, such as { from: 1000, to: 2000, label: 'Normal' }. With axis: 'x' from and to are names of points. Add pattern: true for stripes, or a color." },
+    { "name": "background", "type": "choice", "default": "none", "options": ["none", "dots", "squares", "lines", "hatch"], "description": "A quiet pattern behind the chart that fades out at the corners." },
     { "name": "grid", "type": "boolean", "default": true, "description": "Shows thin lines behind the chart." },
+    { "name": "gridLines", "type": "choice", "default": "solid", "options": ["solid", "dashed", "faded"], "description": "How those lines look. faded disappears towards the sides." },
+    { "name": "select", "type": "boolean", "default": false, "description": "Lets visitors drag over the chart to see the change between two points. With the keyboard: Shift and the arrow keys." },
+    { "name": "brush", "type": "boolean", "default": false, "description": "Shows a small strip below the chart to zoom in with. Double-click it to see everything again." },
+    { "name": "loading", "type": "boolean", "default": false, "description": "Shows a moving placeholder. When it turns off, the line draws itself." },
     { "name": "duration", "type": "number", "default": 1.6, "min": 0, "max": 4, "step": 0.1, "description": "How long the entrance takes, in seconds. 0 skips it." },
     { "name": "start", "type": "number", "default": 85, "min": 0, "max": 100, "step": 5, "description": "Plays when the top of the chart is this far down the screen, in % of the screen height." },
     { "name": "format", "type": "advanced", "description": "A function that turns a value into text, such as value => `€${value}`." }
@@ -41,6 +54,7 @@
     { "name": "--remco-chart-muted", "default": "66% of the text colour", "description": "Colour of the labels along the axes." },
     { "name": "--remco-chart-grid", "default": "14% of the text colour", "description": "Colour of the grid lines." },
     { "name": "--remco-chart-axis", "default": "32% of the text colour", "description": "Colour of the base line and the line at the pointer." },
+    { "name": "--remco-chart-pattern", "default": "30% of the text colour", "description": "Colour of the background pattern." },
     { "name": "--remco-chart-tooltip-background", "default": "#1f1f1f", "description": "Background of the tooltip." },
     { "name": "--remco-chart-tooltip-color", "default": "#f5f5f5", "description": "Text colour of the tooltip." }
   ]

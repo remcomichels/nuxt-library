@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, TransitionGroup, useId, useTemplateRef, watch } from 'vue'
 import ChartAxes from '../_shared/ChartAxes.vue'
+import ChartBehind from '../_shared/ChartBehind.vue'
 import ChartFrame from '../_shared/ChartFrame.vue'
 import ChartHover from '../_shared/ChartHover.vue'
 import { enter, formatCompact, formatNumber, labelWidth, nearest, niceScale } from '../_shared/chart'
+import type { ChartGridLines } from '../_shared/chart'
 import { chartColor } from '../_shared/chartColors'
+import type { ChartBackground } from '../_shared/chartExtras'
 import { useRaf } from '../_shared/useRaf'
 import { useReducedMotion } from '../_shared/useReducedMotion'
 import { useSmooth } from '../_shared/useSmooth'
@@ -33,12 +36,16 @@ const props = withDefaults(defineProps<{
   pauseLabel?: string
   height?: number
   curve?: 'smooth' | 'straight' | 'step'
+  background?: ChartBackground
   grid?: boolean
+  gridLines?: ChartGridLines
+  /** Shows a placeholder until the first number is there. */
+  loading?: boolean
   duration?: number
   start?: number
   format?: (value: number) => string
 }>(), {
-  value: undefined, data: () => [], name: '', seconds: 60, interval: 1, smoothing: 1, range: undefined, pauseLabel: 'Pause',
+  value: undefined, data: () => [], name: '', seconds: 60, interval: 1, smoothing: 1, range: undefined, pauseLabel: 'Pause', background: 'none', gridLines: 'solid', loading: false,
   height: 320, curve: 'smooth', grid: true, duration: 1.2, start: 85, format: undefined,
 })
 
@@ -377,7 +384,7 @@ watch(() => props.value, (value) => {
 })
 watch(() => props.interval, replace)
 // What Vue changed around the line, also while it stands still.
-watch([box, progress, ticks, () => props.curve], () => { void nextTick(draw) })
+watch([box, progress, ticks, () => props.curve, () => props.loading], () => { void nextTick(draw) })
 watch([() => props.height, () => props.range, () => props.seconds], () => {
   if (stopLoop) return
   snapScale()
@@ -418,18 +425,32 @@ onBeforeUnmount(() => {
     </div>
     <ChartFrame
       v-model:width="width" v-model:progress="progress" v-model:active="active"
-      :label :height :table :tip :locate :xs="marks.map(mark => toX(mark.t))" :count="marks.length" :duration :start
+      :label :height :table :tip :locate :xs="marks.map(mark => toX(mark.t))" :count="marks.length" :duration :start :loading
     >
       <defs>
         <linearGradient :id="`${id}-fade`" gradientUnits="userSpaceOnUse" :x1="box.left" :x2="box.left + (box.right - box.left) * 0.14">
           <stop offset="0" stop-color="#fff" stop-opacity="0" />
           <stop offset="1" stop-color="#fff" />
         </linearGradient>
+        <template v-if="gridLines === 'faded'">
+          <linearGradient :id="`${id}-sides`" gradientUnits="userSpaceOnUse" :x1="box.left" :x2="box.right">
+            <stop offset="0" stop-color="#fff" stop-opacity="0" />
+            <stop offset="0.18" stop-color="#fff" />
+            <stop offset="0.82" stop-color="#fff" />
+            <stop offset="1" stop-color="#fff" stop-opacity="0" />
+          </linearGradient>
+          <!-- The numbers on the left stay as they are. -->
+          <mask :id="`${id}-lines`" maskUnits="userSpaceOnUse" x="0" y="0" :width="width" :height>
+            <rect x="0" y="0" :width="box.left - 2" :height fill="#fff" />
+            <rect :x="box.left" y="0" :width="Math.max(0, box.right - box.left)" :height :fill="`url(#${id}-sides)`" />
+          </mask>
+        </template>
         <mask :id="`${id}-shown`" maskUnits="userSpaceOnUse" x="0" y="0" :width="width" :height>
           <rect ref="reveal" x="0" y="0" :width="first.shown" :height :fill="`url(#${id}-fade)`" />
         </mask>
       </defs>
-      <TransitionGroup ref="ticksGroup" tag="g" name="tick" aria-hidden="true">
+      <ChartBehind v-bind="box" :background :to-y="toY" :x-of="() => undefined" />
+      <TransitionGroup ref="ticksGroup" tag="g" :class="`is-${gridLines}`" :mask="gridLines === 'faded' ? `url(#${id}-lines)` : undefined" name="tick" aria-hidden="true">
         <g v-for="tickMark in ticks" :key="tickMark.value" class="tick" :data-value="tickMark.value" :transform="place(tickMark.value).move">
           <g>
             <line v-if="grid" class="grid" :class="{ 'is-zero': tickMark.value === 0 }" :x1="box.left" :x2="box.right" y1="0" y2="0" />
@@ -594,5 +615,9 @@ onBeforeUnmount(() => {
   .pause {
     transition: none;
   }
+}
+
+.is-dashed .grid {
+  stroke-dasharray: 3 5;
 }
 </style>
