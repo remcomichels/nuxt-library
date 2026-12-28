@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { componentNav } from '../apps/docs/app/utils/componentNav.ts'
-import { usageSnippet } from '../apps/docs/app/utils/usageSnippet.ts'
+import { tagSnippet, usageSnippet } from '../apps/docs/app/utils/usageSnippet.ts'
 
 const meta = {
   slot: 'Selected work',
@@ -28,6 +28,10 @@ test('numbers and booleans are bound, names are kebab-case', () => {
 test('text is escaped and an emptied text is left out', () => {
   assert.match(usageSnippet('marquee', meta, { label: 'say "hi" & go' }), / label="say &quot;hi&quot; &amp; go">/)
   assert.doesNotMatch(usageSnippet('marquee', meta, { label: '' }), /label/)
+})
+test('the short code of a variant is only the tag', () => {
+  const chart = { slot: '', settings: [{ name: 'data', type: 'advanced', bind: 'data' }, { name: 'brush', type: 'boolean', default: false }], usage: { script: 'const data = []' } }
+  assert.equal(tagSnippet('line-chart', chart, { brush: true }), '<RemcoLineChart :data="data" brush />')
 })
 test('without slot text the tag closes itself', () => {
   assert.equal(usageSnippet('thinking-orb', { ...meta, slot: '' }, {}), '<RemcoThinkingOrb />')

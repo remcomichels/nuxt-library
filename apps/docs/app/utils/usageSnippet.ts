@@ -15,8 +15,8 @@ export function usageSnippet(name: string, meta: Pick<LibraryMeta, 'settings' | 
   return `<script setup lang="ts">\n${script}\n</script>\n\n<template>\n${indent(template)}\n</template>`
 }
 
-/** Settings that differ from their default, or that the item can't do without. */
-function tagSnippet(name: string, meta: Pick<LibraryMeta, 'settings' | 'slot'>, values: LibraryValues): string {
+/** Only the tag, with the settings that differ from their default, or that the item can't do without. */
+export function tagSnippet(name: string, meta: Pick<LibraryMeta, 'settings' | 'slot'>, values: LibraryValues): string {
   const attributes: string[] = []
   for (const setting of meta.settings) {
     if (setting.bind) {

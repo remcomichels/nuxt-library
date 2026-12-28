@@ -46,3 +46,37 @@
     font-weight: 500;
   }
 }
+
+// Charts: below each other, without a card around them.
+.docs-variants.is-wide {
+  grid-template-columns: minmax(0, 1fr);
+  gap: max(72px, @vw72);
+}
+
+.docs-variant.is-wide {
+  border-radius: 0;
+  background: none;
+
+  .docs-variant-bar {
+    padding: 0 0 max(12px, @vw12);
+    border-top: 0;
+    border-bottom: 1px solid var(--docs-border);
+
+    h3 {
+      font-size: max(17px, @vw17);
+    }
+  }
+
+  .docs-variant-stage {
+    // Room for the chart before it loads, so the page hardly moves.
+    min-height: 420px;
+    max-height: none;
+    padding: max(28px, @vw28) 0 max(12px, @vw12);
+    // Tooltips may stick out.
+    overflow: visible;
+  }
+
+  .docs-code-block {
+    margin-bottom: 0;
+  }
+}

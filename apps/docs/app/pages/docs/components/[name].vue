@@ -8,6 +8,8 @@ const item = LIBRARY.find(({ name }) => name === route.params.name)
 if (!item) throw createError({ status: 404, statusText: 'This component does not exist', fatal: true })
 
 const { name, meta } = item
+// Charts need room: their variants get the full width.
+const wideVariants = meta.category === 'Charts'
 const dependencies = Object.keys(meta.dependencies)
 
 useSeoMeta({ title: `${meta.title} | remco/ui`, description: meta.description })
@@ -76,9 +78,12 @@ const variableCode = `:root {\n${meta.cssVariables.map(variable => `  ${variable
         <!-- Outside .docs-content, so the docs' text styles don't reach the demo. -->
         <div class="docs-demo"><component :is="item.demo" /></div>
         <template v-if="meta.variants?.length">
-          <div class="docs-content"><h2>Variants</h2></div>
-          <ul class="docs-variants">
-            <NuxtDocsVariant v-for="variant in meta.variants" :key="variant.name" :item="item" :variant="variant" @adjust="adjust(variant.settings)" />
+          <div class="docs-content">
+            <h2>Variants</h2>
+            <p v-if="wideVariants && meta.usage">The code shows only the tag. The data that goes with it is under Install &amp; Usage.</p>
+          </div>
+          <ul class="docs-variants" :class="{ 'is-wide': wideVariants }">
+            <NuxtDocsVariant v-for="variant in meta.variants" :key="variant.name" :item="item" :variant="variant" :wide="wideVariants" @adjust="adjust(variant.settings)" />
           </ul>
         </template>
         <div class="docs-content">
