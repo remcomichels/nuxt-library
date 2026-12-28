@@ -7,6 +7,11 @@
   "dependencies": {},
   "shared": ["useReducedMotion"],
   "slot": "<img src=\"/photo.jpg\" alt=\"A photo\">",
+  "variants": [
+    { "name": "Out of focus", "title": "A lens finding its focus", "settings": { "blur": 60, "scale": 1, "duration": 2 } },
+    { "name": "Zoom only", "title": "One step back", "settings": { "blur": 0, "scale": 1.5, "duration": 1.6 } },
+    { "name": "Quick and soft", "title": "A blink", "settings": { "blur": 8, "scale": 1.02, "duration": 0.5 } }
+  ],
   "settings": [
     { "name": "duration", "type": "number", "default": 1.2, "min": 0.2, "max": 4, "step": 0.1, "description": "How long the image takes to become sharp, in seconds." },
     { "name": "blur", "type": "number", "default": 20, "min": 0, "max": 60, "step": 1, "description": "How blurred the image is at the start, in pixels." },

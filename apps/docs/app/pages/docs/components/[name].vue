@@ -9,7 +9,7 @@ if (!item) throw createError({ status: 404, statusText: 'This component does not
 
 const { name, meta } = item
 // Their variants get the full width with the code below, the others are cards.
-const wideVariants = ['Charts', 'Backgrounds'].includes(meta.category)
+const wideVariants = ['Charts', 'Backgrounds', 'Image'].includes(meta.category)
 const dependencies = Object.keys(meta.dependencies)
 
 useSeoMeta({ title: `${meta.title} | remco/ui`, description: meta.description })

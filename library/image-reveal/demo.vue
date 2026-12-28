@@ -1,9 +1,14 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { whenReached } from '../_shared/whenReached'
 import ImageReveal from './ImageReveal.vue'
 
 // Absent on the Preview tab, the live values on the Playground tab.
-defineProps<{ settings?: Record<string, unknown> }>()
+const props = defineProps<{
+  settings?: Record<string, unknown>
+  /** The heading of a variant. */
+  title?: string
+}>()
 
 // Three drawn landscapes, so the demo needs no image files.
 const scenes = [
@@ -30,10 +35,19 @@ function draw({ sky, sun, x, y, hills }: typeof scenes[number]): string {
 const images = scenes.map(scene => ({ name: scene.name, alt: scene.alt, src: draw(scene) }))
 const index = ref(0)
 const image = computed(() => images[index.value]!)
+
+// A variant shows the next image by itself once it is in view.
+const root = ref<HTMLElement>()
+let stopWaiting: (() => void) | undefined
+onMounted(() => {
+  if (props.title && root.value) stopWaiting = whenReached(root.value, 60, () => { index.value = 1 })
+})
+onBeforeUnmount(() => stopWaiting?.())
 </script>
 
 <template>
-  <div class="demo">
+  <div ref="root" class="demo">
+    <p v-if="title" class="heading">{{ title }}</p>
     <ImageReveal v-bind="settings" class="demo__frame">
       <img :src="image.src" :alt="image.alt" width="1200" height="800">
     </ImageReveal>
@@ -47,6 +61,12 @@ const image = computed(() => images[index.value]!)
 </template>
 
 <style scoped>
+.heading {
+  margin: 0 0 16px;
+  font-size: 18px;
+  line-height: 1.3;
+}
+
 .demo__frame {
   border-radius: 12px;
 }

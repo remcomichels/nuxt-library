@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { whenReached } from '../_shared/whenReached'
 import PixelMorph from './PixelMorph.vue'
 
 // Absent on the Preview tab, the live values on the Playground tab.
@@ -84,10 +85,18 @@ const images = [
 
 const active = ref(0)
 watch(() => props.settings?.active, (value) => { if (typeof value === 'number') active.value = value }, { immediate: true })
+
+// A variant shows its change by itself once it is in view.
+const root = ref<HTMLElement>()
+let stopWaiting: (() => void) | undefined
+onMounted(() => {
+  if (props.title && root.value) stopWaiting = whenReached(root.value, 60, () => { active.value = 1 })
+})
+onBeforeUnmount(() => stopWaiting?.())
 </script>
 
 <template>
-  <div class="demo">
+  <div ref="root" class="demo">
     <p v-if="title" class="heading">{{ title }}</p>
     <PixelMorph v-bind="settings" class="demo__frame" :active="active">
       <img v-for="image in images" :key="image.name" :src="image.src" :alt="image.alt" :width="image.width" :height="image.height">

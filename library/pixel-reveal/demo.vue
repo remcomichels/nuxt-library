@@ -115,7 +115,7 @@ function replay(): void {
 
 <template>
   <div class="demo">
-    <figure v-for="(picture, index) in pictures" :key="picture.title">
+    <figure v-for="(picture, index) in title ? pictures.slice(0, 1) : pictures" :key="picture.title">
       <PixelReveal
         ref="reveals"
         class="demo__image"
@@ -129,7 +129,7 @@ function replay(): void {
       />
       <figcaption>{{ index === 0 && title ? title : picture.title }}</figcaption>
     </figure>
-    <div class="demo__bar">
+    <div v-if="!title" class="demo__bar">
       <button type="button" @click="replay">
         Play again
       </button>

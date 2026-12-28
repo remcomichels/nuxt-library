@@ -74,6 +74,10 @@
     padding: max(28px, @vw28) 0 max(12px, @vw12);
     // Tooltips may stick out.
     overflow: visible;
+
+    @media (max-width: 700px) {
+      min-height: 280px;
+    }
   }
 
   .docs-code-block {
