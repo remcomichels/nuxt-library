@@ -1,13 +1,21 @@
 <script setup lang="ts">
-import { nextTick, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref, useSlots } from 'vue'
 
 const props = withDefaults(defineProps<{
-  /** Seconds the cover stays still first. */
+  /** How the cover leaves. */
+  variant?: 'slide' | 'curve' | 'columns' | 'curtain' | 'zoom'
+  /** Seconds before the cover leaves. The number and the words use this time. */
   delay?: number
-  /** Seconds the slide takes. */
+  /** Seconds it takes to leave. */
   duration?: number
-  /** The side it leaves through. */
+  /** The side it leaves through. curtain and zoom don't use it. */
   direction?: 'up' | 'down' | 'left' | 'right'
+  /** Number of strips of `columns`. */
+  columns?: number
+  /** A big number that runs from 0 to 100 first. */
+  count?: boolean
+  /** Words that flash by before the logo, with commas in between. */
+  words?: string
   /** Any CSS easing. The default is the same curve as GSAP's power3.inOut. */
   ease?: string
   /** Play on every page load, or only on the first one of a browser session. */
@@ -15,9 +23,13 @@ const props = withDefaults(defineProps<{
   /** Cover the nearest positioned parent instead of the whole screen. */
   contained?: boolean
 }>(), {
+  variant: 'slide',
   delay: 0.3,
   duration: 1,
   direction: 'up',
+  columns: 5,
+  count: false,
+  words: '',
   ease: 'cubic-bezier(0.76, 0, 0.24, 1)',
   once: 'load',
   contained: false,
@@ -39,7 +51,42 @@ const STORAGE_KEY = 'remco-intro'
 // while the website's own JavaScript is still loading.
 const HIDE_IF_SEEN = `try{if(sessionStorage.getItem('${STORAGE_KEY}'))document.currentScript.parentElement.dataset.seen=''}catch{}`
 
-const panel = ref<HTMLElement>()
+const slots = useSlots()
+const wordList = computed(() => props.words.split(',').map(word => word.trim()).filter(Boolean))
+/** Seconds that each word is shown. The logo comes last, or the last word stays when there is no logo. */
+const wordTime = computed(() => props.delay / Math.max(1, wordList.value.length + (slots.default ? 1 : 0)))
+
+/** The pieces the cover breaks into: how each one is cut out, where it goes and when. */
+const strips = computed(() => {
+  if (props.variant === 'curtain') {
+    return [
+      { clipPath: 'inset(0 50% 0 0)', '--away': 'translateX(-50%)' },
+      { clipPath: 'inset(0 0 0 calc(50% - 1.5px))', '--away': 'translateX(50%)' },
+    ].map(strip => ({ ...strip, animationDelay: `${props.delay}s`, animationDuration: `${props.duration}s` }))
+  }
+  if (props.variant !== 'columns') return []
+  const count = Math.max(1, Math.round(props.columns))
+  const sideways = props.direction === 'left' || props.direction === 'right'
+  return Array.from({ length: count }, (_, index) => {
+    // A little overlap, so no line of the page shines through.
+    const from = `calc(${index / count * 100}% - ${index ? 1.5 : 0}px)`
+    const to = `${(1 - (index + 1) / count) * 100}%`
+    return {
+      clipPath: sideways ? `inset(${from} 0 ${to} 0)` : `inset(0 ${to} 0 ${from})`,
+      '--away': AWAY[props.direction],
+      // Every strip takes 60% of the time, the starts are spread over the rest.
+      animationDelay: `${props.delay + (count > 1 ? index / (count - 1) : 0) * props.duration * 0.4}s`,
+      animationDuration: `${props.duration * 0.6}s`,
+    }
+  })
+})
+
+// zoom shows the page through the logo. No CSS cuts text out of a box, but two
+// layers together do: the first makes everything black except the logo, the
+// second adds the colour of the cover everywhere except in the logo.
+const layerCount = computed(() => props.variant === 'zoom' ? 2 : 1)
+
+const layers = ref<HTMLElement[]>([])
 const visible = ref(true)
 const run = ref(0)
 
@@ -51,13 +98,13 @@ function finish(): void {
 
 // Ignores animations of the slot content, and of a panel that replay() replaced.
 function onAnimationOver(event: AnimationEvent): void {
-  if (event.target === panel.value) finish()
+  if (event.target === layers.value[0]) finish()
 }
 
 // The CSS animation starts at first paint, so it can be over before Vue
 // listens. With reduced motion there is no animation at all.
 function finishIfOver(): void {
-  const animations = panel.value?.getAnimations() ?? []
+  const animations = layers.value[0]?.getAnimations() ?? []
   if (animations.every(animation => animation.playState === 'finished')) finish()
 }
 
@@ -89,26 +136,58 @@ defineExpose({ replay, skip: finish })
 </script>
 
 <template>
-  <div v-if="visible" :key="run" class="remco-intro" :class="{ 'is-contained': contained }">
+  <div
+    v-if="visible"
+    :key="run"
+    class="remco-intro"
+    :class="[`is-${variant}`, `to-${direction}`, { 'is-contained': contained }]"
+    :style="{ '--delay': `${delay}s`, '--duration': `${duration}s`, '--ease': ease, '--word': `${wordTime}s`, '--away': AWAY[direction] }"
+  >
     <component :is="'script'" v-if="once === 'session' && run === 0" :innerHTML="HIDE_IF_SEEN" />
     <div
-      ref="panel"
+      v-for="layer in layerCount"
+      :key="layer"
+      ref="layers"
       class="remco-intro__panel"
-      :style="{
-        '--away': AWAY[direction],
-        animationDelay: `${delay}s`,
-        animationDuration: `${duration}s`,
-        animationTimingFunction: ease,
-      }"
+      :aria-hidden="layer > 1 || undefined"
       @animationend="onAnimationOver"
       @animationcancel="onAnimationOver"
     >
-      <slot />
+      <div v-for="(strip, index) in strips" :key="index" class="remco-intro__strip" :style="strip" />
+      <div v-if="variant === 'curve'" class="remco-intro__bend" />
+      <div class="remco-intro__ink">
+        <div class="remco-intro__content">
+          <span
+            v-for="(word, index) in wordList"
+            :key="index"
+            class="remco-intro__word"
+            :class="{ 'is-last': !$slots.default && index === wordList.length - 1 }"
+            :style="{ animationDelay: `${index * wordTime}s` }"
+            aria-hidden="true"
+          >{{ word }}</span>
+          <div
+            v-if="$slots.default"
+            class="remco-intro__logo"
+            :class="{ 'remco-intro__word is-last': wordList.length }"
+            :style="{ animationDelay: `${wordList.length * wordTime}s` }"
+          >
+            <slot />
+          </div>
+        </div>
+        <span v-if="count" class="remco-intro__count" aria-hidden="true" />
+      </div>
     </div>
   </div>
 </template>
 
 <style scoped>
+/* A whole number that CSS can animate, so counting works without JavaScript. */
+@property --remco-intro-number {
+  syntax: '<integer>';
+  inherits: true;
+  initial-value: 0;
+}
+
 /* Clips the panel while it leaves. Never catches clicks itself: without
    JavaScript this element stays in the page. */
 .remco-intro {
@@ -124,24 +203,190 @@ defineExpose({ replay, skip: finish })
   border-radius: inherit;
 }
 
+.remco-intro__panel {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  pointer-events: auto;
+  color: var(--remco-intro-color, #f1f2ee);
+  background: var(--remco-intro-background, #0e0e0e);
+  /* Plain CSS, so the cover also leaves when JavaScript fails to load. */
+  animation: remco-intro-leave var(--duration) var(--ease) var(--delay) both;
+}
+
+.remco-intro__ink,
+.remco-intro__content {
+  position: absolute;
+  inset: 0;
+}
+
+.remco-intro__ink {
+  overflow: hidden;
+  container-type: size;
+}
+
+.remco-intro__content {
+  display: grid;
+  place-items: center;
+}
+
+/* Words and logo take turns in the same place. */
+.remco-intro__word,
+.remco-intro__logo {
+  grid-area: 1 / 1;
+}
+
+.remco-intro__word {
+  font-size: var(--remco-intro-word-size, clamp(32px, 9cqw, 120px));
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  opacity: 0;
+  animation: remco-intro-word var(--word) cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.remco-intro__logo.remco-intro__word {
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+.remco-intro__word.is-last {
+  animation-fill-mode: forwards;
+}
+
+.remco-intro__count {
+  position: absolute;
+  right: 0.14em;
+  bottom: 0.1em;
+  font-size: var(--remco-intro-count-size, clamp(72px, 24cqw, 340px));
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  counter-reset: remco-intro var(--remco-intro-number, 0);
+  /* 100 stays for a moment before the cover leaves. */
+  animation: remco-intro-count calc(var(--delay) * 0.88) cubic-bezier(0.5, 0, 0.2, 1) both;
+}
+
+.remco-intro__count::before {
+  content: counter(remco-intro);
+}
+
+/* columns and curtain: the strips are the cover, the logo fades first. */
+.is-columns .remco-intro__panel,
+.is-curtain .remco-intro__panel {
+  background: none;
+  animation-name: remco-intro-hide;
+}
+
+.remco-intro__strip {
+  position: absolute;
+  inset: 0;
+  background: var(--remco-intro-background, #0e0e0e);
+  animation: remco-intro-leave var(--ease) both;
+}
+
+.is-columns .remco-intro__ink,
+.is-curtain .remco-intro__ink {
+  animation: remco-intro-fade calc(var(--duration) * 0.3) var(--delay) both;
+}
+
+/* curve: a half ellipse on the edge that leaves last, deepest at full speed. */
+.remco-intro__bend {
+  position: absolute;
+  background: var(--remco-intro-background, #0e0e0e);
+  animation: var(--duration) var(--delay) both;
+}
+
+.to-up .remco-intro__bend,
+.to-down .remco-intro__bend {
+  right: -10%;
+  left: -10%;
+  height: 28%;
+  animation-name: remco-intro-bend-y;
+}
+
+.to-up .remco-intro__bend {
+  top: calc(100% - 1px);
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  transform-origin: top;
+}
+
+.to-down .remco-intro__bend {
+  bottom: calc(100% - 1px);
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  transform-origin: bottom;
+}
+
+.to-left .remco-intro__bend,
+.to-right .remco-intro__bend {
+  top: -10%;
+  bottom: -10%;
+  width: 20%;
+  animation-name: remco-intro-bend-x;
+}
+
+.to-left .remco-intro__bend {
+  left: calc(100% - 1px);
+  border-radius: 0 100% 100% 0 / 0 50% 50% 0;
+  transform-origin: left;
+}
+
+.to-right .remco-intro__bend {
+  right: calc(100% - 1px);
+  border-radius: 100% 0 0 100% / 50% 0 0 50%;
+  transform-origin: right;
+}
+
+/* zoom: the two layers must blend with the page itself, so nothing around them
+   may form a group of its own. That is why this box is not there. */
+.remco-intro.is-zoom {
+  display: contents;
+}
+
+.is-zoom .remco-intro__panel {
+  position: fixed;
+  inset: 0;
+  z-index: var(--remco-intro-z-index, 9999);
+  width: auto;
+  height: auto;
+  overflow: hidden;
+  animation-name: remco-intro-zoom-out;
+  animation-timing-function: linear;
+}
+
+.is-zoom.is-contained .remco-intro__panel {
+  position: absolute;
+  border-radius: inherit;
+}
+
+.is-zoom .remco-intro__panel:nth-last-child(2) {
+  background: #000;
+  mix-blend-mode: multiply;
+}
+
+.is-zoom .remco-intro__panel:last-child {
+  mix-blend-mode: plus-lighter;
+}
+
+.is-zoom .remco-intro__panel:nth-last-child(2) .remco-intro__ink {
+  filter: brightness(0) invert(1);
+}
+
+.is-zoom .remco-intro__panel:last-child .remco-intro__ink {
+  filter: brightness(0);
+}
+
+.is-zoom .remco-intro__content {
+  transform-origin: var(--remco-intro-zoom-origin, 50% 50%);
+  animation: remco-intro-zoom var(--duration) var(--ease) var(--delay) both;
+}
+
 .remco-intro[data-seen] {
   display: none;
 }
 
-.remco-intro__panel {
-  display: grid;
-  place-items: center;
-  box-sizing: border-box;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  pointer-events: auto;
-  color: var(--remco-intro-color, #f1f2ee);
-  background: var(--remco-intro-background, #0e0e0e);
-  animation: remco-intro-leave 1s both;
-}
-
-/* Plain CSS, so the cover also leaves when JavaScript fails to load. */
 @keyframes remco-intro-leave {
   from {
     visibility: visible;
@@ -154,8 +399,96 @@ defineExpose({ replay, skip: finish })
   }
 }
 
+@keyframes remco-intro-hide {
+  from {
+    visibility: visible;
+  }
+
+  to {
+    visibility: hidden;
+  }
+}
+
+@keyframes remco-intro-fade {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes remco-intro-word {
+  from {
+    opacity: 1;
+    transform: translateY(0.12em);
+  }
+
+  50%,
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes remco-intro-count {
+  to {
+    --remco-intro-number: 100;
+  }
+}
+
+@keyframes remco-intro-bend-y {
+  from,
+  to {
+    transform: scaleY(0);
+  }
+
+  from {
+    animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1);
+  }
+
+  50% {
+    transform: scaleY(1);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1);
+  }
+}
+
+@keyframes remco-intro-bend-x {
+  from,
+  to {
+    transform: scaleX(0);
+  }
+
+  from {
+    animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1);
+  }
+
+  50% {
+    transform: scaleX(1);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1);
+  }
+}
+
+@keyframes remco-intro-zoom {
+  to {
+    transform: scale(50);
+  }
+}
+
+/* The fade is for logos that never cover a corner of the screen. */
+@keyframes remco-intro-zoom-out {
+  from,
+  70% {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  to {
+    visibility: hidden;
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .remco-intro {
+  .remco-intro,
+  .remco-intro.is-zoom {
     display: none;
   }
 }

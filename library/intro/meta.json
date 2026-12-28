@@ -1,28 +1,39 @@
 {
   "title": "Intro",
   "category": "Page",
-  "description": "A cover over the whole screen that waits a moment and then slides away to show the page.",
-  "howItWorks": "The cover is part of the server HTML, so it is there from the first paint. A plain CSS animation holds it, slides it out and hides it, so it also leaves when JavaScript fails to load. Vue only listens for the end: it removes the cover and emits `done`, which is the moment to start your own animations. The methods `skip()` and `replay()` are available through a template ref.",
+  "description": "A cover over the whole screen that waits a moment and then leaves to show the page: it slides, bends, splits or opens through your logo.",
+  "howItWorks": "The cover is part of the server HTML, so it is there from the first paint. A plain CSS animation holds it, moves it out and hides it, so it also leaves when JavaScript fails to load. Vue only listens for the end: it removes the cover and emits `done`, which is the moment to start your own animations. The methods `skip()` and `replay()` are available through a template ref.",
   "useWhen": "Use it once, in app.vue, for a short branded start of a website. In app.vue it does not play again when visitors move between pages. Keep it short, because it delays the content. Don't use it for page transitions or as a loading screen: it does not wait for images or data.",
   "dependencies": {},
   "shared": [],
   "slot": "Your logo",
   "variants": [
-    { "name": "Down", "title": "Houses under the hill", "settings": { "direction": "down" } },
-    { "name": "To the right", "title": "Houses facing east", "settings": { "direction": "right" } },
-    { "name": "To the left", "title": "Houses facing west", "settings": { "direction": "left" } }
+    { "name": "Counter", "title": "A hundred winters", "settings": { "count": true, "delay": 2.2 } },
+    { "name": "Columns", "title": "Timber, board by board", "settings": { "variant": "columns", "duration": 1.4 } },
+    { "name": "Curtain", "title": "Open the shutters", "settings": { "variant": "curtain", "duration": 1.2 } },
+    { "name": "Curve", "title": "Roofs that bend", "settings": { "variant": "curve", "duration": 1.2 } },
+    { "name": "Logo zoom", "title": "Step inside", "settings": { "variant": "zoom", "delay": 0.9, "duration": 1.6 } },
+    { "name": "Word by word", "title": "Quiet rooms up north", "settings": { "words": "Houses, Light, Silence", "delay": 2 } }
   ],
   "settings": [
-    { "name": "delay", "type": "number", "default": 0.3, "min": 0, "max": 3, "step": 0.1, "description": "How long the cover stays still before it moves, in seconds." },
-    { "name": "duration", "type": "number", "default": 1, "min": 0.2, "max": 3, "step": 0.1, "description": "How long the slide takes, in seconds." },
-    { "name": "direction", "type": "choice", "default": "up", "options": ["up", "down", "left", "right"], "description": "The side through which the cover leaves." },
+    { "name": "variant", "type": "choice", "default": "slide", "options": ["slide", "curve", "columns", "curtain", "zoom"], "description": "How the cover leaves. slide moves away, curve does that with a bending edge, columns splits into strips, curtain opens from the middle, and zoom shows the page through your logo, which grows until it fills the screen." },
+    { "name": "delay", "type": "number", "default": 0.3, "min": 0, "max": 5, "step": 0.1, "description": "How long the cover stays before it leaves, in seconds. The number and the words use this time, so give them about 2." },
+    { "name": "duration", "type": "number", "default": 1, "min": 0.2, "max": 3, "step": 0.1, "description": "How long it takes to leave, in seconds." },
+    { "name": "direction", "type": "choice", "default": "up", "options": ["up", "down", "left", "right"], "description": "The side through which the cover leaves. With columns, left and right give rows. curtain and zoom don't use it." },
+    { "name": "columns", "type": "number", "default": 5, "min": 2, "max": 12, "step": 1, "description": "The number of strips, for the variant columns." },
+    { "name": "count", "type": "boolean", "default": false, "description": "Shows a big number that runs from 0 to 100 during the delay. It is only for show: it does not measure loading." },
+    { "name": "words", "type": "text", "default": "", "description": "Words that flash by before your logo, with commas in between." },
     { "name": "once", "type": "choice", "default": "load", "options": ["load", "session"], "description": "load plays it on every page load. session plays it only on the first page load, until the visitor closes the tab. It uses a small inline script, so the cover does not flash on later loads." },
-    { "name": "ease", "type": "advanced", "default": "cubic-bezier(0.76, 0, 0.24, 1)", "description": "The speed curve of the slide. Any CSS easing works. The default feels like power3.inOut in GSAP." },
+    { "name": "ease", "type": "advanced", "default": "cubic-bezier(0.76, 0, 0.24, 1)", "description": "The speed curve of the cover. Any CSS easing works. The default feels like power3.inOut in GSAP." },
     { "name": "contained", "type": "advanced", "default": false, "description": "Cover the parent element instead of the whole screen. Give that parent position: relative." }
   ],
   "cssVariables": [
     { "name": "--remco-intro-background", "default": "#0e0e0e", "description": "Background of the cover. Gradients and images work too." },
     { "name": "--remco-intro-color", "default": "#f1f2ee", "description": "Text colour on the cover." },
+    { "name": "--remco-intro-count-size", "default": "clamp(72px, 24cqw, 340px)", "description": "Size of the number of count." },
+    { "name": "--remco-intro-word-size", "default": "clamp(32px, 9cqw, 120px)", "description": "Size of the words." },
+    { "name": "--remco-intro-zoom-origin", "default": "50% 50%", "description": "The point that zoom flies into. Put it on a thick part of your logo." },
+    { "name": "--remco-intro-number", "default": "0", "description": "Used by count itself. Leave it alone." },
     { "name": "--remco-intro-z-index", "default": "9999", "description": "Raise it if something on your page sits above the cover." }
   ]
 }

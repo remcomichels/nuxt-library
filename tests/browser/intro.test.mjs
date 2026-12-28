@@ -118,3 +118,78 @@ test('unmounting halfway leaves nothing behind', () => withDemo({ settings: { de
   await page.evaluate(() => window.remco.show(false))
   await page.waitForFunction(() => document.getAnimations().length === 0 && !document.querySelector('.remco-intro'))
 }))
+
+/** Freezes the whole intro at this many seconds. */
+const freeze = (page, seconds) => page.evaluate(async (ms) => {
+  for (const animation of document.getAnimations()) { animation.pause(); animation.currentTime = ms }
+  await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+}, seconds * 1000)
+
+/** The colours of the stage, as 'r,g,b' with how often each occurs. */
+async function colours(page) {
+  const image = (await page.locator('.stage').screenshot()).toString('base64')
+  return new Map(await page.evaluate(async (data) => {
+    const picture = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob())
+    const context = new OffscreenCanvas(picture.width, picture.height).getContext('2d')
+    context.drawImage(picture, 0, 0)
+    const { data: pixels } = context.getImageData(20, 20, picture.width - 40, picture.height - 40)
+    const counts = new Map()
+    for (let i = 0; i < pixels.length; i += 4) {
+      const key = `${pixels[i]},${pixels[i + 1]},${pixels[i + 2]}`
+      counts.set(key, (counts.get(key) ?? 0) + 1)
+    }
+    return [...counts]
+  }, image))
+}
+const COVER = '233,228,216'
+
+for (const variant of ['curve', 'columns', 'curtain', 'zoom']) {
+  test(`${variant}: covers everything at first, and leaves nothing behind`, () => withDemo({ settings: { variant, delay: 5, duration: 0.5 } }, async (page) => {
+    await page.waitForSelector('.remco-intro__panel')
+    await freeze(page, 1)
+    const found = await colours(page)
+    const total = [...found.values()].reduce((sum, count) => sum + count, 0)
+    assert.ok(found.get(COVER) / total > 0.75, `${found.get(COVER)} of ${total}`)
+    await page.evaluate(() => { for (const animation of document.getAnimations()) { animation.currentTime = 4900; animation.play() } })
+    await gone(page)
+    await page.waitForSelector('.stage.is-open')
+    assert.equal((await colours(page)).get(COVER) ?? 0, 0)
+  }))
+}
+
+test('zoom shows the page through the logo, not a flat colour', () => withDemo({ settings: { variant: 'zoom', delay: 5 } }, async (page) => {
+  await page.waitForSelector('.remco-intro__panel')
+  await freeze(page, 1)
+  const inside = [...await colours(page)].filter(([colour, count]) => colour !== COVER && count > 20)
+  assert.ok(inside.length > 20, `${inside.length} colours`)
+}))
+
+test('columns: one strip each, also after a change', () => withDemo({ settings: { variant: 'columns', delay: 5 } }, async (page) => {
+  assert.equal(await page.locator('.remco-intro__strip').count(), 5)
+  await page.evaluate(() => window.remco.set({ variant: 'columns', delay: 5, columns: 8 }))
+  await page.waitForFunction(() => document.querySelectorAll('.remco-intro__strip').length === 8)
+}))
+
+test('count runs from 0 to 100 before the cover leaves', () => withDemo({ settings: { count: true, delay: 5 } }, async (page) => {
+  await page.waitForSelector('.remco-intro__count')
+  const number = async (seconds) => {
+    await freeze(page, seconds)
+    return page.evaluate(() => Number(getComputedStyle(document.querySelector('.remco-intro__count')).getPropertyValue('--remco-intro-number')))
+  }
+  assert.equal(await number(0), 0)
+  const halfway = await number(2)
+  assert.ok(halfway > 0 && halfway < 100, `${halfway}`)
+  assert.equal(await number(4.9), 100)
+}))
+
+test('words take turns, and the logo comes last and stays', () => withDemo({ settings: { words: 'Houses, Light,, ', delay: 3 } }, async (page) => {
+  await page.waitForSelector('.remco-intro__word')
+  const seen = async (seconds) => {
+    await freeze(page, seconds)
+    return page.evaluate(() => [...document.querySelectorAll('.remco-intro__word')].filter(word => getComputedStyle(word).opacity === '1').map(word => word.textContent.trim()))
+  }
+  assert.deepEqual(await seen(0.5), ['Houses'])
+  assert.deepEqual(await seen(1.5), ['Light'])
+  assert.deepEqual(await seen(2.5), ['Halden'])
+  assert.deepEqual(await seen(3.3), ['Halden'])
+}))

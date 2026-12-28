@@ -22,7 +22,7 @@ watch(() => props.settings, replay, { deep: true, flush: 'post' })
 
 <template>
   <div class="demo">
-    <div class="stage" :class="{ 'is-open': open }">
+    <div class="stage" :class="{ 'is-open': open, 'is-zoom': settings?.variant === 'zoom' }">
       <div class="page">
         <div class="bar">
           <span>Halden</span>
@@ -36,10 +36,11 @@ watch(() => props.settings, replay, { deep: true, flush: 'post' })
       </div>
       <!-- After v-bind, so the demo always stays inside its own box. -->
       <Intro ref="intro" v-bind="settings" contained class="cover" @done="open = true">
-        <span class="logo">Halden</span>
+        <span class="logo" :class="{ 'is-big': settings?.variant === 'zoom' }">Halden</span>
       </Intro>
     </div>
-    <button class="replay" type="button" @click="replay">
+    <!-- A variant card has its own. -->
+    <button v-if="!title" class="replay" type="button" @click="replay">
       Replay
     </button>
   </div>
@@ -57,6 +58,9 @@ watch(() => props.settings, replay, { deep: true, flush: 'post' })
   width: 100%;
   height: clamp(340px, 60vw, 440px);
   overflow: hidden;
+  container-type: inline-size;
+  /* Keeps the cover below the menu of the docs site. */
+  isolation: isolate;
   border-radius: 12px;
 }
 
@@ -91,6 +95,18 @@ watch(() => props.settings, replay, { deep: true, flush: 'post' })
   letter-spacing: -0.04em;
 }
 
+/* Text of the page inside the letters of the logo is hard to read, so it waits. */
+.is-zoom .title {
+  opacity: 0;
+  transform: translateY(0.2em);
+}
+
+.is-zoom.is-open .title {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.6s, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
 .cover {
   --remco-intro-background: #e9e4d8;
   --remco-intro-color: #10202b;
@@ -100,6 +116,12 @@ watch(() => props.settings, replay, { deep: true, flush: 'post' })
   font-size: clamp(32px, 7vw, 56px);
   font-weight: 500;
   letter-spacing: -0.04em;
+}
+
+/* The page shows through it, so there has to be something to look through. */
+.logo.is-big {
+  font-size: clamp(72px, 24cqw, 190px);
+  font-weight: 700;
 }
 
 .replay {
