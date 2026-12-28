@@ -17,5 +17,6 @@ import { TabsContent, TabsList, TabsRoot, TabsTrigger } from 'reka-ui'
 
 const props = defineProps<{ tabs: Array<{ id: string, label: string }> }>()
 
-const active = ref(props.tabs[0]?.id)
+const active = defineModel<string>({ default: '' })
+active.value ||= props.tabs[0]?.id ?? ''
 </script>

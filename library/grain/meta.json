@@ -7,6 +7,12 @@
   "dependencies": {},
   "shared": [],
   "slot": "<section>Your section</section>",
+  "variants": [
+    { "name": "Film", "settings": { "fps": 12, "opacity": 0.35 } },
+    { "name": "Colour", "settings": { "monochrome": false, "opacity": 0.35 } },
+    { "name": "Coarse", "settings": { "size": 3 } },
+    { "name": "Soft light", "settings": { "blendMode": "soft-light", "opacity": 0.7 } }
+  ],
   "settings": [
     { "name": "opacity", "type": "number", "default": 0.2, "min": 0, "max": 1, "step": 0.01, "description": "Strength of the grain. 0.1 is barely there, 0.4 is an old film." },
     { "name": "size", "type": "number", "default": 1, "min": 0.5, "max": 4, "step": 0.5, "description": "Size of one grain in pixels. 0.5 gives the finest grain on sharp screens. On other screens it looks the same as 1." },

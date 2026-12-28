@@ -7,6 +7,12 @@
   "dependencies": {},
   "shared": ["useRaf", "useReducedMotion", "whenReached"],
   "slot": "",
+  "variants": [
+    { "name": "Fine", "settings": { "gap": 2, "size": 1.4 } },
+    { "name": "Coarse", "settings": { "gap": 8, "size": 7 } },
+    { "name": "Tiny dots", "settings": { "gap": 5, "size": 1.5 } },
+    { "name": "From far away", "settings": { "scatter": 400, "duration": 4 } }
+  ],
   "settings": [
     { "name": "src", "type": "text", "example": "/photo.jpg", "description": "Address of the image. When it changes, the particles fly away and come back as the new image." },
     { "name": "alt", "type": "text", "example": "A photo", "description": "Describes the image to screen readers. Use an empty text when it is only decoration." },

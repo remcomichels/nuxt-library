@@ -8,6 +8,12 @@
   "shared": ["chart", "chartColors", "ChartFrame", "useSmooth", "useRaf", "useReducedMotion", "whenReached", "ChartTooltip", "useGlide"],
   "slot": "",
   "usage": { "script": "const data = [\n  { label: 'Direct', value: 4200 },\n  { label: 'Search', value: 3100 },\n  { label: 'Social', value: 1700 },\n]" },
+  "variants": [
+    { "name": "Full pie", "settings": { "hole": 0, "radius": 0 } },
+    { "name": "Thin ring", "settings": { "hole": 88 } },
+    { "name": "Rounded", "settings": { "hole": 50, "radius": 16 } },
+    { "name": "Without names", "settings": { "labels": "none" } }
+  ],
   "settings": [
     { "name": "data", "type": "advanced", "bind": "data", "description": "One object per part: a label, a value, and if you like a color. Zero, missing and negative values are left out of the drawing, but stay in the table." },
     { "name": "label", "type": "advanced", "example": "Visitors per channel", "description": "What the chart shows, in one sentence, for screen readers." },

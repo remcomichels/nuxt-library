@@ -7,6 +7,12 @@
   "dependencies": {},
   "shared": ["useReducedMotion", "whenReached"],
   "slot": "<h2>A night of quiet music</h2>\n<p>Six pieces, one long evening.</p>\n<p>The doors stay open until the birds start.</p>",
+  "variants": [
+    { "name": "Blur", "settings": { "effect": "blur" } },
+    { "name": "Clip", "settings": { "effect": "clip" } },
+    { "name": "Scale", "settings": { "effect": "scale" } },
+    { "name": "Random order", "settings": { "order": "random" } }
+  ],
   "settings": [
     { "name": "effect", "type": "choice", "default": "rise", "options": ["rise", "blur", "clip", "scale"], "description": "How each child comes in. Rise moves up and fades in, blur comes into focus, clip slides out from behind an edge, scale grows to full size." },
     { "name": "order", "type": "choice", "default": "first", "options": ["first", "last", "center", "random"], "description": "Which child starts. Center spreads out from the middle. Random looks mixed, but is the same every time." },

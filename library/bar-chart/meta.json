@@ -8,6 +8,12 @@
   "shared": ["chart", "chartColors", "ChartFrame", "ChartAxes", "useSmooth", "useRaf", "useReducedMotion", "whenReached", "ChartTooltip", "useGlide"],
   "slot": "",
   "usage": { "script": "const data = [\n  { month: 'Jan', visitors: 1200 },\n  { month: 'Feb', visitors: 1850 },\n  { month: 'Mar', visitors: 1640 },\n]\nconst series = [{ key: 'visitors', label: 'Visitors' }]" },
+  "variants": [
+    { "name": "Horizontal", "settings": { "direction": "horizontal" } },
+    { "name": "Horizontal with numbers", "settings": { "direction": "horizontal", "values": true, "grid": false } },
+    { "name": "Thin bars", "settings": { "thickness": 6, "radius": 3 } },
+    { "name": "Square", "settings": { "radius": 0, "grid": false } }
+  ],
   "settings": [
     { "name": "data", "type": "advanced", "bind": "data", "description": "One object per group of bars. Use null for a missing value: its place then stays empty." },
     { "name": "x", "type": "advanced", "example": "month", "description": "The key with the name of each group." },

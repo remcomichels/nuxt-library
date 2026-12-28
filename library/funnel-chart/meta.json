@@ -8,6 +8,12 @@
   "shared": ["chart", "ChartFrame", "useSmooth", "useRaf", "useReducedMotion", "whenReached", "ChartTooltip", "useGlide"],
   "slot": "",
   "usage": { "script": "const data = [\n  { label: 'Visited', value: 8200 },\n  { label: 'Added to cart', value: 3100 },\n  { label: 'Ordered', value: 1240 },\n]" },
+  "variants": [
+    { "name": "Flat side", "settings": { "shape": "flat" } },
+    { "name": "Blocks", "settings": { "flow": 0, "gap": 6 } },
+    { "name": "Flat blocks", "settings": { "shape": "flat", "flow": 0, "gap": 6 } },
+    { "name": "Loose steps", "settings": { "flow": 30, "gap": 16 } }
+  ],
   "settings": [
     { "name": "data", "type": "advanced", "bind": "data", "description": "The steps in order: a label and a value. Use null when a number is missing: that step then stays empty." },
     { "name": "label", "type": "advanced", "example": "From visit to order", "description": "What the chart shows, in one sentence, for screen readers." },

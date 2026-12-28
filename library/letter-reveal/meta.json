@@ -7,6 +7,12 @@
   "dependencies": { "gsap": "^3.14.2" },
   "shared": ["useReducedMotion", "whenReached"],
   "slot": "Slowly coming into focus",
+  "variants": [
+    { "name": "Without blur", "settings": { "blur": 0 } },
+    { "name": "Heavy blur", "settings": { "blur": 24, "duration": 1.6 } },
+    { "name": "All at once", "settings": { "stagger": 0, "blur": 16 } },
+    { "name": "Slow", "settings": { "stagger": 0.09 } }
+  ],
   "settings": [
     { "name": "tag", "type": "choice", "default": "h2", "options": ["h1", "h2", "h3", "p", "span"], "description": "The HTML element around the text. Choose the one that fits your page structure." },
     { "name": "duration", "type": "number", "default": 0.9, "min": 0.1, "max": 3, "step": 0.1, "description": "How long one letter takes to become sharp, in seconds." },

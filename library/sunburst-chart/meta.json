@@ -8,6 +8,12 @@
   "shared": ["chart", "chartColors", "ChartFrame", "useSmooth", "useRaf", "useReducedMotion", "whenReached", "ChartTooltip", "useGlide"],
   "slot": "",
   "usage": { "script": "const data = {\n  label: 'Home',\n  children: [\n    { label: 'Kitchen', children: [{ label: 'Tools', value: 320 }, { label: 'Oven', value: 890 }] },\n    { label: 'Garden', children: [{ label: 'Plants', value: 410 }, { label: 'Shed', value: 650 }] },\n    { label: 'Attic', value: 480 },\n  ],\n}" },
+  "variants": [
+    { "name": "Two rings", "settings": { "rings": 2 } },
+    { "name": "Wide hole", "settings": { "hole": 60, "labels": false } },
+    { "name": "Strong shades", "settings": { "shade": 50 } },
+    { "name": "Without names", "settings": { "labels": false } }
+  ],
   "settings": [
     { "name": "data", "type": "advanced", "bind": "data", "description": "One part: a label with a value, or a label with children. A part with children is as big as they are together. Add a color to choose your own." },
     { "name": "label", "type": "advanced", "example": "What we spent on the house", "description": "What the chart shows, in one sentence, for screen readers." },

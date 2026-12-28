@@ -7,6 +7,12 @@
   "dependencies": {},
   "shared": ["useRaf", "useReducedMotion"],
   "slot": "<img src=\"/before.jpg\" alt=\"The house before\" width=\"1200\" height=\"800\">\n<img src=\"/after.jpg\" alt=\"The house after\" width=\"1200\" height=\"800\">",
+  "variants": [
+    { "name": "From the middle", "settings": { "direction": "center" } },
+    { "name": "Everywhere", "settings": { "direction": "scatter" } },
+    { "name": "Small pixels", "settings": { "pixelSize": 12, "shift": 4 } },
+    { "name": "In place", "settings": { "shift": 0, "pixelSize": 80 } }
+  ],
   "settings": [
     { "name": "active", "type": "number", "default": 0, "min": 0, "max": 2, "step": 1, "description": "Which image is shown. 0 is the first one. Change it from your own buttons or timer. After the last image it starts again at the first." },
     { "name": "trigger", "type": "choice", "default": "none", "options": ["none", "hover"], "description": "With none, only active changes the image: use this with buttons or a timer. With hover, pointing at the image, reaching it with the Tab key or tapping it shows the next one: use this for a link or a before and after, without buttons." },

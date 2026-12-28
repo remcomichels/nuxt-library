@@ -8,6 +8,12 @@
   "shared": ["chart", "chartColors", "ChartFrame", "ChartAxes", "useSmooth", "useRaf", "useReducedMotion", "whenReached", "ChartTooltip", "useGlide", "ChartHover"],
   "slot": "",
   "usage": { "script": "const data = [\n  { month: 'Jan', web: 1200, app: 640 },\n  { month: 'Feb', web: 1850, app: 910 },\n  { month: 'Mar', web: 1640, app: 1380 },\n]\nconst series = [{ key: 'web', label: 'Website' }, { key: 'app', label: 'App' }]" },
+  "variants": [
+    { "name": "Overlapping", "settings": { "stack": "none" } },
+    { "name": "Share of the whole", "settings": { "stack": "percent", "fill": "solid" } },
+    { "name": "Steps", "settings": { "curve": "step", "fill": "flat" } },
+    { "name": "Without lines", "settings": { "line": false, "fill": "solid", "grid": false } }
+  ],
   "settings": [
     { "name": "data", "type": "advanced", "bind": "data", "description": "One object per point. Use null for a missing value: the area then has a gap. In a stack it counts as nothing." },
     { "name": "x", "type": "advanced", "example": "month", "description": "The key with the text for below the chart." },

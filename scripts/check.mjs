@@ -12,6 +12,14 @@ const withoutComments = code => code.replace(/\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->|(
 const importsOf = code => [...code.matchAll(/(?:\bfrom|\bimport)\s*\(?\s*['"]([^'"]+)['"]/g)].map(match => match[1])
 const packageOf = specifier => specifier.split('/').slice(0, specifier.startsWith('@') ? 2 : 1).join('/')
 
+/** Can the playground show this value for this setting? */
+function fits(setting, value) {
+  if (setting.type === 'number') return typeof value === 'number' && value >= setting.min && value <= setting.max
+  if (setting.type === 'choice') return setting.options.includes(value)
+  if (setting.type === 'boolean') return typeof value === 'boolean'
+  return setting.type !== 'advanced' && typeof value === 'string'
+}
+
 /** Everything wrong with one item, as readable sentences. Empty when it is fine. */
 export function validateItem(root, name) {
   const { dir, meta } = listItems(root).find(item => item.name === name)
@@ -34,6 +42,16 @@ export function validateItem(root, name) {
     if (setting.type === 'choice' && !setting.options?.length) problems.push(`setting ${setting.name} needs options`)
     if (setting.type === 'number') {
       for (const key of ['min', 'max']) if (typeof setting[key] !== 'number') problems.push(`setting ${setting.name} needs a ${key}`)
+    }
+  }
+
+  for (const variant of meta.variants ?? []) {
+    if (!variant.name?.trim()) problems.push('there is a variant without a name')
+    for (const [key, value] of Object.entries(variant.settings ?? {})) {
+      const setting = settings.find(({ name: known }) => known === key)
+      if (!setting) problems.push(`variant ${variant.name} uses ${key}, which is not a setting`)
+      else if (!fits(setting, value)) problems.push(`variant ${variant.name}: ${value} is not possible for ${key}`)
+      else if (value === setting.default) problems.push(`variant ${variant.name}: ${key} is already ${value} by default`)
     }
   }
 

@@ -7,6 +7,12 @@
   "dependencies": {},
   "shared": ["useRaf", "useReducedMotion"],
   "slot": "Your card",
+  "variants": [
+    { "name": "Strong", "settings": { "max": 26, "glare": 0.5 } },
+    { "name": "Subtle", "settings": { "max": 5, "glare": 0, "scale": 1 } },
+    { "name": "Close by", "settings": { "perspective": 400, "scale": 1.08 } },
+    { "name": "Slow", "settings": { "smoothing": 1.2 } }
+  ],
   "settings": [
     { "name": "max", "type": "number", "default": 12, "min": 0, "max": 30, "step": 1, "description": "How many degrees the card leans when the pointer is at its edge." },
     { "name": "perspective", "type": "number", "default": 1000, "min": 300, "max": 2000, "step": 50, "description": "Distance to the viewer in pixels. A lower number gives a stronger 3D effect." },

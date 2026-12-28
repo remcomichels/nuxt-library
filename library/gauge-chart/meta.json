@@ -8,6 +8,12 @@
   "shared": ["chart", "chartColors", "ChartFrame", "useSmooth", "useRaf", "useReducedMotion", "whenReached", "ChartTooltip", "useGlide"],
   "slot": "",
   "usage": {"script": "const value = 72\nconst zones = [\n  { to: 20, label: 'Low', color: '#e04a4f' },\n  { to: 60, label: 'Fine', color: '#c98f12' },\n  { to: 100, label: 'Full', color: '#2a9fd0' },\n]"},
+  "variants": [
+    { "name": "Solid", "settings": { "variant": "solid" } },
+    { "name": "Half circle", "settings": { "variant": "solid", "sweep": 180, "thickness": 36 } },
+    { "name": "Thin line", "settings": { "variant": "solid", "thickness": 4 } },
+    { "name": "Full circle", "settings": { "sweep": 360, "legend": false } }
+  ],
   "settings": [
     { "name": "value", "type": "advanced", "bind": "value", "description": "The value to show. Outside the range the arc stops at its end, but the number stays as it is. null shows a dash." },
     { "name": "label", "type": "advanced", "example": "Battery level", "description": "What the chart shows, in one sentence, for screen readers." },

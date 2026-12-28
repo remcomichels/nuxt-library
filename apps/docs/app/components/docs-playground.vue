@@ -89,12 +89,16 @@ import {
 import type { LibrarySetting, LibraryValues } from '~/types/library'
 import type { LibraryItem } from '~/utils/library'
 
-const props = defineProps<{ item: LibraryItem }>()
+const props = defineProps<{
+  item: LibraryItem
+  /** Values to begin with, instead of the defaults. */
+  start?: LibraryValues
+}>()
 
 const id = useId()
 const controls = props.item.meta.settings.filter(setting => setting.type !== 'advanced')
 const defaults = (): LibraryValues => Object.fromEntries(controls.map(setting => [setting.name, setting.default ?? undefined]))
-const values = ref<LibraryValues>(defaults())
+const values = ref<LibraryValues>({ ...defaults(), ...props.start })
 
 // The slider and its thumb have no single form element a <label> can point to.
 const inputId = (setting: LibrarySetting) => setting.type === 'number' ? undefined : `${id}-${setting.name}-input`

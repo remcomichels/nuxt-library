@@ -15,6 +15,12 @@ export interface LibrarySetting {
   options?: string[]
 }
 
+export interface LibraryVariant {
+  name: string
+  /** Only what differs from the defaults. */
+  settings: LibraryValues
+}
+
 export interface LibraryMeta {
   title: string
   category: string
@@ -27,6 +33,8 @@ export interface LibraryMeta {
   slot?: string
   /** For an item that needs more than its tag: the code in <script setup>, and what comes after the tag. */
   usage?: { script: string, after?: string }
+  /** Other looks of the same component, shown as cards below the example. */
+  variants?: LibraryVariant[]
   settings: LibrarySetting[]
   cssVariables: Array<{ name: string, default: string, description: string }>
 }

@@ -133,3 +133,15 @@ test('a required prop without an example, so the documented code would not work'
   meta.settings[0].example = 20
   assert.equal(problems(), '')
 })
+test('a variant uses settings that exist, with values the playground can show', () => {
+  meta.variants = [{ name: 'Fast', settings: { speed: 80 } }]
+  assert.equal(problems(), '')
+  meta.variants = [{ name: ' ', settings: { speed: 80 } }]
+  assert.match(problems(), /variant without a name/)
+  meta.variants = [{ name: 'Odd', settings: { colour: 'red' } }]
+  assert.match(problems(), /variant Odd.*colour/)
+  meta.variants = [{ name: 'Wild', settings: { speed: 900 } }]
+  assert.match(problems(), /variant Wild.*speed/)
+  meta.variants = [{ name: 'Same', settings: { speed: 20 } }]
+  assert.match(problems(), /variant Same.*default/)
+})

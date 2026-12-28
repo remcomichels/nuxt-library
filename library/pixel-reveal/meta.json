@@ -7,6 +7,12 @@
   "dependencies": {},
   "shared": ["useRaf", "useReducedMotion", "whenReached"],
   "slot": "",
+  "variants": [
+    { "name": "Small pixels", "settings": { "size": 8 } },
+    { "name": "Sweep", "settings": { "pattern": "sweep" } },
+    { "name": "From the middle", "settings": { "pattern": "center" } },
+    { "name": "Sharpen", "settings": { "pattern": "sharpen", "size": 100 } }
+  ],
   "settings": [
     { "name": "src", "type": "text", "default": "", "example": "/photo.jpg", "description": "Address of the image. Required. When it changes, the new image is revealed too." },
     { "name": "alt", "type": "text", "default": "", "example": "A photo", "description": "Describes the image to screen readers. Leave it empty when the image is only decoration." },

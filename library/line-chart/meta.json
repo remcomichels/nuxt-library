@@ -8,6 +8,12 @@
   "shared": ["chart", "chartColors", "ChartFrame", "ChartAxes", "useSmooth", "useRaf", "useReducedMotion", "whenReached", "ChartTooltip", "useGlide", "ChartHover"],
   "slot": "",
   "usage": { "script": "const data = [\n  { month: 'Jan', visitors: 1200 },\n  { month: 'Feb', visitors: 1850 },\n  { month: 'Mar', visitors: 1640 },\n]\nconst series = [{ key: 'visitors', label: 'Visitors' }]" },
+  "variants": [
+    { "name": "Straight", "settings": { "curve": "straight", "dots": true } },
+    { "name": "Steps", "settings": { "curve": "step" } },
+    { "name": "With dots", "settings": { "dots": true, "endLabels": false } },
+    { "name": "Small", "settings": { "height": 160, "grid": false, "legend": false } }
+  ],
   "settings": [
     { "name": "data", "type": "advanced", "bind": "data", "description": "One object per point. Use null for a missing value: the line then has a gap." },
     { "name": "x", "type": "advanced", "example": "month", "description": "The key with the text for below the chart." },

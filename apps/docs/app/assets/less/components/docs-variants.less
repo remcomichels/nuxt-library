@@ -1,0 +1,48 @@
+.docs-variants {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: max(12px, @vw12);
+  margin: 0 0 max(48px, @vw48);
+  padding: 0;
+  list-style: none;
+
+  @media (max-width: 700px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.docs-variant {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  border-radius: max(10px, @vw10);
+  background: rgba(241, 242, 238, 0.04);
+}
+
+.docs-variant-stage {
+  flex: 1;
+  min-height: 260px;
+  // A tall example is cut off: the full one is at the top of the page.
+  max-height: 520px;
+  padding: max(16px, @vw16);
+  overflow: clip;
+
+  .docs-demo {
+    margin: 0;
+  }
+}
+
+.docs-variant-bar {
+  display: flex;
+  gap: max(6px, @vw6);
+  align-items: center;
+  padding: max(12px, @vw12) max(16px, @vw16);
+  border-top: 1px solid var(--docs-border);
+
+  h3 {
+    flex: 1;
+    margin: 0;
+    font-size: max(14px, @vw14);
+    font-weight: 500;
+  }
+}

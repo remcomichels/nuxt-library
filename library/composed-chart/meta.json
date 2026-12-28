@@ -10,6 +10,12 @@
   "usage": {
     "script": "const data = [\n  { month: 'Jan', made: 1200, sold: 940 },\n  { month: 'Feb', made: 1450, sold: 1380 },\n  { month: 'Mar', made: 1640, sold: 1510 },\n]\nconst series = [\n  { key: 'made', label: 'Made', type: 'bar' as const },\n  { key: 'sold', label: 'Sold', type: 'line' as const },\n]"
   },
+  "variants": [
+    { "name": "Straight", "settings": { "curve": "straight" } },
+    { "name": "Steps", "settings": { "curve": "step", "points": false } },
+    { "name": "Thin bars", "settings": { "barWidth": 4 } },
+    { "name": "Clean", "settings": { "points": false, "grid": false, "legend": false } }
+  ],
   "settings": [
     { "name": "data", "type": "advanced", "bind": "data", "description": "One object per group of bars. Use null for a missing value: the bar is then left out and the line has a gap." },
     { "name": "x", "type": "advanced", "example": "month", "description": "The key with the text for below the chart." },

@@ -7,6 +7,12 @@
   "dependencies": { "cobe": "^2.2.1" },
   "shared": ["useRaf", "useReducedMotion"],
   "slot": "",
+  "variants": [
+    { "name": "Ocean", "settings": { "color": "#8fd3ff", "markerColor": "#ffffff", "glowColor": "#1d4e89" } },
+    { "name": "Fine dots", "settings": { "dots": 50000, "brightness": 1.2 } },
+    { "name": "Coarse dots", "settings": { "dots": 6000 } },
+    { "name": "Light", "settings": { "dark": 0, "color": "#ffffff", "glowColor": "#ffffff" } }
+  ],
   "settings": [
     { "name": "markers", "type": "advanced", "description": "List of places, such as { location: [52.37, 4.9], label: 'Amsterdam', size: 0.05, color: '#ff5b2e' }. A location is latitude, then longitude. Only location is needed." },
     { "name": "arcs", "type": "advanced", "description": "List of lines between two places, such as { from: [52.37, 4.9], to: [40.71, -74.01], color: '#ff5b2e' }. The colour is optional." },

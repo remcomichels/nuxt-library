@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { LibraryValues } from '~/types/library'
+
 definePageMeta({ layout: 'docs' })
 
 const route = useRoute()
@@ -16,6 +18,18 @@ const tabs = [
   { id: 'settings', label: 'Settings' },
   { id: 'playground', label: 'Playground' },
 ]
+
+// Opens a variant in the playground. Choosing the tab yourself starts from the defaults.
+const tab = ref('preview')
+const start = ref<LibraryValues>()
+const tabsTop = useTemplateRef<HTMLElement>('tabsTop')
+async function adjust(settings: LibraryValues) {
+  start.value = settings
+  tab.value = 'playground'
+  await nextTick()
+  tabsTop.value?.scrollIntoView({ block: 'start' })
+}
+watch(tab, (now) => { if (now !== 'playground') start.value = undefined })
 
 const settingRows = meta.settings.map(setting => ({
   name: setting.name,
@@ -36,10 +50,17 @@ const variableCode = `:root {\n${meta.cssVariables.map(variable => `  ${variable
       <p class="docs-lead">{{ meta.description }}</p>
     </div>
 
-    <NuxtDocsTabs :tabs="tabs">
+    <div ref="tabsTop" class="docs-tabs-top" />
+    <NuxtDocsTabs v-model="tab" :tabs="tabs">
       <template #preview>
         <!-- Outside .docs-content, so the docs' text styles don't reach the demo. -->
         <div class="docs-demo"><component :is="item.demo" /></div>
+        <template v-if="meta.variants?.length">
+          <div class="docs-content"><h2>Variants</h2></div>
+          <ul class="docs-variants">
+            <NuxtDocsVariant v-for="variant in meta.variants" :key="variant.name" :item="item" :variant="variant" @adjust="adjust(variant.settings)" />
+          </ul>
+        </template>
         <div class="docs-content">
           <h2>How it works</h2>
           <p>{{ meta.howItWorks }}</p>
@@ -79,7 +100,7 @@ const variableCode = `:root {\n${meta.cssVariables.map(variable => `  ${variable
       </template>
 
       <template #playground>
-        <NuxtDocsPlayground :item="item" />
+        <NuxtDocsPlayground :item="item" :start="start" />
       </template>
     </NuxtDocsTabs>
   </div>

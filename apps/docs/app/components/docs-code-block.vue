@@ -22,19 +22,5 @@ const props = defineProps<{
   label?: string
 }>()
 
-const copied = ref(false)
-let resetTimer: ReturnType<typeof setTimeout> | undefined
-
-async function copy() {
-  try {
-    await navigator.clipboard.writeText(props.code)
-    copied.value = true
-    clearTimeout(resetTimer)
-    resetTimer = setTimeout(() => { copied.value = false }, 1500)
-  } catch {
-    // Clipboard API unavailable (unsupported browser, insecure context) — no-op.
-  }
-}
-
-onScopeDispose(() => clearTimeout(resetTimer))
+const { copied, copy } = useCopy(() => props.code)
 </script>
