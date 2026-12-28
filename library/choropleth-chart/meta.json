@@ -5,7 +5,7 @@
   "howItWorks": "Give it a list of countries and their values. Countries are three-letter codes (ISO 3166 alpha-3), such as NLD, JPN or USA. Kosovo is XKX. The colours run from low to high in steps, and the scale is below the map. The map appears like a ripple that starts at the highest value. When the data changes, the colours fade to their new step. Point at a country, touch it or use the arrow keys to walk from the highest to the lowest value. Point at the scale to see which countries have that colour. Countries have their true size compared to each other. The map file is about 50 kB.",
   "useWhen": "Use it for a rate or an amount per country, such as visitors or orders. Very small countries, such as Singapore and Malta, are not on the map: they are only in the table for screen readers. When the exact order matters, a bar chart is clearer.",
   "dependencies": {},
-  "shared": ["chart", "ChartFrame", "ChartLoading", "useRaf", "useReducedMotion", "whenReached", "ChartTooltip", "useGlide"],
+  "shared": ["chart", "ChartFrame", "ChartLoading", "useRaf", "useReducedMotion", "whenReached", "ChartTooltip", "useGlide", "world"],
   "slot": "",
   "usage": { "script": "const data = [\n  { country: 'NLD', value: 960 },\n  { country: 'JPN', value: 720 },\n  { country: 'USA', value: 540 },\n  { country: 'BRA', value: 310 },\n]" },
   "variants": [

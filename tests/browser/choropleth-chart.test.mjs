@@ -5,10 +5,10 @@ import { join } from 'node:path'
 import { after, before, test } from 'node:test'
 import { openItem, renderOnServer } from '../../scripts/browser.mjs'
 
-// Websites import './world' without .ts, which Node itself doesn't understand.
-registerHooks({ resolve: (specifier, context, next) => next(specifier === './world' ? './world.ts' : specifier, context) })
+// Websites import '../_shared/world' without .ts, which Node itself doesn't understand.
+registerHooks({ resolve: (specifier, context, next) => next(specifier.endsWith('/world') ? `${specifier}.ts` : specifier, context) })
 const { countryAt, drawMap, ratioOf } = await import('../../library/choropleth-chart/map.ts')
-const { BORDERS, COUNTRIES } = await import('../../library/choropleth-chart/world.ts')
+const { BORDERS, COUNTRIES } = await import('../../library/_shared/world.ts')
 
 const NAME = 'choropleth-chart'
 const REGIONS = ['world', 'europe', 'asia', 'africa', 'north-america', 'south-america', 'oceania']
@@ -16,7 +16,7 @@ const areaOf = ring => ring.reduce((sum, [x, y], i) => sum + ring.at(i - 1)[0] *
 const areaOfCountry = shape => shape.rings.reduce((sum, ring) => sum + areaOf(ring), 0)
 
 test('the map data is small, complete and has unique codes', () => {
-  assert.ok(statSync(join(import.meta.dirname, '../../library/choropleth-chart/world.ts')).size < 60_000)
+  assert.ok(statSync(join(import.meta.dirname, '../../library/_shared/world.ts')).size < 60_000)
   assert.equal(new Set(COUNTRIES.map(country => country.code)).size, COUNTRIES.length)
   assert.ok(COUNTRIES.length > 170 && !COUNTRIES.some(country => country.code === 'ATA'))
   for (const { code, regions, rings } of COUNTRIES) {

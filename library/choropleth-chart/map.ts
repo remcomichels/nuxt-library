@@ -1,6 +1,6 @@
 // From longitude and latitude to shapes in pixels. No Vue and no browser, so it
 // also runs on the server.
-import { BORDERS, COUNTRIES } from './world'
+import { BORDERS, COUNTRIES } from '../_shared/world'
 
 type Point = [number, number]
 export interface Shape {
