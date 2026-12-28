@@ -35,6 +35,22 @@
   }
 }
 
+// For an example that piles up below the title and the tabs, see useHeldHeading.
+.docs-holds-heading {
+  // No margins that stick out, so the example starts exactly below it.
+  .docs-heading-inner {
+    display: flow-root;
+  }
+
+  .is-held .docs-heading-inner {
+    position: sticky;
+  }
+
+  .docs-demo {
+    margin-top: 0;
+  }
+}
+
 .docs-tabs-panel:focus-visible {
   outline-offset: 6px;
 }

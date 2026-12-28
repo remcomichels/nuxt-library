@@ -39,7 +39,8 @@ const seasons = [
 .card {
   position: relative;
   container-type: inline-size;
-  height: 460px;
+  /* A little lower on a low screen, so the pile fits below a heading. */
+  height: clamp(300px, calc(100svh - 430px), 460px);
   padding: 28px 32px;
   overflow: hidden;
   border-radius: 24px;

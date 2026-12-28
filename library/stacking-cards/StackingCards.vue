@@ -4,9 +4,9 @@ import { useRaf } from '../_shared/useRaf'
 import { useReducedMotion } from '../_shared/useReducedMotion'
 
 const props = withDefaults(defineProps<{
-  /** Where the cards pile up: in the middle of the screen or at the top. */
+  /** Where the cards pile up: at the top of the screen or in the middle. */
   position?: 'center' | 'top'
-  /** Smallest distance between the top of the screen and the pile, in px. */
+  /** Distance between the top of the screen and the pile, in px. In the middle: the smallest distance. */
   top?: number
   /** Most cards in the pile at once. Older ones fade away. */
   visible?: number
@@ -21,7 +21,7 @@ const props = withDefaults(defineProps<{
   /** Degrees a covered card twists, alternating left and right. */
   rotateZ?: number
 }>(), {
-  position: 'center',
+  position: 'top',
   top: 80,
   visible: 3,
   offset: 16,

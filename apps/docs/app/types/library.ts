@@ -27,6 +27,8 @@ export interface LibraryMeta {
   title: string
   /** Shows "New" behind it in the menu, until you remove this line. */
   new?: true
+  /** The title and tabs stay in view while the example scrolls below them, for cards that pile up there. */
+  holdHeading?: true
   category: string
   description: string
   howItWorks: string

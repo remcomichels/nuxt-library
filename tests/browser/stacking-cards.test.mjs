@@ -88,8 +88,18 @@ test('only the last cards stay visible, and the pile stays in its place', async 
   }
 })
 
-test('without settings the pile forms in the middle of the screen', async () => {
+test('without settings the pile forms at the top of the screen', async () => {
   await page.evaluate(() => remco.set({}))
+  // Only three cards stay visible, so the fourth stops at the place of the third.
+  await page.waitForFunction(root => document.querySelector(root).children[3].style.top === '112px', ROOT, { timeout: 5000 })
+  await scrollToPile()
+  await page.waitForFunction(firstIsShrunk, ROOT)
+  const pile = await cards()
+  pile.slice(-3).forEach(({ top }, index) => assert.ok(Math.abs(top - 80 - index * 16) < 1.5, `card ${index} is at ${top}`))
+})
+
+test('with center the pile forms in the middle of the screen', async () => {
+  await page.evaluate(() => remco.set({ position: 'center' }))
   // Three visible cards of 460px, each 16px lower: 492px on a screen of 900px.
   await page.waitForFunction(root => document.querySelector(root).children[0].style.top === '204px', ROOT, { timeout: 5000 })
   await scrollToPile()
@@ -105,7 +115,7 @@ test('a centred pile follows the screen height and never goes above top', async 
   try {
     await page.setViewportSize({ width: 1440, height: 1200 })
     await page.waitForFunction(root => document.querySelector(root).children[0].style.top === '346px', ROOT, { timeout: 5000 })
-    await page.setViewportSize({ width: 1440, height: 600 })
+    await page.setViewportSize({ width: 1440, height: 440 })
     await page.waitForFunction(root => document.querySelector(root).children[0].style.top === '80px', ROOT)
   }
   finally {
@@ -115,7 +125,7 @@ test('a centred pile follows the screen height and never goes above top', async 
 
 test('a list high on the page is not pushed down to the middle', async () => {
   const spacer = height => page.evaluate((value) => { document.querySelector('main').previousElementSibling.style.height = value }, height)
-  await page.evaluate(() => remco.set({}))
+  await page.evaluate(() => remco.set({ position: 'center' }))
   try {
     // The content above can also change later, so without touching the cards.
     await spacer('120px')

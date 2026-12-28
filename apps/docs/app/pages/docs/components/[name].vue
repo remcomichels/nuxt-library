@@ -52,6 +52,17 @@ onMounted(showAnchor)
 watch(jump, showAnchor)
 onBeforeUnmount(() => clearTimeout(jumpTimer))
 
+// Only for an item with `holdHeading`: the cards pile up right below the title and the tabs.
+const tabsBlock = useTemplateRef<{ heading: HTMLElement | null }>('tabsBlock')
+const example = useTemplateRef<HTMLElement>('example')
+const held = useHeldHeading(meta.holdHeading === true, computed(() => tabsBlock.value?.heading ?? null), example)
+// The title and tabs look the same at the top of the page, so another tab can start there without a jump.
+watch(tab, async () => {
+  if (!held.value) return
+  await nextTick()
+  window.scrollTo({ top: 0, behavior: 'instant' })
+})
+
 const settingRows = meta.settings.map(setting => ({
   id: anchor('setting', setting.name),
   name: setting.name,
@@ -66,17 +77,19 @@ const variableCode = `:root {\n${meta.cssVariables.map(variable => `  ${variable
 
 <template>
   <div>
-    <div class="docs-content">
-      <p class="docs-eyebrow">{{ meta.category }}</p>
-      <h1>{{ meta.title }}</h1>
-      <p class="docs-lead">{{ meta.description }}</p>
-    </div>
+    <NuxtDocsTabs ref="tabsBlock" v-model="tab" :tabs="tabs" :held="held" :class="{ 'docs-holds-heading': meta.holdHeading }">
+      <template #heading>
+        <div class="docs-content">
+          <p class="docs-eyebrow">{{ meta.category }}</p>
+          <h1>{{ meta.title }}</h1>
+          <p class="docs-lead">{{ meta.description }}</p>
+        </div>
+        <div ref="tabsTop" class="docs-tabs-top" />
+      </template>
 
-    <div ref="tabsTop" class="docs-tabs-top" />
-    <NuxtDocsTabs v-model="tab" :tabs="tabs">
       <template #preview>
         <!-- Outside .docs-content, so the docs' text styles don't reach the demo. -->
-        <div class="docs-demo"><component :is="item.demo" /></div>
+        <div ref="example" class="docs-demo"><component :is="item.demo" :settings="held && { top: held.pile }" /></div>
         <template v-if="meta.variants?.length">
           <div class="docs-content">
             <h2>Variants</h2>
