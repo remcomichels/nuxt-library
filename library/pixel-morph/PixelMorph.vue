@@ -7,8 +7,8 @@ import { useReducedMotion } from '../_shared/useReducedMotion'
 const props = withDefaults(defineProps<{
   /** Which image is shown. 0 is the first one. */
   active?: number
-  /** `hover` also shows the next image on hover, keyboard focus and tap. */
-  trigger?: 'hover' | 'none'
+  /** `none`: only `active` changes the image. `hover`: pointing, keyboard focus and a tap show the next one. */
+  trigger?: 'none' | 'hover'
   /** Seconds the change takes. */
   duration?: number
   /** Size of the largest blocks, in px. */
@@ -21,7 +21,7 @@ const props = withDefaults(defineProps<{
   ease?: string
 }>(), {
   active: 0,
-  trigger: 'hover',
+  trigger: 'none',
   duration: 1.4,
   pixelSize: 56,
   shift: 2,

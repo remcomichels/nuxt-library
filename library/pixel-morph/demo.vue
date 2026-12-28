@@ -88,10 +88,13 @@ watch(() => props.settings?.active, (value) => { if (typeof value === 'number') 
       <img v-for="image in images" :key="image.name" :src="image.src" :alt="image.alt" :width="image.width" :height="image.height">
     </PixelMorph>
     <div class="demo__bar">
-      <button v-for="(image, index) in images" :key="image.name" type="button" :aria-pressed="active === index" @click="active = index">
-        {{ image.name }}
-      </button>
-      <p>Point at or tap the picture.</p>
+      <!-- Buttons or pointing, never both: pointing shows another image than the chosen button. -->
+      <p v-if="settings?.trigger === 'hover'">Point at or tap the picture.</p>
+      <template v-else>
+        <button v-for="(image, index) in images" :key="image.name" type="button" :aria-pressed="active === index" @click="active = index">
+          {{ image.name }}
+        </button>
+      </template>
     </div>
   </div>
 </template>

@@ -105,8 +105,24 @@ test('changing active morphs through a mix of both images, then rests on the rea
   })
 })
 
+test('pointing, tapping and Tab do nothing by default, so your buttons always match the image', async () => {
+  await withItem({ settings: undefined }, async ({ page }) => {
+    const pressed = () => page.$$eval('.demo__bar button', all => all.map(button => button.getAttribute('aria-pressed')).join())
+    await page.click('.demo__bar button:nth-of-type(2)')
+    await shown(page, 1)
+    await resting(page)
+    await page.hover(ROOT)
+    await page.mouse.down()
+    await page.mouse.up()
+    await assertNoFrames(page)
+    await shown(page, 1)
+    assert.equal(await pressed(), 'false,true,false')
+    assert.equal(await page.getAttribute(ROOT, 'tabindex'), null)
+  })
+})
+
 test('hovering shows the next image, and leaving halfway turns around', async () => {
-  await withItem({ settings: { duration: 2 } }, async ({ page }) => {
+  await withItem({ settings: { trigger: 'hover', duration: 2 } }, async ({ page }) => {
     await page.hover(ROOT)
     await until(page, ({ blue }) => blue > 0.15)
     await page.mouse.move(2, 2)
@@ -134,7 +150,7 @@ test('a third image halfway goes on from the picture as it is', async () => {
 })
 
 test('keyboard focus shows the next image', async () => {
-  await withItem({ settings: { duration: 0.2 } }, async ({ page }) => {
+  await withItem({ settings: { trigger: 'hover', duration: 0.2 } }, async ({ page }) => {
     await page.evaluate(() => {
       const before = document.createElement('button')
       document.querySelector('.remco-pixel-morph').before(before)
@@ -155,7 +171,7 @@ test('keyboard focus shows the next image', async () => {
 })
 
 test('a tap shows the next image, another tap goes back', async () => {
-  await withItem({ settings: { duration: 0.2 }, touch: true, width: 390, height: 844 }, async ({ page }) => {
+  await withItem({ settings: { trigger: 'hover', duration: 0.2 }, touch: true, width: 390, height: 844 }, async ({ page }) => {
     await page.tap(ROOT)
     await shown(page, 1)
     await resting(page)
@@ -250,7 +266,7 @@ test('reduced motion: no canvas, also when it is switched on halfway', async () 
 })
 
 test('unmounting halfway leaves nothing running', async () => {
-  await withItem({ settings: { duration: 20 } }, async ({ page }) => {
+  await withItem({ settings: { trigger: 'hover', duration: 20 } }, async ({ page }) => {
     await page.hover(ROOT)
     await playing(page)
     await page.evaluate((selector) => {
