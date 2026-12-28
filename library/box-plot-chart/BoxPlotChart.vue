@@ -93,11 +93,13 @@ const reach = computed(() => {
 const scale = computed(() => niceScale(reach.value.min, reach.value.max, horizontal.value ? 7 : Math.max(2, Math.min(9, Math.round((props.height - 44) / 40)))))
 const tickWidth = computed(() => widest(scale.value.ticks.map(formatCompact)))
 
+const hasTarget = computed(() => typeof props.target === 'number' && Number.isFinite(props.target) && count.value > 0)
 // The plot and the names beside or below it. All from the final numbers, so nothing shakes during a glide.
 const layout = computed(() => {
   const groups = Math.max(1, count.value)
   if (horizontal.value) {
-    const top = 4
+    // Room above the boxes for the name of the target.
+    const top = hasTarget.value ? 24 : 4
     const bottom = props.height - 34
     const band = (bottom - top) / groups
     const most = Math.min(3, Math.max(1, Math.floor(band / LINE)))
@@ -197,7 +199,7 @@ const marks = computed(() => stats.value.flatMap((row, i) => row.flatMap((box, s
   const outside = (value: number) => (value > box.median ? 1 : -1) * (flat ? 1 : -1) * 14 * (1 - landing)
   const color = props.colorBy === 'group' ? chartColor(i) : kinds.value[s]!.color
   return [{
-    key: `${i}-${s}`, i, s, color, landing, low, high, middle, median,
+    key: `${i}-${s}`, i, s, color, landing, low, high, q1, q3, middle, median,
     line: crossPath(median, middle, Math.max(0, thickness / 2 - inset) * line, flat),
     body: open > 0 ? boxPath(from, to, side, thickness, props.radius, flat) : '',
     whiskers: reaching > 0
@@ -312,9 +314,20 @@ function xOf(name: string | number, side: 'from' | 'to'): number | undefined {
   const i = names.value.indexOf(String(name))
   return i === -1 ? undefined : centre(i) + (side === 'from' ? -0.5 : 0.5) * band.value
 }
-const goal = computed(() => typeof props.target === 'number' && Number.isFinite(props.target) && count.value > 0
-  ? { at: toValue.value(props.target), label: props.targetLabel, value: show(props.target) }
+const front = computed(() => ({ ...plot.value, top: horizontal.value && hasTarget.value ? 4 : plot.value.top }))
+const goal = computed(() => hasTarget.value
+  ? { at: toValue.value(props.target!), label: props.targetLabel, value: show(props.target!) }
   : null)
+/** The boxes, their dots and their outliers: the name of the target stays off them. */
+const inWay = computed(() => goal.value && !horizontal.value
+  ? marks.value.flatMap(({ i, s, low, high, q1, q3, middle }) => {
+      const { thickness, lane } = groups.value
+      const [left, right] = [middle - thickness / 2, middle - thickness / 2 + (props.points ? lane : thickness)]
+      const rings = dots.value[i]![s]!.outliers.map(toValue.value).map(y => ({ left: middle - 5, right: middle + 5, top: y - 5, bottom: y + 5 }))
+      const whiskers = props.points ? [] : [{ left: middle - 2, right: middle + 2, top: high, bottom: low }, ...[low, high].map(y => ({ left, right, top: y - 2, bottom: y + 2 }))]
+      return [{ left, right, top: props.points ? high : q3, bottom: props.points ? low : q1 }, ...whiskers, ...rings]
+    })
+  : [])
 /** A note points at the highest thing that is drawn: the last outlier, or else the whisker. */
 const notePlaces = computed(() => horizontal.value
   ? []
@@ -363,7 +376,7 @@ const notePlaces = computed(() => horizontal.value
       v-for="name in nameLabels" :key="name.key" class="name"
       :x="name.x" :y="name.y" dy="0.35em" :text-anchor="horizontal ? 'end' : 'middle'"
     >{{ name.text }}</text>
-    <ChartFront v-bind="plot" :notes="notePlaces" :goal :ready="progress === 1" />
+    <ChartFront v-bind="front" :notes="notePlaces" :goal :marks="inWay" :ready="progress === 1" />
   </ChartFrame>
 </template>
 

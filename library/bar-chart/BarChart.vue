@@ -112,12 +112,14 @@ const ends = computed(() => {
 const scale = computed(() => ends.value && reach.value.min !== reach.value.max ? { ...reach.value, ticks: [] } : { ...nice.value, ticks: ends.value ? [] : nice.value.ticks })
 const tickWidth = computed(() => labelWidth(scale.value.ticks.map(formatCompact)))
 
+const hasTarget = computed(() => typeof props.target === 'number' && Number.isFinite(props.target) && count.value > 0)
 // The plot and the names beside or below it. All from the final numbers, so nothing shakes during a glide.
 const layout = computed(() => {
   const below = reach.value.min < 0
   const groups = Math.max(1, count.value)
   if (horizontal.value) {
-    const top = 4
+    // Room above the bars for the name of the target.
+    const top = hasTarget.value ? 24 : 4
     const bottom = props.height - (ends.value ? 4 : 34)
     const band = (bottom - top) / groups
     const most = Math.min(3, Math.max(1, Math.floor(band / LINE)))
@@ -270,9 +272,18 @@ function xOf(name: string | number, side: 'from' | 'to'): number | undefined {
   const i = names.value.indexOf(String(name))
   return i === -1 ? undefined : centre(i) + (side === 'from' ? -0.5 : 0.5) * groups.value.band
 }
-const goal = computed(() => typeof props.target === 'number' && Number.isFinite(props.target) && count.value > 0
-  ? { at: toValue.value(props.target), label: props.targetLabel, value: showEnd(props.target) }
+const front = computed(() => ({ ...plot.value, top: horizontal.value && hasTarget.value ? 4 : plot.value.top }))
+const goal = computed(() => hasTarget.value
+  ? { at: toValue.value(props.target!), label: props.targetLabel, value: showEnd(props.target!) }
   : null)
+/** The bars and their numbers: the name of the target stays off them. */
+const inWay = computed(() => goal.value && !horizontal.value
+  ? marks.value.filter(mark => Number.isFinite(mark.value)).map(({ middle, end, down }) => {
+      const half = Math.max(groups.value.thickness, ends.value ? endWidth.value : 0) / 2
+      const number = ends.value ? 20 : 0
+      return { left: middle - half, right: middle + half, top: Math.min(zeroAt.value, end - (down ? 0 : number)), bottom: Math.max(zeroAt.value, end + (down ? number : 0)) }
+    })
+  : [])
 const trends = computed(() => props.trend && !horizontal.value && !props.stack
   ? bars.value.flatMap((bar, s) => {
       const trend = trendOf(numbers.value.map(row => row[s]!), 0.5)
@@ -336,7 +347,7 @@ const paintOf = (i: number, s: number) => isForecast(i) ? `url(#${clip}-later-${
       v-for="name in nameLabels" :key="name.key" class="name"
       :x="name.x" :y="name.y" dy="0.35em" :text-anchor="horizontal ? 'end' : 'middle'"
     >{{ name.text }}</text>
-    <ChartFront v-bind="plot" :trends :notes="notePlaces" :goal :range="rangePlaces" :ready="progress === 1" />
+    <ChartFront v-bind="front" :trends :notes="notePlaces" :goal :marks="inWay" :range="rangePlaces" :ready="progress === 1" />
   </ChartFrame>
 </template>
 

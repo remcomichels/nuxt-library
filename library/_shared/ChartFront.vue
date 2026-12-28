@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue'
 import { labelWidth } from './chart'
-import { placeNote, placeValues } from './chartExtras'
+import { placeGoal, placeNote, placeValues } from './chartExtras'
 import type { ChartPoint } from './chart'
+import type { ChartArea } from './chartExtras'
 
 // What a chart can have in front of its marks: trend lines, values, notes and
 // the selected range. Goes inside a chart's <svg>, after the marks.
@@ -21,17 +22,35 @@ const props = withDefaults(defineProps<{
   notes?: Array<ChartPoint & { text: string, color?: string }>
   /** A dashed line across the whole plot, with a text. */
   goal?: { at: number, label: string, value: string } | null
+  /** Where the bars are, so the text of the goal doesn't cover them. Horizontal charts keep 20 pixels free above their bars instead. */
+  marks?: ChartArea[]
   /** Values go to the right and names down: turns the goal and the range. */
   horizontal?: boolean
   /** The selected range: from this place to that place. */
   range?: [number, number] | null
   /** Everything fades in once the entrance is over. */
   ready?: boolean
-}>(), { trends: () => [], values: () => [], inside: false, notes: () => [], goal: null, horizontal: false, range: null, ready: true })
+}>(), { trends: () => [], values: () => [], inside: false, notes: () => [], goal: null, marks: () => [], horizontal: false, range: null, ready: true })
 
 const id = useId()
-/** Before the line when there is no room after it. Only when the chart is horizontal. */
-const goalBefore = computed(() => props.horizontal && props.goal !== null && props.goal.at + labelWidth([`${props.goal.label} ${props.goal.value}`]) + 12 > props.right)
+const goalText = computed(() => {
+  if (!props.goal || !Number.isFinite(props.goal.at)) return null
+  const { at, label, value } = props.goal
+  const wide = labelWidth([`${label} ${value}`])
+  if (props.horizontal) {
+    // Before the line when there is no room after it.
+    const before = at + wide + 12 > props.right
+    return { x: at + (before ? -8 : 8), y: props.top + 8, anchor: before ? 'end' : 'start', name: label }
+  }
+  let place = placeGoal(at, wide, props, props.marks)
+  let name = label
+  if (!place.fits) {
+    // The number alone needs less room.
+    const short = placeGoal(at, labelWidth([value]), props, props.marks)
+    if (short.fits) [place, name] = [short, '']
+  }
+  return { x: place.x, y: at + (place.below ? 12 : -11), anchor: 'start', name }
+})
 const labels = computed(() => placeValues(props.values, props, props.inside))
 const places = computed(() => props.notes.filter(note => Number.isFinite(note.x) && Number.isFinite(note.y)).map(note => ({ ...note, at: placeNote(note, note.text, props) })))
 </script>
@@ -53,12 +72,9 @@ const places = computed(() => props.notes.filter(note => Number.isFinite(note.x)
       <g :clip-path="`url(#${id}-plot)`">
         <line v-for="(trend, i) in trends" :key="i" class="trend" :class="{ 'is-dimmed': trend.dimmed }" :x1="left" :x2="right" :y1="trend.from" :y2="trend.to" :stroke="trend.color" />
       </g>
-      <g v-if="goal && Number.isFinite(goal.at)" class="goal">
+      <g v-if="goal && goalText" class="goal">
         <path :d="horizontal ? `M${goal.at},${top}V${bottom}` : `M${left},${goal.at}H${right}`" />
-        <text
-          :x="horizontal ? goal.at + (goalBefore ? -8 : 8) : left + 4" :y="horizontal ? top + 8 : Math.max(8, goal.at - 11)"
-          dy="0.35em" :text-anchor="goalBefore ? 'end' : 'start'"
-        >{{ goal.label }} <tspan>{{ goal.value }}</tspan></text>
+        <text :x="goalText.x" :y="goalText.y" dy="0.35em" :text-anchor="goalText.anchor">{{ goalText.name }} <tspan>{{ goal.value }}</tspan></text>
       </g>
       <text v-for="(label, i) in labels" :key="i" class="value" :x="label.x" :y="label.y" dy="0.35em" text-anchor="middle">{{ label.text }}</text>
       <g v-for="(note, i) in places" :key="i" class="note">

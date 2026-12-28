@@ -267,6 +267,17 @@ const notePlaces = computed(() => props.notes.flatMap((note) => {
   return point ? [{ ...point, text: note.text, color: marks.value[m]!.color }] : []
 }))
 const goal = computed(() => hasTarget.value && twoScales.value ? { at: targetY.value, label: props.targetLabel, value: show(props.target!) } : null)
+/** The bars and lines: the name of the target stays off them. */
+const inWay = computed(() => goal.value
+  ? marks.value.flatMap((mark, m) => {
+      const points = ends.value[m]!
+      if (mark.type === 'bar') {
+        const half = barSize.value.thick / 2
+        return points.map(({ x, y }) => ({ left: x - half, right: x + half, top: Math.min(y, zero.value), bottom: Math.max(y, zero.value) }))
+      }
+      return points.slice(1).map((to, i) => ({ left: points[i]!.x, right: to.x, top: Math.min(points[i]!.y, to.y) - 4, bottom: Math.max(points[i]!.y, to.y) + 4 }))
+    }).filter(({ top, bottom }) => Number.isFinite(top + bottom))
+  : [])
 const rangePlaces = computed<[number, number] | null>(() => range.value && [middle(Math.min(...range.value)) - slot.value / 2, middle(Math.max(...range.value)) + slot.value / 2])
 </script>
 
@@ -323,7 +334,7 @@ const rangePlaces = computed<[number, number] | null>(() => range.value && [midd
       :top="box.top" :bottom="box.bottom" :width :label="tip?.title" :cross="false" :curve
       :lines="lines.map((line, i) => ({ points: linePoints[i]!, color: line.color, dimmed: isDimmed(line.index) }))"
     />
-    <ChartFront v-bind="box" :trends :values="valueLabels" :notes="notePlaces" :goal :range="rangePlaces" :ready="progress === 1" />
+    <ChartFront v-bind="box" :trends :values="valueLabels" :notes="notePlaces" :goal :marks="inWay" :range="rangePlaces" :ready="progress === 1" />
     <template v-if="brush && data.length > 2" #below>
       <ChartBrush
         v-model:range="zoom" v-model:dragging="zooming" :left="box.left" :right="width - box.right" :names="data.map(row => String(row[x] ?? ''))"

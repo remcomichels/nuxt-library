@@ -312,6 +312,14 @@ function xOf(name: string | number, side: 'from' | 'to'): number | undefined {
 const goal = computed(() => typeof props.target === 'number' && Number.isFinite(props.target) && count.value > 0
   ? { at: toValue.value(props.target), label: props.targetLabel, value: showEnd(props.target, true) }
   : null)
+/** The bars and their numbers: the name of the target stays off them. */
+const inWay = computed(() => goal.value && !horizontal.value
+  ? marks.value.map(({ i, base, end, before }) => {
+      const number = hasEnds.value ? 22 : 0
+      const half = Math.max(thick.value, hasEnds.value ? band.value : 0) / 2
+      return { left: centre(i) - half, right: centre(i) + half, top: Math.min(base, end) - (before ? 0 : number), bottom: Math.max(base, end) + (before ? number : 0) }
+    })
+  : [])
 /** ChartFront may use the room above the plot, for notes and for the name of a target from top to bottom. */
 const front = computed(() => ({ ...plot.value, top: horizontal.value ? layout.value.top - (goal.value ? 20 : 0) : 0 }))
 const notePlaces = computed(() => {
@@ -409,7 +417,7 @@ function paintOf(kind: 'up' | 'down' | 'total' | 'same' | 'missing', later: bool
       :x="name.x" :y="name.y" dy="0.35em" :transform="name.turn" :text-anchor="nameAnchor"
     >{{ name.text }}</text>
     <text v-for="band in bandLabels" :key="band.key" class="band-name" :x="band.x" :y="band.y" dy="0.35em">{{ band.text }}</text>
-    <ChartFront v-bind="front" :notes="notePlaces" :goal :ready="progress === 1" />
+    <ChartFront v-bind="front" :notes="notePlaces" :goal :marks="inWay" :ready="progress === 1" />
     <g :clip-path="gliding ? `url(#${id}-clip)` : undefined">
       <g v-for="end in ends" :key="end.i" :opacity="end.opacity">
         <text class="value" :class="{ 'is-dimmed': isDimmed(end.i) }" :x="end.x" :y="end.y" dy="0.35em" :text-anchor="end.anchor">{{ end.text }}</text>

@@ -144,3 +144,26 @@ for (const name of ['pie', 'ring', 'radar', 'gauge', 'sunburst', 'funnel', 'heat
     await loads(chart, {})
   }))
 }
+
+test('the text of a target never lies on the bars or boxes', async () => {
+  for (const [name, target, shapes] of [['bar-chart', 40, '.bar'], ['waterfall-chart', 450, '.bar'], ['box-plot-chart', 25, '.body-shape, .whiskers']]) {
+    const item = await openItem(name, { width: 340, settings: { duration: 0, target } })
+    try {
+      for (const direction of ['vertical', 'horizontal']) {
+        await item.page.evaluate(next => window.remco.set(next), { duration: 0, target, direction })
+        await item.page.waitForTimeout(1200)
+        const covered = await item.page.evaluate((selector) => {
+          const text = document.querySelector('.goal text').getBoundingClientRect()
+          const all = [...document.querySelectorAll(selector)].filter(shape => shape.getAttribute('d')).map(shape => shape.getBoundingClientRect())
+          if (all.length === 0) return 'nothing drawn'
+          return all.filter(box => box.left < text.right && box.right > text.left && box.top < text.bottom - 2 && box.bottom > text.top + 2).length
+        }, shapes)
+        assert.match(await item.page.textContent('.goal text'), new RegExp(`${target}`))
+        assert.equal(covered, 0, `${name} ${direction}`)
+      }
+      assert.deepEqual(item.errors, [])
+    } finally {
+      await item.close()
+    }
+  }
+})

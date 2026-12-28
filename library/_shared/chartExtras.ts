@@ -89,6 +89,35 @@ export function placeNote(point: ChartPoint, text: string, area: ChartArea): { x
   return { below, y: below ? Math.min(area.bottom - 8, point.y + 40) : point.y - 38, x: Math.max(area.left + half, Math.min(area.right - half, point.x)) }
 }
 
+/**
+ * Where the text of a line across the plot fits without covering anything: at the start, the end
+ * or between the marks, above the line or else below it. Free nowhere: in the widest gap.
+ */
+export function placeGoal(y: number, wide: number, area: ChartArea, marks: ChartArea[]): { x: number, below: boolean, fits: boolean } {
+  const from = area.left + 4
+  const to = Math.max(from, area.right - 4 - wide)
+  const sides = [...(y >= 20 ? [false] : []), ...(y + 20 <= area.bottom ? [true] : [])]
+  let widest = { x: from, below: sides[0] ?? false, room: Number.NEGATIVE_INFINITY }
+  for (const below of sides) {
+    const [top, bottom] = below ? [y + 3, y + 20] : [y - 20, y - 3]
+    const inWay = marks.filter(mark => mark.top < bottom && mark.bottom > top).sort((a, b) => a.left - b.left)
+    // The free pieces between them.
+    const gaps: Array<[number, number]> = []
+    let free = from
+    for (const mark of inWay) {
+      if (mark.left - 6 > free) gaps.push([free, mark.left - 6])
+      free = Math.max(free, mark.right + 6)
+    }
+    if (free < to + wide) gaps.push([free, to + wide])
+    const fits = gaps.filter(([a, b]) => b - a >= wide)
+    if (fits[0]?.[0] === from) return { x: from, below, fits: true }
+    if (fits.at(-1)?.[1] === to + wide) return { x: to, below, fits: true }
+    if (fits[0]) return { x: fits[0][0], below, fits: true }
+    for (const [a, b] of gaps) if (b - a > widest.room) widest = { x: Math.max(from, Math.min(to, (a + b - wide) / 2)), below, room: b - a }
+  }
+  return { x: widest.x, below: widest.below, fits: false }
+}
+
 /** The difference between two values: '+420 (+35%)'. No percentage from zero, or from plus to minus. */
 export function changeText(from: number, to: number, format: (value: number) => string = formatNumber): string {
   if (!Number.isFinite(from) || !Number.isFinite(to)) return '–'

@@ -4,7 +4,7 @@ import { test } from 'node:test'
 
 // The helpers import each other without .ts, as in a website.
 registerHooks({ resolve: (name, context, next) => next(/^\.\/\w+$/.test(name) ? `${name}.ts` : name, context) })
-const { changeText, ditherPath, placeBand, placeNote, placeValues, trendOf } = await import('../library/_shared/chartExtras.ts')
+const { changeText, ditherPath, placeBand, placeGoal, placeNote, placeValues, trendOf } = await import('../library/_shared/chartExtras.ts')
 
 const area = { left: 0, right: 300, top: 0, bottom: 200 }
 
@@ -55,4 +55,25 @@ test('ditherPath gets emptier downwards and never grows out of hand', () => {
   const rows = [...ditherPath(120, 0.9, 0).matchAll(/M\d+,(\d+)/g)].map(match => Number(match[1]))
   assert.ok(rows.filter(y => y < 60).length > rows.filter(y => y >= 60).length * 1.8)
   assert.ok(count(ditherPath(1e6, 1, 1)) <= 1600)
+})
+
+test('placeGoal finds a free place along the line, for a text of 80 wide', () => {
+  const bar = (left, right, top = 0) => ({ left, right, top, bottom: 200 })
+  // Nothing in the way: at the start, above the line.
+  assert.deepEqual(placeGoal(100, 80, area, []), { x: 4, below: false, fits: true })
+  // A bar that stays below the text is not in the way.
+  assert.deepEqual(placeGoal(100, 80, area, [bar(0, 60, 98)]), { x: 4, below: false, fits: true })
+  // The start is taken, the end is free.
+  assert.deepEqual(placeGoal(100, 80, area, [bar(0, 60)]), { x: 216, below: false, fits: true })
+  // Only free in the middle.
+  assert.deepEqual(placeGoal(100, 80, area, [bar(200, 300), bar(0, 60)]), { x: 66, below: false, fits: true })
+  // Taken above the line, free below it.
+  assert.deepEqual(placeGoal(100, 80, area, [{ left: 0, right: 300, top: 0, bottom: 95 }]), { x: 4, below: true, fits: true })
+  // No room above the line, or below it.
+  assert.equal(placeGoal(6, 80, area, []).below, true)
+  assert.equal(placeGoal(195, 80, area, []).below, false)
+  // Free nowhere: in the widest gap, and never outside the plot.
+  assert.deepEqual(placeGoal(100, 80, area, [bar(0, 100), bar(150, 300)]), { x: 85, below: false, fits: false })
+  const { x } = placeGoal(100, 80, area, [bar(0, 280)])
+  assert.ok(x >= 4 && x <= 216)
 })
