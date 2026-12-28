@@ -25,7 +25,7 @@ const props = withDefaults(defineProps<{
   stagger: 0.03,
   order: 'first',
   blur: 6,
-  start: 80,
+  start: 70,
   wait: false,
 })
 

@@ -19,7 +19,7 @@
     { "name": "stagger", "type": "number", "default": 0.3, "min": 0, "max": 0.6, "step": 0.01, "description": "Time between two words, in seconds. In a long text it becomes shorter, so the last word starts within 4 seconds." },
     { "name": "offset", "type": "number", "default": 20, "min": -100, "max": 100, "step": 1, "description": "How far below its place a word starts, in pixels. A negative number starts above it." },
     { "name": "rotate", "type": "number", "default": 5, "min": -45, "max": 45, "step": 1, "description": "How much a word is rotated at the start, in degrees." },
-    { "name": "start", "type": "number", "default": 90, "min": 10, "max": 100, "step": 1, "description": "How high the top edge must come before it plays, in % of the screen height. 100 is the bottom of the screen, 50 the middle." }
+    { "name": "start", "type": "number", "default": 70, "min": 10, "max": 100, "step": 1, "description": "How high the top edge must come before it plays, in % of the screen height. 100 is the bottom of the screen, 50 the middle." }
   ],
   "cssVariables": []
 }

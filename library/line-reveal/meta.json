@@ -20,7 +20,7 @@
     { "name": "duration", "type": "number", "default": 0.9, "min": 0.2, "max": 3, "step": 0.1, "description": "How many seconds one line takes to slide into place." },
     { "name": "stagger", "type": "number", "default": 0.09, "min": 0, "max": 0.5, "step": 0.01, "description": "Seconds between one line and the next. With many lines it gets shorter, so the last line never waits longer than 2 seconds." },
     { "name": "ease", "type": "choice", "default": "power3.out", "options": ["power2.out", "power3.out", "expo.out", "power3.inOut", "none"], "description": "How the movement speeds up and slows down. In your code you can use every GSAP ease." },
-    { "name": "start", "type": "number", "default": 85, "min": 10, "max": 100, "step": 1, "description": "How high the top edge must come before it plays, in % of the screen height. 100 is the bottom of the screen, 50 the middle." }
+    { "name": "start", "type": "number", "default": 70, "min": 10, "max": 100, "step": 1, "description": "How high the top edge must come before it plays, in % of the screen height. 100 is the bottom of the screen, 50 the middle." }
   ],
   "cssVariables": []
 }

@@ -5,7 +5,7 @@
   "howItWorks": "The final number is always in the page, so search engines and screen readers get it once. During the count that number is transparent and a copy on top shows the steps. Both sit in the same grid cell and all digits are equally wide, so the text around it does not move. With roll, every digit is a small window with two digits sliding through it. The count pauses when the number is off-screen, and a new value counts on from the number you see.",
   "useWhen": "Use it for a few important figures, such as results or statistics. Don't use it for prices, dates or numbers that people need to read immediately.",
   "dependencies": {},
-  "shared": ["useRaf", "useReducedMotion"],
+  "shared": ["useRaf", "useReducedMotion", "whenReached"],
   "slot": "",
   "variants": [
     { "name": "Rolling digits", "title": "kilometres on the old van", "settings": { "value": 84302, "effect": "roll", "duration": 3 } },
@@ -22,7 +22,8 @@
     { "name": "decimals", "type": "number", "default": 0, "min": 0, "max": 4, "step": 1, "description": "How many digits to show after the decimal point." },
     { "name": "prefix", "type": "text", "default": "", "description": "Text directly before the number, such as $." },
     { "name": "suffix", "type": "text", "default": "", "description": "Text directly after the number, such as % or +." },
-    { "name": "locale", "type": "text", "default": "en-US", "description": "Language code that decides the separators: en-US gives 1,280.5 and nl-NL gives 1.280,5." }
+    { "name": "locale", "type": "text", "default": "en-US", "description": "Language code that decides the separators: en-US gives 1,280.5 and nl-NL gives 1.280,5." },
+    { "name": "start", "type": "number", "default": 70, "min": 10, "max": 100, "step": 1, "description": "How high the top edge must come before it counts, in % of the screen height. 100 is the bottom of the screen, 50 the middle." }
   ],
   "cssVariables": []
 }

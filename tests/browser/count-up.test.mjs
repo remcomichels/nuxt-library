@@ -128,22 +128,27 @@ test('unmounting mid-count leaves no frame callbacks or observers', async () => 
   await withItem({ settings: { value: 1280, duration: 60 } }, async ({ page }) => {
     await page.evaluate(() => {
       window.frames_ = 0
-      window.disconnects = 0
+      window.watching = new Set()
       const request = window.requestAnimationFrame
       window.requestAnimationFrame = callback => (window.frames_++, request(callback))
-      const disconnect = IntersectionObserver.prototype.disconnect
-      IntersectionObserver.prototype.disconnect = function () { window.disconnects++; disconnect.call(this) }
+      const { observe, disconnect } = IntersectionObserver.prototype
+      IntersectionObserver.prototype.observe = function (element) { window.watching.add(this); observe.call(this, element) }
+      IntersectionObserver.prototype.disconnect = function () { window.watching.delete(this); disconnect.call(this) }
+      // Mount again, so every observer is counted.
+      window.remco.show(false)
     })
+    await page.waitForFunction(() => !document.querySelector('.remco-count-up'))
+    await page.evaluate(() => window.remco.show(true))
+    await page.waitForFunction(() => window.watching.size > 0)
     await scrollToNumber(page)
     await page.waitForFunction(() => window.frames_ > 5)
-    const numbers = await page.locator(NUMBER).count()
     await page.evaluate(() => window.remco.show(false))
     await page.waitForFunction(() => !document.querySelector('.remco-count-up'))
     // page.waitForFunction itself uses frames, so compare over a plain timeout.
     const before = await page.evaluate(() => window.frames_)
     await page.waitForTimeout(200)
     assert.ok(await page.evaluate(() => window.frames_) - before <= 1)
-    assert.equal(await page.evaluate(() => window.disconnects), numbers)
+    assert.equal(await page.evaluate(() => window.watching.size), 0)
   })
 })
 
@@ -206,4 +211,16 @@ test('a prefix with digits does not roll, and a digit that stays the same stands
     assert.deepEqual(still.slice(0, 2), [true, true])
     assert.equal(still.length, 4)
     assert.match(await page.$eval(`${NUMBER} .roll`, el => el.textContent), /^24\/7 /)
+  }))
+
+test('it waits with counting until the number reaches the start line', () =>
+  withItem({ settings: { duration: 0.4 } }, async ({ page }) => {
+    const topAt = part => page.evaluate(([s, part]) => {
+      scrollTo(0, document.querySelector(s).getBoundingClientRect().top + scrollY - innerHeight * part)
+    }, [NUMBER, part])
+    await topAt(0.76)
+    await page.waitForTimeout(600)
+    assert.equal(await shown(page), '0')
+    await topAt(0.66)
+    await waitForShown(page, '48,260')
   }))

@@ -48,7 +48,11 @@ function addHelpers() {
   }
 }
 
-const scrollToText = page => page.evaluate(() => scrollTo(0, innerHeight * 0.7))
+// Far enough for the last text of the demo to start too.
+const scrollToText = page => page.evaluate(() => {
+  const last = [...document.querySelectorAll('.remco-line-reveal')].at(-1)
+  scrollTo(0, last.getBoundingClientRect().top + scrollY - innerHeight * 0.6)
+})
 const waitFor = (page, state) => page.waitForFunction(name => window.lr[name](), state)
 
 async function assertSameLines(page) {
@@ -112,7 +116,7 @@ test('lines match the browser at every width, with balanced text and an <em>', (
 test('a resize before, during and after the reveal gives correct lines', () => withItem({ settings: SLOW }, async (page) => {
   await page.setViewportSize({ width: 700, height: 900 })
   // Narrower means longer, so scroll further to reach the second text.
-  await page.evaluate(() => scrollTo(0, innerHeight * 0.8))
+  await scrollToText(page)
   await waitFor(page, 'playing')
   const [before, secondBefore] = await assertSameLines(page)
 

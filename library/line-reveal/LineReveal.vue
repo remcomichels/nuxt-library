@@ -26,7 +26,7 @@ const props = withDefaults(defineProps<{
   duration: 0.9,
   stagger: 0.09,
   ease: 'power3.out',
-  start: 85,
+  start: 70,
 })
 
 // However many lines there are, the last one starts within this many seconds.

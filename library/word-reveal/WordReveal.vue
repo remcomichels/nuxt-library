@@ -19,7 +19,7 @@ const props = withDefaults(defineProps<{
   stagger: 0.3,
   offset: 20,
   rotate: 5,
-  start: 90,
+  start: 70,
 })
 
 // The last word of a long text starts at most this many seconds after the first.

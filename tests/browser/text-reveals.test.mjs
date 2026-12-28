@@ -90,3 +90,30 @@ for (const [name, { root, hidden }] of Object.entries(ITEMS)) {
     }
   })
 }
+
+test('no text starts before it is well on the screen', async (t) => {
+  for (const [name, { root, hidden }] of Object.entries({ ...ITEMS, 'stagger-reveal': { root: 'main', hidden: '[data-animating]' } })) {
+    await t.test(name, async () => {
+      const { page, errors, close } = await openItem(name, { settings: { duration: 0.2, stagger: 0 } })
+      try {
+        const own = name === 'stagger-reveal' ? '.remco-stagger-reveal' : root
+        const topAt = part => page.evaluate(([own, part]) => {
+          scrollTo(0, document.querySelector(own).getBoundingClientRect().top + scrollY - innerHeight * part)
+        }, [own, part])
+        const waits = () => page.evaluate(([own, hidden]) => {
+          const first = document.querySelector(own)
+          return first.matches(hidden) || Boolean(first.querySelector(hidden))
+        }, [own, hidden])
+        await topAt(0.75)
+        await page.waitForTimeout(600)
+        assert.ok(await waits(), 'still waits')
+        await topAt(0.65)
+        await page.waitForTimeout(900)
+        assert.ok(!await waits(), 'has played')
+        assert.deepEqual(errors, [])
+      } finally {
+        await close()
+      }
+    })
+  }
+})

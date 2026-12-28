@@ -30,7 +30,7 @@ const props = withDefaults(defineProps<{
   duration: 1,
   distance: 40,
   ease: 'cubic-bezier(0.22, 1, 0.36, 1)',
-  start: 85,
+  start: 70,
 })
 
 // However many children there are, the last one starts within this many seconds.

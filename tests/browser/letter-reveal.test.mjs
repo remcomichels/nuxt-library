@@ -4,7 +4,11 @@ import { openItem, renderOnServer } from '../../scripts/browser.mjs'
 
 const NAME = 'letter-reveal'
 const TEXT = 'Quiet type, slowly coming into focus'
-const scrollToDemo = page => page.evaluate(() => scrollTo(0, innerHeight * 0.8))
+// Far enough for the last text of the demo to start too.
+const scrollToDemo = page => page.evaluate(() => {
+  const last = [...document.querySelectorAll('.remco-letter-reveal')].at(-1)
+  scrollTo(0, last.getBoundingClientRect().top + scrollY - innerHeight * 0.6)
+})
 const settled = page => page.waitForFunction(() =>
   scrollY > 0 && [...document.querySelectorAll('.remco-letter-reveal')].every(el =>
     !el.querySelector('.copy').firstChild && getComputedStyle(el.querySelector('.text')).opacity === '1'))

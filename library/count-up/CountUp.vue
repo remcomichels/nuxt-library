@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { useRaf } from '../_shared/useRaf'
 import { useReducedMotion } from '../_shared/useReducedMotion'
+import { whenReached } from '../_shared/whenReached'
 
 const props = withDefaults(defineProps<{
   /** The number to end on. */
@@ -17,6 +18,8 @@ const props = withDefaults(defineProps<{
   suffix?: string
   /** Language code for separators, such as 'en-US' or 'nl-NL'. */
   locale?: string
+  /** Counts when the top edge is this far down the screen, in % of its height. */
+  start?: number
 }>(), {
   from: 0,
   effect: 'count',
@@ -26,6 +29,7 @@ const props = withDefaults(defineProps<{
   prefix: '',
   suffix: '',
   locale: 'en-US',
+  start: 70,
 })
 
 // The same curves as the GSAP eases with these names.
@@ -42,13 +46,15 @@ const { reduced } = useReducedMotion()
 
 // False on the server, so the HTML holds only the final number.
 const counting = ref(false)
-const start = ref(props.from)
+const first = ref(props.from)
 const current = ref(props.value)
 const eased = ref(0)
 // Where the digits are, from the last one to the first, when a new value comes in halfway a roll.
 let held: number[] | undefined
 let progress = 0
 let visible = false
+let reached = false
+let stopWaiting: (() => void) | undefined
 let observer: IntersectionObserver | undefined
 let stopLoop: (() => void) | undefined
 
@@ -76,8 +82,8 @@ const digitsOf = (text: string): number[] => [...text].filter(char => /\d/.test(
 const plan = computed(() => {
   const text = formatNumber(props.value)
   if (props.effect !== 'roll' || !counting.value || digitsOf(text).length === 0) return null
-  const before = held ?? digitsOf(formatNumber(start.value)).reverse()
-  const way = props.value >= start.value ? 1 : -1
+  const before = held ?? digitsOf(formatNumber(first.value)).reverse()
+  const way = props.value >= first.value ? 1 : -1
   let left = digitsOf(text).length
   let changing = 0
   return [...text].map((char) => {
@@ -105,7 +111,7 @@ function pause(): void {
 }
 
 function resume(): void {
-  if (counting.value && visible) stopLoop ??= add(step)
+  if (counting.value && visible && reached) stopLoop ??= add(step)
 }
 
 function finish(): void {
@@ -121,7 +127,7 @@ function countFrom(number: number): void {
   held = columns.value?.flatMap(({ at }) => at ?? []).reverse()
   progress = 0
   eased.value = 0
-  start.value = number
+  first.value = number
   current.value = number
   counting.value = true
   resume()
@@ -132,7 +138,16 @@ function step(_time: number, deltaTime: number): void {
   if (progress >= 1) return finish()
   const ease = EASES[props.ease] ?? EASES['power2.out']
   eased.value = ease(progress)
-  current.value = start.value + (props.value - start.value) * eased.value
+  current.value = first.value + (props.value - first.value) * eased.value
+}
+
+function waitForScroll(): void {
+  stopWaiting?.()
+  if (!root.value || reached) return
+  stopWaiting = whenReached(root.value, props.start, () => {
+    reached = true
+    resume()
+  })
 }
 
 onMounted(() => {
@@ -143,16 +158,19 @@ onMounted(() => {
     else pause()
   })
   if (root.value) observer.observe(root.value)
+  waitForScroll()
 })
 
 onBeforeUnmount(() => {
   observer?.disconnect()
+  stopWaiting?.()
   pause()
 })
 
 watch(() => props.value, () => countFrom(current.value))
 // These only show during a count, so changing them plays it again.
 watch(() => [props.from, props.duration, props.ease, props.effect], () => countFrom(props.from))
+watch(() => props.start, waitForScroll)
 watch(reduced, (isReduced) => { if (isReduced) finish() })
 </script>
 
@@ -162,7 +180,7 @@ watch(reduced, (isReduced) => { if (isReduced) finish() })
     <span class="final">{{ format(value) }}</span>
     <template v-if="counting">
       <!-- Keeps the width steady when the first number is the wider one. -->
-      <span class="copy start" aria-hidden="true">{{ format(start) }}</span>
+      <span class="copy first" aria-hidden="true">{{ format(first) }}</span>
       <span v-if="columns" class="copy roll" aria-hidden="true">{{ prefix }}<template v-for="(column, i) in columns" :key="i"><span v-if="column.parts" class="digit"><span class="room">{{ column.char }}</span><span v-for="(part, p) in column.parts" :key="p" class="part" :style="{ transform: `translateY(${part.y}%)` }">{{ part.digit }}</span></span><template v-else>{{ column.char }}</template></template>{{ suffix }}</span>
       <span v-else class="copy" aria-hidden="true">{{ format(current) }}</span>
     </template>
@@ -186,7 +204,7 @@ watch(reduced, (isReduced) => { if (isReduced) finish() })
 
 /* Not visibility: hidden, because screen readers would skip it. */
 .is-counting .final,
-.start {
+.first {
   opacity: 0;
 }
 
