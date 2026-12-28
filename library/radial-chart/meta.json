@@ -1,6 +1,5 @@
 {
   "title": "Radial",
-  "new": true,
   "category": "Charts",
   "description": "Values around a circle, for things that return, such as the hours of a day or the months of a year.",
   "howItWorks": "Give it a list with one object per moment, the key with the names and the keys to draw. A hand goes around the circle when the chart comes into view, and the values grow behind it. Bars and columns of dots stand on the empty middle and point outwards, lines close around it, and rings give every moment an arc of its own. Values below zero go to the inside of a clear zero ring. The circle is as large as the names around it allow. Point at a moment, touch it or use the arrow keys: it stays bright, and the middle shows its value. When the data changes, everything glides. Screen readers get the same numbers as a table.",

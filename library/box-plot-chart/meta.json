@@ -1,6 +1,5 @@
 {
   "title": "Box plot",
-  "new": true,
   "category": "Charts",
   "description": "Boxes that show how values are spread: the middle, the usual range and the odd ones out.",
   "howItWorks": "Give it one object per group with the name and a list of numbers. The chart works out the rest. The line is the median: half of the values are below it. The box holds the middle half of the values, the whiskers show how far the others go, and the rings are values that lie far away. When the chart comes into view, the median appears, the box unfolds from it, the whiskers grow and the rings land. When the data changes, everything glides. Point at a box, touch it or use the arrow keys to see its numbers. Screen readers get the same numbers as a table.",

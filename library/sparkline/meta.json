@@ -1,6 +1,5 @@
 {
   "title": "Sparkline",
-  "new": true,
   "category": "Charts",
   "description": "A tiny chart without axes, for in a sentence, a table, a card or a menu.",
   "howItWorks": "Give it a list of numbers. It draws itself when it comes into view, and glides when the numbers change. A dot with a soft pulse shows where it is now. It is one small drawing however long the list is, so dozens fit on one page. Turn on interactive to show the value while pointing, touching or using the arrow keys. Give several the same sync name to compare them at the same moment. Screen readers hear the first, last, lowest and highest value.",

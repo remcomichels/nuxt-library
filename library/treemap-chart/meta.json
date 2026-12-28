@@ -1,6 +1,5 @@
 {
   "title": "Treemap",
-  "new": true,
   "category": "Charts",
   "description": "Parts of a whole as areas in each other: squares, cells or bubbles. Click a part to open it.",
   "howItWorks": "Give it one part with children, which can have children of their own. The larger the number, the larger the area. Branches grow one after another, and then break open into their parts. Turn on zoom to let visitors open a part with a click, a tap or Enter. A small arrow means there is more in it. Escape or the path above the chart goes back. When the data changes, all parts glide to their new place. Names only show where they fit. Point at a part, touch it or use the arrow keys to see its number. Screen readers get the same numbers as a table.",

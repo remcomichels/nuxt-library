@@ -1,6 +1,5 @@
 {
   "title": "Globe chart",
-  "new": true,
   "category": "Charts",
   "description": "A globe that colours each country by its value, and unfolds into a flat map.",
   "howItWorks": "Give it a list of countries and their values. Countries are three-letter codes (ISO 3166 alpha-3), such as NLD, JPN or USA. Kosovo is XKX. The colours run from low to high in steps, and the scale is below the globe. The globe turns into place while the countries get their colour. After that it turns slowly, and it stops while you point at it. Drag to turn it yourself. On a touch screen, drag sideways: up and down still scrolls the page. The arrow keys walk from the highest to the lowest value, and the globe turns to each country. Change view to map and the globe opens up into a flat map, on which countries have their true size compared to each other. It is drawn on a canvas. The numbers are also in a table for screen readers, and the server sends a still picture of the globe. The map file is about 50 kB.",
