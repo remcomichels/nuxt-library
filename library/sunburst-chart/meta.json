@@ -1,0 +1,40 @@
+{
+  "title": "Sunburst",
+  "category": "Charts",
+  "description": "A family tree of numbers as rings. Click a part to zoom in.",
+  "howItWorks": "Give it one part with children, which can have children of their own. The middle is the whole, and every ring outside it splits the ring before. Click, tap or press Enter on a part with children to zoom in. Click the middle, press Escape or use the path below the chart to go back. A thin line outside the last ring means there is more to open. When the data changes, all parts glide to their new place. Screen readers get the same numbers as a table.",
+  "useWhen": "Use it for a whole that splits into parts, and those into smaller parts, such as a budget. For one level, a donut or bar chart is clearer.",
+  "dependencies": {},
+  "shared": ["chart", "chartColors", "ChartFrame", "useSmooth", "useRaf", "useReducedMotion", "whenReached"],
+  "slot": "",
+  "usage": { "script": "const data = {\n  label: 'Home',\n  children: [\n    { label: 'Kitchen', children: [{ label: 'Tools', value: 320 }, { label: 'Oven', value: 890 }] },\n    { label: 'Garden', children: [{ label: 'Plants', value: 410 }, { label: 'Shed', value: 650 }] },\n    { label: 'Attic', value: 480 },\n  ],\n}" },
+  "settings": [
+    { "name": "data", "type": "advanced", "bind": "data", "description": "One part: a label with a value, or a label with children. A part with children is as big as they are together. Add a color to choose your own." },
+    { "name": "label", "type": "advanced", "example": "What we spent on the house", "description": "What the chart shows, in one sentence, for screen readers." },
+    { "name": "height", "type": "number", "default": 480, "min": 240, "max": 800, "step": 10, "description": "The height in pixels. The width follows the page. On a narrow page it is as high as it is wide." },
+    { "name": "rings", "type": "number", "default": 3, "min": 1, "max": 6, "step": 1, "description": "How many rings you see at once. Zoom in to see the deeper ones." },
+    { "name": "hole", "type": "number", "default": 30, "min": 10, "max": 80, "step": 1, "description": "The size of the middle, in % of the chart. A single ring gets a larger middle." },
+    { "name": "shade", "type": "number", "default": 20, "min": 0, "max": 60, "step": 1, "description": "How much each deeper ring moves towards the text colour, in %: lighter on a dark page, darker on a light page." },
+    { "name": "labels", "type": "boolean", "default": true, "description": "Shows the names inside the parts, where they fit." },
+    { "name": "legend", "type": "boolean", "default": true, "description": "Shows the names of the first ring above the chart. More than eight never get a legend." },
+    { "name": "duration", "type": "number", "default": 1.6, "min": 0, "max": 4, "step": 0.1, "description": "How long the entrance takes, in seconds. 0 skips it." },
+    { "name": "start", "type": "number", "default": 85, "min": 0, "max": 100, "step": 5, "description": "Plays when the top of the chart is this far down the screen, in % of the screen height." },
+    { "name": "format", "type": "advanced", "description": "A function that turns a value into text, such as value => `€${value}`." }
+  ],
+  "cssVariables": [
+    { "name": "--remco-chart-1", "default": "#338ced", "description": "Colour of the first series. All charts share these variables." },
+    { "name": "--remco-chart-2", "default": "#e76624", "description": "Colour of the second series." },
+    { "name": "--remco-chart-3", "default": "#00a888", "description": "Colour of the third series." },
+    { "name": "--remco-chart-4", "default": "#d28e05", "description": "Colour of the fourth series." },
+    { "name": "--remco-chart-5", "default": "#e24d8b", "description": "Colour of the fifth series." },
+    { "name": "--remco-chart-6", "default": "#0aac23", "description": "Colour of the sixth series." },
+    { "name": "--remco-chart-7", "default": "#9887ef", "description": "Colour of the seventh series." },
+    { "name": "--remco-chart-8", "default": "#eb6263", "description": "Colour of the eighth series." },
+    { "name": "--remco-chart-surface", "default": "Canvas", "description": "The background behind the chart. Dots get a thin edge in this colour." },
+    { "name": "--remco-chart-ink", "default": "currentcolor", "description": "Colour of the text." },
+    { "name": "--remco-chart-muted", "default": "66% of the text colour", "description": "Colour of the name in the middle and the path." },
+    { "name": "--remco-chart-grid", "default": "14% of the text colour", "description": "Colour of the empty ring when there is no data." },
+    { "name": "--remco-chart-tooltip-background", "default": "#1f1f1f", "description": "Background of the tooltip." },
+    { "name": "--remco-chart-tooltip-color", "default": "#f5f5f5", "description": "Text colour of the tooltip." }
+  ]
+}
