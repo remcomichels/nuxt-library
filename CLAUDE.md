@@ -50,6 +50,7 @@ Rules:
 - Charts share `ChartFrame` (size, entrance, legend, tooltip, keyboard, table), `ChartAxes`, `chart` (maths), `chartColors`
   and `useSmooth` in `_shared`; `library/line-chart` shows how. They share the `--remco-chart-*` variables too, and settings
   with the same name (`data`, `x`, `series`, `label`, `height`, `grid`, `legend`, `duration`, `start`, `format`) mean the same.
+- Never animate `fill` or `stroke` colours in `@keyframes`: with `color-mix()` and `currentcolor` that crashes the tab in Chrome 159.
 - Under 3 ms per frame on top of the empty page (`npm run measure <name>`).
 
 ## apps/docs

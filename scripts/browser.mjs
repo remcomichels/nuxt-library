@@ -10,6 +10,9 @@ import { createServer } from 'vite'
 const ROOT = join(import.meta.dirname, '..')
 const LIBRARY = join(ROOT, 'library')
 
+// Scoped styles get their id from the source, so the server and the browser agree.
+const plugin = () => vue({ features: { componentIdGenerator: (_path, source, _isProduction, hash) => hash(source) } })
+
 const main = (name, hydrate) => `
 import { createApp, createSSRApp, h, reactive } from 'vue'
 import Demo from '${join(LIBRARY, name, 'demo.vue')}'
@@ -46,7 +49,7 @@ export async function openItem(name, { settings, width = 1440, height = 900, red
     root: dir,
     cacheDir: join(dir, '.vite'),
     logLevel: 'error',
-    plugins: [vue()],
+    plugins: [plugin()],
     resolve: { alias: [{ find: /^(vue|gsap|cobe)(\/.*)?$/, replacement: `${join(ROOT, 'node_modules')}/$1$2` }] },
     server: { host: '127.0.0.1', port: 0, hmr: false, watch: null, fs: { allow: [ROOT, dir] } },
   })
@@ -82,7 +85,7 @@ export async function openItem(name, { settings, width = 1440, height = 900, red
 /** The HTML an item's demo produces on the server, where there is no window. */
 export async function renderOnServer(name) {
   const server = await createServer({
-    configFile: false, root: ROOT, logLevel: 'error', plugins: [vue()], appType: 'custom',
+    configFile: false, root: ROOT, logLevel: 'error', plugins: [plugin()], appType: 'custom',
     server: { middlewareMode: true, hmr: false, ws: false, watch: null },
     optimizeDeps: { noDiscovery: true },
   })

@@ -181,7 +181,8 @@ watch(() => props.count, (count) => { if (active.value !== null && active.value 
       </Transition>
     </div>
     <p class="hidden" aria-live="polite">{{ spoken }}</p>
-    <div class="hidden">
+    <!-- Only drawn again for new data, not on every frame or pointer move. -->
+    <div v-memo="[table, label]" class="hidden">
       <table>
         <caption>{{ label }}</caption>
         <thead><tr><th v-for="(column, i) in table.columns" :key="i" scope="col">{{ column }}</th></tr></thead>

@@ -1,5 +1,5 @@
 // npm run new <name> — start a library item.
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, utimesSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pascalCase } from './items.mjs'
 
@@ -52,6 +52,8 @@ defineProps<{ settings?: Record<string, unknown> }>()
 if (import.meta.main) {
   try {
     console.log(`✓ created ${createItem(join(import.meta.dirname, '../library'), process.argv[2])}`)
+    // A docs site that is already running only sees the new folder when this file changes.
+    utimesSync(join(import.meta.dirname, '../apps/docs/app/utils/library.ts'), new Date(), new Date())
     console.log('  Fill in meta.json, then run: npm run check')
   } catch (error) {
     console.error(error.message)

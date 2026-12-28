@@ -34,11 +34,13 @@ export function niceScale(min: number, max: number, count = 5): { min: number, m
 }
 
 const NUMBER = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 })
-const COMPACT = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 })
+const COMPACT = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 2 })
+/** With a real minus sign, which is as wide as a plus. */
+const write = (format: Intl.NumberFormat, value: number) => format.format(value + 0).replace('-', '−')
 /** 1284.5 → 1,284.5. The language is fixed, so server and browser agree. */
-export const formatNumber = (value: number): string => NUMBER.format(value + 0)
+export const formatNumber = (value: number): string => write(NUMBER, value)
 /** For axes: in full under 10,000, then 10K and 1.2M. */
-export const formatCompact = (value: number): string => Math.abs(value) < 10_000 ? formatNumber(value) : COMPACT.format(value)
+export const formatCompact = (value: number): string => Math.abs(value) < 10_000 ? formatNumber(value) : write(COMPACT, value)
 
 /** About how wide a label is, in pixels. A little generous. Works on the server. */
 export const labelWidth = (labels: string[], fontSize = 12): number =>
@@ -60,6 +62,7 @@ export function nearest(positions: number[], at: number): number | null {
 }
 
 const round = (value: number) => Math.round(value * 100) / 100
+const fine = (value: number) => Math.round(value * 10_000) / 10_000
 
 /**
  * The `d` of a line. A point whose y is NaN leaves a gap. `smooth` never goes
@@ -107,7 +110,8 @@ function slopesOf(points: ChartPoint[]): number[] {
 /** A point on a circle. Angles are in turns: 0 is the top, 0.25 the right. */
 export function onCircle(cx: number, cy: number, radius: number, turn: number): ChartPoint {
   const angle = (turn - 0.25) * Math.PI * 2
-  return { x: cx + Math.cos(angle) * radius, y: cy + Math.sin(angle) * radius }
+  // Rounded, because browsers and servers differ in the last digits of cos and sin.
+  return { x: fine(cx + Math.cos(angle) * radius), y: fine(cy + Math.sin(angle) * radius) }
 }
 
 /** The `d` of a ring segment, or of a pie slice when `inner` is 0. Angles are in turns. */

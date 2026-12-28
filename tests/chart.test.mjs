@@ -34,13 +34,16 @@ test('arcs start at the top and a full circle is drawn whole', () => {
   assert.equal(arcPath(0, 0, 5, 10, 0, 1).match(/A/g).length, 4)
   assert.doesNotMatch(arcPath(0, 0, 5, 10, 0, 3), /NaN/)
 })
+test('circle positions are the same on the server and in the browser', () => {
+  for (let turn = 0; turn < 1; turn += 0.013) assert.match(`${onCircle(195.5, 170, 131.7, turn).x}`, /^\d+(\.\d{1,4})?$/)
+})
 test('labels, nearest point, numbers and entrance', () => {
   assert.deepEqual(pickLabels(12, 600, 40), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11])
   assert.deepEqual(pickLabels(12, 240, 40), [0, 2, 4, 6, 8, 10])
   assert.deepEqual(pickLabels(0, 240, 40), [])
   assert.equal(nearest([0, 10, 20], 14), 1)
   assert.equal(nearest([], 14), null)
-  assert.deepEqual([950, 9500, 12_900, -2_000_000].map(formatCompact), ['950', '9,500', '12.9K', '-2M'])
+  assert.deepEqual([950, 9500, 12_900, 1_250_000, -2_000_000].map(formatCompact), ['950', '9,500', '12.9K', '1.25M', '−2M'])
   assert.equal(enter(0, 0, 5), 0)
   assert.equal(enter(1, 4, 5), 1)
   assert.ok(enter(0.5, 0, 5) > enter(0.5, 4, 5))
