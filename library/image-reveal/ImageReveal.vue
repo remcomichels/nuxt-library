@@ -140,15 +140,11 @@ onBeforeUnmount(() => {
 
 /* Without JavaScript, or with reduced motion, the image is simply visible. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  /* At once, without a transition: a fast image would show before the look is complete. */
   [data-state='server'] > .remco-image-reveal__content,
   [data-state='loading'] > .remco-image-reveal__content {
     filter: v-bind('filters[0]');
     transform: scale(v-bind(scale));
-  }
-
-  /* The old image softly takes that look while its replacement loads. */
-  [data-state='loading'] > .remco-image-reveal__content {
-    transition: filter 0.3s, transform 0.3s;
   }
 
   /* Safety net: if the JavaScript never arrives, show the image after 4 seconds. */

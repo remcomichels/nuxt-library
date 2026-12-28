@@ -33,17 +33,17 @@ function draw({ sky, sun, x, y, hills }: typeof scenes[number]): string {
 }
 
 const images = scenes.map(scene => ({ name: scene.name, alt: scene.alt, src: draw(scene) }))
-// The variants don't all end on the same image.
-const NEXT: Record<string, number> = { develop: 0, negative: 2, color: 0, light: 2 }
-const next = NEXT[String(props.settings?.effect)] ?? 1
-const index = ref(props.title ? (next + 2) % 3 : 0)
+// The variants don't all show the same image.
+const FIRST: Record<string, number> = { develop: 0, negative: 2, color: 0, light: 2 }
+const index = ref(props.title ? FIRST[String(props.settings?.effect)] ?? 1 : 0)
 const image = computed(() => images[index.value]!)
 
-// A variant shows the next image by itself once it is in view.
+// A variant puts its image on the page once it is in view, or you would miss the reveal.
+const seen = ref(!props.title)
 const root = ref<HTMLElement>()
 let stopWaiting: (() => void) | undefined
 onMounted(() => {
-  if (props.title && root.value) stopWaiting = whenReached(root.value, 60, () => { index.value = next })
+  if (props.title && root.value) stopWaiting = whenReached(root.value, 85, () => { seen.value = true })
 })
 onBeforeUnmount(() => stopWaiting?.())
 </script>
@@ -51,9 +51,10 @@ onBeforeUnmount(() => stopWaiting?.())
 <template>
   <div ref="root" class="demo">
     <p v-if="title" class="heading">{{ title }}</p>
-    <ImageReveal v-bind="settings" class="demo__frame">
+    <ImageReveal v-if="seen" v-bind="settings" class="demo__frame">
       <img :src="image.src" :alt="image.alt" width="1200" height="800">
     </ImageReveal>
+    <div v-else class="demo__room" />
     <div class="demo__bar">
       <span>{{ image.name }}</span>
       <button type="button" @click="index = (index + 1) % images.length">
@@ -72,6 +73,10 @@ onBeforeUnmount(() => stopWaiting?.())
 
 .demo__frame {
   border-radius: 12px;
+}
+
+.demo__room {
+  aspect-ratio: 1200 / 800;
 }
 
 .demo__frame img {

@@ -212,3 +212,22 @@ test('with reduced motion no effect changes the image', async () => {
     slow.finish()
   })
 })
+
+test('a new image never shows without its look, however fast it loads', async () => {
+  await withItem({ settings: { effect: 'light', duration: 0.3 } }, async ({ page }) => {
+    await page.waitForFunction(selector => getComputedStyle(document.querySelector(selector)).filter === 'none', CONTENT)
+    const slow = await slowImage(page)
+    // The look has to be complete in the first frame: the new image can be there in the next one.
+    const looks = await page.$eval(`${CONTENT} img`, async (img, src) => {
+      img.src = src
+      const looks = []
+      for (let i = 0; i < 3; i++) {
+        await new Promise(requestAnimationFrame)
+        looks.push(getComputedStyle(img.parentElement).filter)
+      }
+      return looks
+    }, slow.src)
+    assert.deepEqual([...new Set(looks)], ['brightness(0.04) saturate(0.4)'])
+    slow.finish()
+  })
+})
