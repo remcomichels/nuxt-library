@@ -1,21 +1,36 @@
 {
   "title": "Cursor",
   "category": "Pointer",
-  "description": "A dot that trails the pointer, grows over links and buttons, and can show a word such as \"View\".",
-  "howItWorks": "The dot moves a part of the remaining distance to the pointer in every frame, so it starts fast and lands softly. The component looks at the element under the pointer: links and buttons make the dot grow, and data-cursor=\"View\" on an element also shows that word. An empty data-cursor=\"\" makes the dot grow without a word. In text fields the dot disappears and the normal cursor takes over.",
+  "description": "A dot that trails the pointer, grows over links and buttons, and can show a word such as \"View\". It can also be a ring, leave a trail or wrap around your buttons.",
+  "howItWorks": "The dot moves a part of the remaining distance to the pointer in every frame, so it starts fast and lands softly. The component looks at the element under the pointer: links and buttons make the dot grow, and data-cursor=\"View\" on an element also shows that word. An empty data-cursor=\"\" makes the dot grow without a word. A trail remembers where the cursor was during the last moments and draws a shape through those places that gets thinner. With snap it measures the button and takes over its size and corners. In text fields the dot disappears and the normal cursor takes over.",
   "useWhen": "Place it once, without content, at the end of your layout to cover the whole page. Put content inside it to use it for one section only, such as a gallery. It is off on touch screens and with reduced motion, so the word must be an extra: the link itself still needs clear text. Don't use it on sites where people mostly read or fill in forms.",
   "dependencies": {},
   "shared": ["useRaf", "useReducedMotion"],
   "slot": "",
+  "variants": [
+    { "name": "Trail", "title": "Night Swim", "settings": { "size": 14, "hoverScale": 1, "smoothing": 0.12, "trail": "line", "trailTime": 0.5, "blend": false } },
+    { "name": "Beads", "title": "String of Pearls", "settings": { "size": 18, "smoothing": 0.1, "trail": "dots", "trailTime": 0.35 } },
+    { "name": "Ring", "title": "Full Circle", "settings": { "look": "ring", "size": 40, "hoverScale": 1.7, "smoothing": 0.35, "hideNative": true } },
+    { "name": "Frame", "title": "In the Frame", "settings": { "look": "ring", "size": 32, "hoverScale": 2, "smoothing": 0.2, "snap": true, "hideNative": true } },
+    { "name": "Inverted buttons", "title": "Day for Night", "settings": { "size": 18, "smoothing": 0.2, "snap": true } },
+    { "name": "Stretchy", "title": "Drop of Honey", "settings": { "size": 26, "hoverScale": 2.5, "smoothing": 0.45, "stretch": 1 } }
+  ],
   "settings": [
-    { "name": "size", "type": "number", "default": 16, "min": 4, "max": 60, "step": 1, "description": "Diameter of the dot in pixels." },
+    { "name": "look", "type": "choice", "default": "dot", "options": ["dot", "ring"], "description": "A filled dot, or a ring that comes after a small point. The point sits exactly on the pointer, so you can aim with it and hide the normal cursor." },
+    { "name": "size", "type": "number", "default": 16, "min": 4, "max": 60, "step": 1, "description": "Diameter of the dot or ring in pixels." },
     { "name": "hoverScale", "type": "number", "default": 4, "min": 1, "max": 10, "step": 0.5, "description": "How many times bigger the dot gets over links, buttons and elements with data-cursor. It grows more when a word needs the space." },
     { "name": "smoothing", "type": "number", "default": 0.25, "min": 0, "max": 2, "step": 0.05, "description": "Seconds the dot needs to catch up with the pointer. Higher is slower and softer, 0 follows exactly." },
+    { "name": "trail", "type": "choice", "default": "none", "options": ["none", "line", "dots"], "description": "What the cursor leaves behind while it moves: a line that gets thinner, or a string of smaller dots." },
+    { "name": "trailTime", "type": "number", "default": 0.4, "min": 0.1, "max": 1.5, "step": 0.05, "description": "Seconds of movement you see in the trail. Higher is a longer trail." },
+    { "name": "snap", "type": "boolean", "default": false, "description": "Wrap around a link or button instead of growing over it. Elements with a word keep the round dot." },
+    { "name": "stretch", "type": "number", "default": 0, "min": 0, "max": 1, "step": 0.1, "description": "How much the dot stretches when it moves fast. It needs some smoothing." },
     { "name": "hideNative", "type": "boolean", "default": false, "description": "Hide the normal cursor while the dot is showing. Off by default: the dot is always a little late, so without the normal cursor it is harder to aim. If you turn it on, use a lower smoothing." },
     { "name": "blend", "type": "boolean", "default": true, "description": "Invert the colours under the dot (mix-blend-mode: difference). It then shows on light and dark backgrounds, but hardly on middle grey." }
   ],
   "cssVariables": [
     { "name": "--remco-cursor-color", "default": "#fff", "description": "Colour of the dot. With blend on, white inverts fully. With blend off, the default is orange (#ff6a3d)." },
+    { "name": "--remco-cursor-trail-color", "default": "#fff", "description": "Colour of the trail. The same as the dot if you leave it out." },
+    { "name": "--remco-cursor-ring-width", "default": "1.5px", "description": "Thickness of the ring." },
     { "name": "--remco-cursor-text-color", "default": "#000", "description": "Colour of the word. Keep it black when blend is on." },
     { "name": "--remco-cursor-font-size", "default": "14px", "description": "Size of the word." },
     { "name": "--remco-cursor-z-index", "default": "9999", "description": "Which layer the dot is on. Raise it if something covers the dot." }

@@ -227,3 +227,132 @@ test('the native cursor returns in a modal dialog, which covers the dot', async 
     await page.evaluate(() => document.querySelector('#modal').remove())
   }
 })
+
+const set = settings => page.evaluate(settings => window.remco.set(settings), settings)
+const ART = '[data-cursor="View"]'
+const ROW = '.remco-cursor .row'
+/** Moves over the picture and measures halfway: [across, down] from the pointer to the far end of the trail. */
+const trailBehind = () => page.evaluate(() => {
+  const box = document.querySelector('.remco-cursor__trail path').getBoundingClientRect()
+  return { left: box.left, right: box.right, width: box.width, height: box.height }
+})
+
+for (const trail of ['line', 'dots']) {
+  test(`trail ${trail}: it reaches back along the way you came, then catches up and stops`, async () => {
+    await set({ trail, trailTime: 0.5, smoothing: 0 })
+    const { x, y } = await middleOf(page, ART)
+    await page.mouse.move(x - 150, y)
+    for (let step = 1; step <= 10; step++) {
+      await page.mouse.move(x - 150 + step * 25, y)
+      await page.waitForTimeout(16)
+    }
+    const moving = await trailBehind()
+    assert.ok(moving.width > 100, `${moving.width}px long`)
+    assert.ok(moving.left < x && moving.right > x + 80 && moving.right < x + 110, 'from the start to the pointer')
+    assert.ok(moving.height <= 17, 'no wider than the dot')
+    await page.waitForFunction(() => document.querySelector('.remco-cursor__trail path').getBoundingClientRect().width < 17)
+    await page.waitForTimeout(400)
+    const frames = await page.evaluate(async () => {
+      const request = window.requestAnimationFrame
+      let count = 0
+      window.requestAnimationFrame = callback => (count++, request.call(window, callback))
+      await new Promise(resolve => setTimeout(resolve, 150))
+      window.requestAnimationFrame = request
+      return count
+    })
+    assert.equal(frames, 0, 'at rest')
+    // Coming back somewhere else starts a new trail, without a line across the page.
+    await page.mouse.move(2, 2)
+    await dotIsGone(page)
+    await page.mouse.move(x + 100, y)
+    await page.waitForTimeout(60)
+    assert.ok((await trailBehind()).width < 17)
+  })
+}
+
+test('look ring: a point sits exactly on the pointer while the ring trails, and a word fills the ring', async () => {
+  await set({ look: 'ring', size: 36, hoverScale: 2, smoothing: 1 })
+  const { x, y } = await middleOf(page, ROW)
+  await page.mouse.move(x - 100, y)
+  await page.waitForTimeout(50)
+  await page.mouse.move(x + 100, y)
+  await page.waitForTimeout(60)
+  const middles = await page.evaluate(() => ['.remco-cursor__point', '.remco-cursor__dot'].map((selector) => {
+    const box = document.querySelector(selector).getBoundingClientRect()
+    return box.x + box.width / 2
+  }))
+  assert.ok(Math.abs(middles[0] - x - 100) < 1, 'the point')
+  assert.ok(middles[1] < x + 60, 'the ring')
+  await page.waitForFunction(DOT => getComputedStyle(document.querySelector(DOT)).backgroundColor === 'rgba(0, 0, 0, 0)', DOT)
+  await hover(page, ART)
+  await page.waitForFunction(DOT => getComputedStyle(document.querySelector(DOT)).backgroundColor === 'rgb(255, 255, 255)', DOT)
+})
+
+test('snap: it wraps around the button, stays there while the page scrolls, and lets go', async () => {
+  await set({ snap: true, smoothing: 0.1 })
+  const wraps = () => page.waitForFunction(([DOT, ROW]) => {
+    const dot = document.querySelector(DOT).getBoundingClientRect()
+    const row = document.querySelector(ROW).getBoundingClientRect()
+    return Math.abs(dot.width - row.width - 16) < 1 && Math.abs(dot.height - row.height - 16) < 1
+      && Math.abs(dot.y + dot.height / 2 - row.y - row.height / 2) < 8
+  }, [DOT, ROW], { timeout: 4000 })
+  await hover(page, ROW)
+  await wraps()
+  await page.evaluate(() => scrollBy(0, 14))
+  await wraps()
+  // A word needs the round dot.
+  const art = await hover(page, ART)
+  await dotIs(page, { ...art, min: 40, max: 120 })
+  // The button disappears while it is held.
+  await hover(page, ROW)
+  await wraps()
+  await page.evaluate(ROW => { document.querySelector(ROW).style.display = 'none' }, ROW)
+  await page.mouse.move(art.x, art.y)
+  await dotIs(page, { ...art, min: 40, max: 120 })
+  assert.deepEqual(item.errors, [])
+})
+
+test('stretch: the dot gets longer the way it moves and is round again at rest', async () => {
+  await set({ stretch: 1, smoothing: 0.6, hoverScale: 1 })
+  const { x, y } = await middleOf(page, ROW)
+  const shape = () => page.locator(DOT).evaluate((dot) => {
+    const box = dot.getBoundingClientRect()
+    return box.width / box.height
+  })
+  await page.mouse.move(x, y)
+  await page.waitForTimeout(500)
+  await page.mouse.move(x + 200, y)
+  await page.waitForTimeout(120)
+  assert.ok(await shape() > 1.4, `${await shape()}`)
+  await dotIs(page, { x: x + 200, y })
+  await page.waitForFunction((DOT) => {
+    const box = document.querySelector(DOT).getBoundingClientRect()
+    return Math.abs(box.width / box.height - 1) < 0.02
+  }, DOT)
+})
+
+test('the trail is really drawn, also on a site whose CSS reset limits images', async () => {
+  const reset = await page.addStyleTag({ content: 'img, svg { display: block; max-width: 100%; height: auto }' })
+  try {
+    await set({ trail: 'line', trailTime: 1.5, smoothing: 0, blend: false, size: 20 })
+    // A strip of the first row that the mouse has already left.
+    const { x, y } = await middleOf(page, ROW)
+    const clip = { x: x - 40, y: y - 6, width: 100, height: 12 }
+    await page.mouse.move(x - 180, y)
+    await page.mouse.move(x + 200, y, { steps: 12 })
+    await page.waitForTimeout(60)
+    const png = (await page.screenshot({ clip })).toString('base64')
+    const orange = await page.evaluate(async (png) => {
+      const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob())
+      const context = new OffscreenCanvas(image.width, image.height).getContext('2d')
+      context.drawImage(image, 0, 0)
+      const { data } = context.getImageData(0, 0, image.width, image.height)
+      let count = 0
+      for (let i = 0; i < data.length; i += 4) if (data[i] > 240 && data[i + 2] < 90) count++
+      return count / (data.length / 4)
+    }, png)
+    assert.ok(orange > 0.3, `${orange} of the strip is orange`)
+  } finally {
+    await reset.evaluate(style => style.remove())
+  }
+})
