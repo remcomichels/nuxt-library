@@ -1,0 +1,42 @@
+{
+  "title": "Pie",
+  "category": "Charts",
+  "description": "A pie or doughnut that sweeps open, with the names beside the slices.",
+  "howItWorks": "Give it a list of parts, each with a label and a value. The slices sweep open when the chart comes into view, while the total counts up in the hole. When there is no room for names beside the slices, a list with the values appears below. Point at a slice, touch it or use the arrow keys to see its value and share. When the data changes, the slices glide to their new size. Screen readers get all numbers as a table.",
+  "useWhen": "Use it for the parts of one whole, with a few parts that clearly differ in size. To compare parts of about the same size, a bar chart is clearer.",
+  "dependencies": {},
+  "shared": ["chart", "chartColors", "ChartFrame", "useSmooth", "useRaf", "useReducedMotion", "whenReached"],
+  "slot": "",
+  "usage": { "script": "const data = [\n  { label: 'Direct', value: 4200 },\n  { label: 'Search', value: 3100 },\n  { label: 'Social', value: 1700 },\n]" },
+  "settings": [
+    { "name": "data", "type": "advanced", "bind": "data", "description": "One object per part: a label, a value, and if you like a color. Zero, missing and negative values are left out of the drawing, but stay in the table." },
+    { "name": "label", "type": "advanced", "example": "Visitors per channel", "description": "What the chart shows, in one sentence, for screen readers." },
+    { "name": "height", "type": "number", "default": 320, "min": 160, "max": 640, "step": 10, "description": "The height in pixels. The width follows the page." },
+    { "name": "hole", "type": "number", "default": 66, "min": 0, "max": 90, "step": 1, "description": "Size of the hole, in % of the pie. 0 gives a full pie." },
+    { "name": "max", "type": "number", "default": 6, "min": 2, "max": 8, "step": 1, "description": "The most slices. With more parts than this, the smallest go together in one grey slice." },
+    { "name": "other", "type": "text", "default": "Other", "description": "Name of the slice for the smallest parts." },
+    { "name": "radius", "type": "number", "default": 5, "min": 0, "max": 24, "step": 1, "description": "Rounding of the corners in pixels." },
+    { "name": "labels", "type": "choice", "default": "auto", "options": ["auto", "list", "none"], "description": "Where the names are. Auto puts them beside the slices when there is room, and otherwise in a list with values below." },
+    { "name": "center", "type": "text", "default": "", "description": "Text in the hole. Empty shows the total. For your own HTML, use the slot." },
+    { "name": "caption", "type": "text", "default": "Total", "description": "Small text below the total, such as the unit." },
+    { "name": "duration", "type": "number", "default": 1.2, "min": 0, "max": 4, "step": 0.1, "description": "How long the entrance takes, in seconds. 0 skips it." },
+    { "name": "start", "type": "number", "default": 85, "min": 0, "max": 100, "step": 5, "description": "Plays when the top of the chart is this far down the screen, in % of the screen height." },
+    { "name": "format", "type": "advanced", "description": "A function that turns a value into text, such as value => `€${value}`." }
+  ],
+  "cssVariables": [
+    { "name": "--remco-chart-1", "default": "#338ced", "description": "Colour of the first series. All charts share these variables." },
+    { "name": "--remco-chart-2", "default": "#e76624", "description": "Colour of the second series." },
+    { "name": "--remco-chart-3", "default": "#00a888", "description": "Colour of the third series." },
+    { "name": "--remco-chart-4", "default": "#d28e05", "description": "Colour of the fourth series." },
+    { "name": "--remco-chart-5", "default": "#e24d8b", "description": "Colour of the fifth series." },
+    { "name": "--remco-chart-6", "default": "#0aac23", "description": "Colour of the sixth series." },
+    { "name": "--remco-chart-7", "default": "#9887ef", "description": "Colour of the seventh series." },
+    { "name": "--remco-chart-8", "default": "#eb6263", "description": "Colour of the eighth series." },
+    { "name": "--remco-chart-ink", "default": "currentcolor", "description": "Colour of the text." },
+    { "name": "--remco-chart-muted", "default": "66% of the text colour", "description": "Colour of the labels along the axes." },
+    { "name": "--remco-chart-grid", "default": "14% of the text colour", "description": "Colour of the grid lines." },
+    { "name": "--remco-chart-axis", "default": "32% of the text colour", "description": "Colour of the base line and the line at the pointer." },
+    { "name": "--remco-chart-tooltip-background", "default": "#1f1f1f", "description": "Background of the tooltip." },
+    { "name": "--remco-chart-tooltip-color", "default": "#f5f5f5", "description": "Text colour of the tooltip." }
+  ]
+}
