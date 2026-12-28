@@ -1,0 +1,42 @@
+{
+  "title": "Spiral gallery",
+  "category": "Gallery",
+  "new": true,
+  "description": "An endless spiral staircase of pictures that streams through the gallery. Drag it to turn it.",
+  "howItWorks": "All pictures are drawn as cards in one drawing on the graphics card (WebGL 2). Each card has its own number on an endless spiral, and the number decides which picture is on it. So the row starts again after the last picture, and a picture never changes while you see it. The cards bend with the spiral and follow its slope, so their edges join up. You see the back ones through the gaps, darker and mirrored. The drawing stops when it is off the screen. The real links and pictures stay in the page for screen readers and the keyboard. Without JavaScript or WebGL they are a plain row that scrolls sideways. With reduced motion the spiral stands still, but you can still drag it.",
+  "useWhen": "Use it for a set of pictures that look good together, such as covers, posters or projects. Three pictures are enough, eight or more look best. Don't use it when people must compare pictures or read small text on them. Drag sideways to turn it. Swiping up or down on a phone scrolls the page. The left and right arrow keys move one card, and Tab brings each link to the front. With a ref you can call next(), previous() and goTo(index). The select event gives the index of a clicked picture, and event.preventDefault() stops its link. Pictures from another website must allow reading with CORS headers, otherwise they stay invisible. Browsers allow about 16 WebGL drawings on one page. The gallery itself has no background, so give its parent one and set --remco-gallery-fade to the same colour.",
+  "dependencies": {},
+  "shared": ["CardStage", "cardRenderer", "useRaf", "useReducedMotion"],
+  "slot": "",
+  "usage": {"script": "const images = [\n  { src: '/one.jpg', alt: 'First picture', href: '/one' },\n  { src: '/two.jpg', alt: 'Second picture', href: '/two' },\n  { src: '/three.jpg', alt: 'Third picture', href: '/three' },\n]"},
+  "variants": [
+    { "name": "Spiral stream", "title": "Spiral stream", "settings": {"size": 80, "rise": 44, "cardSize": 20, "gap": 10, "ratio": 0.8, "closeness": 55, "tilt": 14, "speed": 1} },
+    { "name": "Tornado", "title": "Tornado of covers", "settings": {"taper": -0.75, "size": 84, "rise": 38, "cardSize": 18, "gap": 6, "speed": 1.2} },
+    { "name": "Ribbon", "title": "Ribbon of pictures", "settings": {"size": 120, "rise": 46, "cardSize": 12, "gap": 0, "ratio": 0.6, "rounding": 0, "tilt": -14, "dim": 0.75, "speed": 1.5} },
+    { "name": "Leaning", "title": "Leaning tower of discs", "settings": {"size": 88, "rise": 40, "cardSize": 21, "gap": 6, "rounding": 50, "tilt": -14, "roll": 26, "closeness": 35} }
+  ],
+  "settings": [
+    { "name": "images", "type": "advanced", "bind": "images", "description": "The pictures. Each has a src and an alt text, and if you like an href for where a click goes." },
+    { "name": "label", "type": "text", "default": "Gallery", "description": "Name of the gallery for screen readers. Say what is in it." },
+    { "name": "size", "type": "number", "default": 100, "min": 40, "max": 180, "step": 2, "description": "Width of the spiral, in % of the shortest side of the gallery." },
+    { "name": "rise", "type": "number", "default": 62, "min": 20, "max": 160, "step": 2, "description": "Height of one full turn, in % of the shortest side. Lower shows more turns." },
+    { "name": "cardSize", "type": "number", "default": 34, "min": 8, "max": 60, "step": 1, "description": "Width of a card, in % of the shortest side." },
+    { "name": "gap", "type": "number", "default": 8, "min": 0, "max": 100, "step": 1, "description": "Space between two cards, in % of the width of a card. 0 makes one closed band." },
+    { "name": "ratio", "type": "number", "default": 1, "min": 0.4, "max": 2.5, "step": 0.05, "description": "Width divided by height of a card. Pictures with another shape are cut to fit." },
+    { "name": "rounding", "type": "number", "default": 6, "min": 0, "max": 50, "step": 1, "description": "Round corners, in % of the shortest side of a card. 50 makes a square card round." },
+    { "name": "taper", "type": "number", "default": 0, "min": -0.8, "max": 0.8, "step": 0.05, "description": "Makes the spiral narrower at the top. A negative number makes it narrower at the bottom, like a tornado. 0 is straight." },
+    { "name": "bend", "type": "boolean", "default": true, "description": "The cards follow the curve of the spiral. Off keeps them flat." },
+    { "name": "tilt", "type": "number", "default": 8, "min": -45, "max": 45, "step": 1, "description": "Leans the spiral forward or backward, in degrees." },
+    { "name": "roll", "type": "number", "default": 0, "min": -60, "max": 60, "step": 1, "description": "Turns the whole spiral like a clock, in degrees." },
+    { "name": "closeness", "type": "number", "default": 40, "min": 1, "max": 100, "step": 1, "description": "Strength of the 3D effect. Higher makes the front much larger than the back." },
+    { "name": "dim", "type": "number", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "description": "How much darker the back is. 0 is just as bright, 1 is the colour of --remco-gallery-fade." },
+    { "name": "speed", "type": "number", "default": 0.6, "min": -4, "max": 4, "step": 0.1, "description": "Cards per second. A negative number moves down, 0 stands still." },
+    { "name": "paused", "type": "boolean", "default": false, "description": "Stops the movement. For your own pause button. You can still drag." },
+    { "name": "smoothing", "type": "number", "default": 0.9, "min": 0, "max": 2, "step": 0.05, "description": "Seconds it glides on after you let go. 0 stops at once." }
+  ],
+  "cssVariables": [
+    { "name": "--remco-gallery-height", "default": "min(80svh, 640px)", "description": "Height of the gallery." },
+    { "name": "--remco-gallery-fade", "default": "#08080a", "description": "The colour that the back darkens to. Use the colour of your page." },
+    { "name": "--remco-gallery-focus", "default": "#fff", "description": "Colour of the border around the picture or gallery with keyboard focus." }
+  ]
+}
