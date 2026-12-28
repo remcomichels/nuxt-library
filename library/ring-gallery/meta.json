@@ -1,0 +1,41 @@
+{
+  "title": "Ring gallery",
+  "category": "Gallery",
+  "new": true,
+  "description": "Pictures on a ring that turns in 3D. It stops at every picture or keeps turning, sideways or from bottom to top, and you can drag it.",
+  "howItWorks": "Every picture is a card on a ring. The graphics card draws them (WebGL 2, see cardRenderer.ts) and bends each card along the curve. When there are too few pictures, they come round more than once. When there are too many, the cards get smaller. The ring turns by itself, waits when the mouse is on a link, and glides on after you drag it. A list with the real pictures and links stays in the page for screen readers. Tab goes from link to link and brings that picture to the front, and the arrow keys go one picture on or back. Without JavaScript or WebGL you see that list as a plain row that scrolls sideways. With reduced motion the ring stands still, but you can still drag it.",
+  "useWhen": "Use it for a series of covers, posters or projects that look good together. Around 8 to 24 pictures work best. All cards have the same shape, and what doesn't fit is cut off, so keep the important part in the middle. Don't use it when people need to compare pictures or find one quickly: a normal grid is better for that. A picture from another website must allow reading with CORS headers, otherwise its card stays empty. Browsers allow about 16 WebGL drawings on one page. Movement that doesn't stop needs a pause button: use paused for that. With a ref you can call next(), previous() and goTo(index), for your own buttons. The select event gives the index when someone clicks a picture.",
+  "dependencies": {},
+  "shared": ["CardStage", "cardRenderer", "useRaf", "useReducedMotion"],
+  "slot": "",
+  "usage": { "script": "const images = [\n  { src: '/one.jpg', alt: 'A red chair', href: '/one' },\n  { src: '/two.jpg', alt: 'A glass lamp', href: '/two' },\n  { src: '/three.jpg', alt: 'A round table', href: '/three' },\n]" },
+  "variants": [
+    { "name": "Cover ring", "title": "Record covers, one at a time", "settings": { "ringSize": 330, "cardSize": 80, "rounding": 5, "dim": 0.8 } },
+    { "name": "Cover ring vertical", "title": "Record covers, from bottom to top", "settings": { "direction": "vertical", "ringSize": 270, "cardSize": 66 } },
+    { "name": "Showcase stream", "title": "A floating band of covers", "settings": { "stepped": false, "ringSize": 155, "cardSize": 37, "tilt": 24, "roll": 20, "rounding": 20, "dim": 0.6, "closeness": 35 } },
+    { "name": "Merry-go-round", "title": "Flat covers on a merry-go-round", "settings": { "stepped": false, "bend": false, "ringSize": 155, "cardSize": 33, "ratio": 0.8, "rounding": 5, "tilt": 12, "dim": 0.6 } }
+  ],
+  "settings": [
+    { "name": "images", "type": "advanced", "bind": "images", "description": "The pictures: src, alt (describes the picture for screen readers) and, if you like, href (where a click goes)." },
+    { "name": "label", "type": "text", "default": "Gallery", "description": "Name of the gallery for screen readers." },
+    { "name": "direction", "type": "choice", "default": "horizontal", "options": ["horizontal", "vertical"], "description": "Turns sideways, or from bottom to top. You drag it the same way. On a touch screen you always drag sideways, because up and down scrolls the page." },
+    { "name": "ringSize", "type": "number", "default": 240, "min": 60, "max": 500, "step": 5, "description": "Diameter of the ring, in % of the shortest side of the gallery. Higher lets the sides run out of view, and gives many pictures more room." },
+    { "name": "cardSize", "type": "number", "default": 58, "min": 10, "max": 100, "step": 1, "description": "Width of a card, in % of the shortest side of the gallery. Cards get smaller by themselves when the pictures don't fit on the ring." },
+    { "name": "ratio", "type": "number", "default": 1, "min": 0.4, "max": 2.5, "step": 0.05, "description": "Width of a card divided by its height. 1 is a square, 0.75 is upright." },
+    { "name": "rounding", "type": "number", "default": 8, "min": 0, "max": 50, "step": 1, "description": "How round the corners are, in % of the shortest side of a card." },
+    { "name": "bend", "type": "boolean", "default": true, "description": "Bends the cards along the ring. Without it they stay flat." },
+    { "name": "tilt", "type": "number", "default": 0, "min": -60, "max": 60, "step": 1, "description": "Leans the ring so you see into it, in degrees. Above 0 you look from above, below 0 from below. A vertical ring turns to the side." },
+    { "name": "roll", "type": "number", "default": 0, "min": -90, "max": 90, "step": 1, "description": "Turns the whole ring like the hand of a clock, in degrees." },
+    { "name": "closeness", "type": "number", "default": 40, "min": 1, "max": 100, "step": 1, "description": "Strength of the 3D effect. Higher makes the back much smaller than the front." },
+    { "name": "dim", "type": "number", "default": 0.7, "min": 0, "max": 1, "step": 0.05, "description": "How much darker the back is. 0 keeps every card bright." },
+    { "name": "speed", "type": "number", "default": 0.5, "min": -3, "max": 3, "step": 0.1, "description": "How many cards come by per second. A negative number goes the other way. 0 only moves when you drag." },
+    { "name": "stepped", "type": "boolean", "default": true, "description": "Stands still at every card for a moment. Without it the ring keeps turning." },
+    { "name": "paused", "type": "boolean", "default": false, "description": "Stops the movement. Use it for your own pause button. Dragging still works." },
+    { "name": "smoothing", "type": "number", "default": 0.9, "min": 0, "max": 3, "step": 0.1, "description": "Seconds the ring glides on after you let go. 0 stops at once." }
+  ],
+  "cssVariables": [
+    { "name": "--remco-gallery-height", "default": "min(80svh, 640px)", "description": "Height of the gallery." },
+    { "name": "--remco-gallery-fade", "default": "#08080a", "description": "The colour the back darkens to. Use the colour of your page." },
+    { "name": "--remco-gallery-focus", "default": "#fff", "description": "Colour of the line around the picture that has keyboard focus." }
+  ]
+}

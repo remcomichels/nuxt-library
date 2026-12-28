@@ -53,6 +53,8 @@ Rules:
   with the same name (`data`, `x`, `series`, `label`, `height`, `grid`, `legend`, `duration`, `start`, `format`) mean the same.
 - Options that charts share: `ChartBehind` (`background`, `bands`), `ChartFront` (`trend`, `values`, `notes`, the selected range), `ChartFill` (`fill` as `pattern` or `dither`),
   `ChartBrush` (`brush`), `ChartAxes` (`gridLines`, a second scale through `yRight`) and `ChartFrame` (`select`, `loading`). Their maths is in `chartExtras`. `line-chart` and `area-chart` use all of it. `tests/browser/chart-options.test.mjs` tests them in every chart that has them.
+- The 3D picture galleries share `CardStage` (loading, WebGL, dragging, clicking, keyboard, the plain list) and `cardRenderer` (drawing, and which card is under the pointer). An item only says
+  where its cards go (`arrange`, `spacing`, `find`); `library/ring-gallery` shows how. Settings and `--remco-gallery-*` variables with the same name mean the same. `demoCovers` has pictures for their demos.
 - `active`, `range` and the other models of `ChartFrame` only change once the parent has the new value: don't read them back right after writing them.
 - Never animate `fill` or `stroke` colours in `@keyframes`: with `color-mix()` and `currentcolor` that crashes the tab in Chrome 159.
 - Under 3 ms per frame on top of the empty page (`npm run measure <name>`).
