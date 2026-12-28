@@ -18,6 +18,11 @@ const filesCode = `my-website/
     _shared/useRaf.ts`
 const schemeCode = `html {
   color-scheme: dark;
+}
+
+/* Only with a theme switch that sets data-theme on <html> */
+html[data-theme='light'] {
+  color-scheme: light;
 }`
 const viteCode = `<script setup lang="ts">
 import Marquee from '@/components/remco/marquee/Marquee.vue'
@@ -50,7 +55,8 @@ import Marquee from '@/components/remco/marquee/Marquee.vue'
     </p>
     <NuxtDocsCodeBlock :code="schemeCode" label="main.css" />
     <p>
-      With a theme switch, change <code>color-scheme</code> along with it. Write your own colours as
+      With a theme switch, change <code>color-scheme</code> along with it, in your CSS and not from a
+      script: the build translates it for older browsers. Write your own colours as
       <code>light-dark(#fff, #000)</code> and they follow too.
     </p>
 
