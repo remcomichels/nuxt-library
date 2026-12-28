@@ -1,16 +1,18 @@
 .docs-playground {
+  padding-bottom: max(80px, @vw80);
+
+  .docs-code-block {
+    margin: max(24px, @vw24) 0 0;
+  }
+}
+
+.docs-playground-main {
   display: grid;
   grid-template-columns: minmax(0, 1fr) max(240px, @vw240);
   gap: max(24px, @vw24);
-  padding-bottom: max(80px, @vw80);
 
   @media (max-width: 768px) {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .docs-code-block {
-    grid-column: 1 / -1;
-    margin: 0;
   }
 }
 
