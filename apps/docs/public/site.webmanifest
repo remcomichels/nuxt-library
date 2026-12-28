@@ -1,6 +1,6 @@
 {
-  "name": "Remco",
-  "short_name": "Remco",
+  "name": "remco/ui",
+  "short_name": "remco/ui",
   "icons": [
     {
       "src": "/web-app-manifest-192x192.png",
@@ -15,7 +15,7 @@
       "purpose": "maskable"
     }
   ],
-  "theme_color": "#ffffff",
-  "background_color": "#ffffff",
+  "theme_color": "#0e0e0e",
+  "background_color": "#0e0e0e",
   "display": "standalone"
 }

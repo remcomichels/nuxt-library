@@ -60,17 +60,12 @@ export default defineNuxtConfig({
 			link: [
 				{
 					rel: "icon",
-					type: "image/png",
-					sizes: "96x96",
-					href: "/favicon-96x96.png",
-				},
-				{
-					rel: "icon",
 					type: "image/svg+xml",
 					href: "/favicon.svg",
 				},
 				{
-					rel: "shortcut icon",
+					rel: "icon",
+					sizes: "32x32",
 					href: "/favicon.ico",
 				},
 				{
