@@ -33,6 +33,15 @@ test('the short code of a variant is only the tag', () => {
   const chart = { slot: '', settings: [{ name: 'data', type: 'advanced', bind: 'data' }, { name: 'brush', type: 'boolean', default: false }], usage: { script: 'const data = []' } }
   assert.equal(tagSnippet('line-chart', chart, { brush: true }), '<RemcoLineChart :data="data" brush />')
 })
+test('a line that gets too long is split', () => {
+  const glass = { slot: '<p style="margin: 0; padding: 32px">Your content</p>', settings: [{ name: 'blur', type: 'number', default: 8 }] }
+  assert.equal(tagSnippet('glass', glass, { blur: 16 }), '<RemcoGlass :blur="16">\n  <p style="margin: 0; padding: 32px">Your content</p>\n</RemcoGlass>')
+  const globe = { slot: '', settings: ['color', 'markerColor', 'glowColor'].map(name => ({ name, type: 'text' })) }
+  assert.equal(
+    tagSnippet('globe', globe, { color: '#8fd3ff', markerColor: '#ffffff', glowColor: 'rebeccapurple' }),
+    '<RemcoGlobe\n  color="#8fd3ff"\n  marker-color="#ffffff"\n  glow-color="rebeccapurple"\n/>',
+  )
+})
 test('without slot text the tag closes itself', () => {
   assert.equal(usageSnippet('thinking-orb', { ...meta, slot: '' }, {}), '<RemcoThinkingOrb />')
 })

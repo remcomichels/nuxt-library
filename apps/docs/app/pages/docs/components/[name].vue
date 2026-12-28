@@ -8,8 +8,8 @@ const item = LIBRARY.find(({ name }) => name === route.params.name)
 if (!item) throw createError({ status: 404, statusText: 'This component does not exist', fatal: true })
 
 const { name, meta } = item
-// Charts need room: their variants get the full width.
-const wideVariants = meta.category === 'Charts'
+// Their variants get the full width with the code below, the others are cards.
+const wideVariants = ['Charts', 'Backgrounds'].includes(meta.category)
 const dependencies = Object.keys(meta.dependencies)
 
 useSeoMeta({ title: `${meta.title} | remco/ui`, description: meta.description })
