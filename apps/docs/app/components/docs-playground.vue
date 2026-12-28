@@ -1,6 +1,6 @@
 <template>
   <div class="docs-playground">
-    <div class="docs-demo docs-playground-preview">
+    <div ref="preview" class="docs-demo docs-playground-preview" :class="{ 'is-sticky': sticky }" :style="{ '--preview-height': `${height}px` }">
       <component :is="item.demo" :settings="values" />
     </div>
 
@@ -103,6 +103,15 @@ const values = ref<LibraryValues>({ ...defaults(), ...props.start })
 // The slider and its thumb have no single form element a <label> can point to.
 const inputId = (setting: LibrarySetting) => setting.type === 'number' ? undefined : `${id}-${setting.name}-input`
 const numberValue = (setting: LibrarySetting) => Number(values.value[setting.name] ?? setting.min ?? 0)
+
+// The preview stays in view while you change the settings. Not when it is taller than the screen, or when the
+// component plays with the scroll of the page: those have to move along. On a phone the settings are below
+// it and need room too.
+const preview = useTemplateRef<HTMLElement>('preview')
+const { height } = useElementSize(preview)
+const screen = useWindowSize()
+const sticky = computed(() => props.item.meta.category !== 'Scroll'
+  && height.value <= screen.height.value * (screen.width.value > 768 ? 1 : 0.6))
 
 function reset() {
   values.value = defaults()

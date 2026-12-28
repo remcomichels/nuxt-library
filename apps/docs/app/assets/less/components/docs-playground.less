@@ -15,7 +15,24 @@
 }
 
 .docs-playground-preview {
+  align-self: start;
+  min-width: 0;
   margin: 0;
+
+  // Below the top bar. One that only just fits on the screen goes up a little, so its bottom shows.
+  &.is-sticky {
+    position: sticky;
+    top: min(calc(var(--docs-topbar-height) + max(24px, @vw24)), calc(100vh - var(--preview-height, 0px) - max(24px, @vw24)));
+
+    // The settings scroll away underneath it.
+    @media (max-width: 768px) {
+      top: var(--docs-topbar-height);
+      z-index: 1;
+      padding-block: 16px;
+      border-bottom: 1px solid var(--docs-border);
+      background: var(--docs-bg);
+    }
+  }
 }
 
 .docs-playground-controls {

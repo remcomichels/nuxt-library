@@ -48,7 +48,9 @@ html {
 }
 
 body {
-  overflow-x: clip;
+  // An open dropdown or window sets overflow: hidden here. That turns the body into a scroll
+  // container of its own, and everything with position: sticky jumps up.
+  overflow: clip visible !important;
   font-family: @body;
   font-size: 16px;
   font-size: clamp(16px, 1.2vw, (0.012 * @max-screen));
