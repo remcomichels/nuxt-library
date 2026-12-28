@@ -33,14 +33,17 @@ function draw({ sky, sun, x, y, hills }: typeof scenes[number]): string {
 }
 
 const images = scenes.map(scene => ({ name: scene.name, alt: scene.alt, src: draw(scene) }))
-const index = ref(0)
+// The variants don't all end on the same image.
+const NEXT: Record<string, number> = { develop: 0, negative: 2, color: 0, light: 2 }
+const next = NEXT[String(props.settings?.effect)] ?? 1
+const index = ref(props.title ? (next + 2) % 3 : 0)
 const image = computed(() => images[index.value]!)
 
 // A variant shows the next image by itself once it is in view.
 const root = ref<HTMLElement>()
 let stopWaiting: (() => void) | undefined
 onMounted(() => {
-  if (props.title && root.value) stopWaiting = whenReached(root.value, 60, () => { index.value = 1 })
+  if (props.title && root.value) stopWaiting = whenReached(root.value, 60, () => { index.value = next })
 })
 onBeforeUnmount(() => stopWaiting?.())
 </script>

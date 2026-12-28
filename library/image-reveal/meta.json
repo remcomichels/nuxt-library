@@ -1,20 +1,24 @@
 {
   "title": "Image reveal",
   "category": "Image",
-  "description": "An image that starts blurred and slightly zoomed in, and becomes sharp when it has loaded.",
-  "howItWorks": "The image sits in a frame that hides everything outside its edges. CSS keeps it blurred while it loads. When the browser says the image is ready, one short animation removes the blur and the zoom. If you change the image later, the old one blurs and the new one is revealed the same way.",
+  "description": "An image that is blurred, pale, dark or without color while it loads, and becomes itself when it is ready.",
+  "howItWorks": "The image sits in a frame that hides everything outside its edges. CSS filters change its look while it loads. When the browser says the image is ready, one short animation brings back its real colors, focus and size. If you change the image later, the old one takes that look and the new one is revealed the same way.",
   "useWhen": "Use it for large images near the top of a page, and for images that change, such as a gallery. Put one <img>, <picture> or <NuxtImg> inside, and give it a width and height so the page does not jump. Don't use it for logos, icons or long lists of small images. It reacts to loading, not to scrolling, so an image further down can be sharp before anyone sees it.",
   "dependencies": {},
   "shared": ["useReducedMotion"],
   "slot": "<img src=\"/photo.jpg\" alt=\"A photo\">",
   "variants": [
     { "name": "Out of focus", "title": "A lens finding its focus", "settings": { "blur": 60, "scale": 1, "duration": 2 } },
-    { "name": "Zoom only", "title": "One step back", "settings": { "blur": 0, "scale": 1.5, "duration": 1.6 } },
-    { "name": "Quick and soft", "title": "A blink", "settings": { "blur": 8, "scale": 1.02, "duration": 0.5 } }
+    { "name": "Developing photo", "title": "Fresh from the camera", "settings": { "effect": "develop", "scale": 1, "duration": 3 } },
+    { "name": "Film negative", "title": "Held against the light", "settings": { "effect": "negative", "scale": 1.05, "duration": 2.4 } },
+    { "name": "Color comes in", "title": "Before and after color film", "settings": { "effect": "color", "scale": 1, "duration": 2.6 } },
+    { "name": "Lights on", "title": "Someone found the switch", "settings": { "effect": "light", "scale": 1.05, "duration": 2 } },
+    { "name": "Zoom only", "title": "One step back", "settings": { "blur": 0, "scale": 1.5, "duration": 1.6 } }
   ],
   "settings": [
-    { "name": "duration", "type": "number", "default": 1.2, "min": 0.2, "max": 4, "step": 0.1, "description": "How long the image takes to become sharp, in seconds." },
-    { "name": "blur", "type": "number", "default": 20, "min": 0, "max": 60, "step": 1, "description": "How blurred the image is at the start, in pixels." },
+    { "name": "effect", "type": "choice", "default": "blur", "options": ["blur", "develop", "negative", "color", "light"], "description": "How the image looks while it loads. Blur is out of focus, develop a photo that is still pale, negative a film negative, color black and white, and light almost dark." },
+    { "name": "duration", "type": "number", "default": 1.2, "min": 0.2, "max": 4, "step": 0.1, "description": "How long the image takes to become itself once it is ready, in seconds." },
+    { "name": "blur", "type": "number", "default": 20, "min": 0, "max": 60, "step": 1, "description": "How blurred the image is at the start, in pixels. Only for the blur effect." },
     { "name": "scale", "type": "number", "default": 1.1, "min": 1, "max": 1.5, "step": 0.01, "description": "How far the image is zoomed in at the start. 1 is no zoom." },
     { "name": "ease", "type": "advanced", "default": "cubic-bezier(0.215, 0.61, 0.355, 1)", "description": "The rhythm of the movement. Any CSS easing, such as ease-out or cubic-bezier(…)." }
   ],

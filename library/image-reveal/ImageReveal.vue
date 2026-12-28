@@ -1,26 +1,53 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useReducedMotion } from '../_shared/useReducedMotion'
 
+type Effect = 'blur' | 'develop' | 'negative' | 'color' | 'light'
+
 const props = withDefaults(defineProps<{
-  /** Seconds the image takes to become sharp. */
+  /** How the image looks while it loads, and changes from when it is ready. */
+  effect?: Effect
+  /** Seconds the image takes to become normal. */
   duration?: number
-  /** Blur at the start, in px. */
+  /** Blur at the start, in px. Only for the blur effect. */
   blur?: number
   /** Size at the start. 1 is no zoom. */
   scale?: number
   /** Any CSS easing. */
   ease?: string
 }>(), {
+  effect: 'blur',
   duration: 1.2,
   blur: 20,
   scale: 1.1,
   ease: 'cubic-bezier(0.215, 0.61, 0.355, 1)',
 })
 
+// From how it waits to the plain image. Every step has the same filters in the same order, so the browser can move between them.
+const filters = computed<string[]>(() => {
+  // A look that comes back in the list holds for a moment, or you would miss it.
+  const pale = 'sepia(0.8) saturate(0.3) contrast(0.15) brightness(1.7)'
+  const [negative, positive] = ['invert(1) saturate(0.5)', 'invert(0) saturate(1)']
+  const gray = 'grayscale(1) contrast(1.15)'
+  const dark = 'brightness(0.04) saturate(0.4)'
+  return {
+    blur: [`blur(${props.blur}px)`, 'blur(0px)'],
+    // Pale paper, then the shapes in brown, then the colours.
+    develop: [
+      pale, pale,
+      'sepia(0.7) saturate(0.6) contrast(0.7) brightness(1.25)',
+      'sepia(0) saturate(1) contrast(1) brightness(1)',
+    ],
+    negative: [negative, negative, negative, positive, positive],
+    color: [gray, gray, 'grayscale(0) contrast(1)'],
+    // A little too bright for a moment, like a lamp that is switched on.
+    light: [dark, dark, dark, 'brightness(1.35) saturate(1.1)', 'brightness(1) saturate(1)'],
+  }[props.effect]
+})
+
 const { reduced } = useReducedMotion()
 const content = ref<HTMLElement>()
-// 'server' until the component is mounted. 'server' and 'loading' are blurred, in the CSS below.
+// 'server' until the component is mounted. 'server' and 'loading' have the look of the effect, in the CSS below.
 const state = ref<'server' | 'loading' | 'shown'>('server')
 
 let image: HTMLImageElement | null = null
@@ -35,10 +62,10 @@ function reveal(): void {
   state.value = 'shown'
   // A failed image has no width: show its alt text right away.
   if (reduced.value || !image?.naturalWidth) return
-  animation = content.value?.animate([
-    { filter: `blur(${props.blur}px)`, transform: `scale(${props.scale})` },
-    { filter: 'blur(0px)', transform: 'scale(1)' },
-  ], { duration: props.duration * 1000, easing: CSS.supports('transition-timing-function', props.ease) ? props.ease : 'ease-out' })
+  animation = content.value?.animate({
+    filter: filters.value,
+    transform: [`scale(${props.scale})`, 'scale(1)'],
+  }, { duration: props.duration * 1000, easing: CSS.supports('transition-timing-function', props.ease) ? props.ease : 'ease-out' })
 }
 
 function revealIfLoaded(): void {
@@ -63,7 +90,7 @@ function onChange(mutations: MutationRecord[]): void {
 onMounted(() => {
   if (!content.value) return
   image = findImage()
-  // Already visible without blur (JavaScript came late): don't blur it again.
+  // Already visible in full (JavaScript came late): don't start over.
   const alreadySharp = /^(none|blur\(0px\))$/.test(getComputedStyle(content.value).filter)
   state.value = alreadySharp ? 'shown' : 'loading'
   // The load event of a cached image may have passed already.
@@ -73,7 +100,7 @@ onMounted(() => {
   observer.observe(content.value, { childList: true, subtree: true, attributeFilter: ['src', 'srcset'] })
 })
 
-watch(() => [props.duration, props.blur, props.scale, props.ease], () => {
+watch(() => [props.effect, props.duration, props.blur, props.scale, props.ease], () => {
   if (state.value === 'shown') reveal()
 })
 watch(reduced, (value) => { if (value) animation?.cancel() })
@@ -115,16 +142,16 @@ onBeforeUnmount(() => {
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   [data-state='server'] > .remco-image-reveal__content,
   [data-state='loading'] > .remco-image-reveal__content {
-    filter: blur(v-bind('`${blur}px`'));
+    filter: v-bind('filters[0]');
     transform: scale(v-bind(scale));
   }
 
-  /* The old image blurs softly while its replacement loads. */
+  /* The old image softly takes that look while its replacement loads. */
   [data-state='loading'] > .remco-image-reveal__content {
     transition: filter 0.3s, transform 0.3s;
   }
 
-  /* Safety net: if the JavaScript never arrives, sharpen after 4 seconds. */
+  /* Safety net: if the JavaScript never arrives, show the image after 4 seconds. */
   [data-state='server'] > .remco-image-reveal__content {
     animation: remco-image-reveal-fallback 1s 4s forwards;
   }
@@ -132,7 +159,7 @@ onBeforeUnmount(() => {
 
 @keyframes remco-image-reveal-fallback {
   to {
-    filter: blur(0);
+    filter: none;
     transform: none;
   }
 }

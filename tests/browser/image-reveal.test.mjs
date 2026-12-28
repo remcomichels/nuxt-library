@@ -177,3 +177,38 @@ test('an ease the browser does not know still reveals', async () => {
     await isSharp(page)
   })
 })
+
+test('every effect waits in its own look, passes through it and ends as the plain image', async () => {
+  const LOOK = { blur: /^blur\(20px\)$/, develop: /sepia/, negative: /^invert\(1\)/, color: /^grayscale\(1\)/, light: /^brightness\(0/ }
+  for (const [effect, look] of Object.entries(LOOK)) {
+    await withItem({ settings: { effect, duration: 2, ease: 'linear' } }, async ({ page }) => {
+      const filter = () => page.$eval(CONTENT, el => getComputedStyle(el).filter)
+      const slow = await slowImage(page)
+      await swap(page, slow.src)
+      await page.waitForTimeout(450)
+      const waiting = await filter()
+      assert.match(waiting, look, `${effect} while it loads`)
+      slow.finish()
+      await page.waitForFunction(selector => document.querySelector(selector).getAnimations().some(animation => !(animation instanceof CSSTransition)), CONTENT)
+      // It starts exactly as it waited, so nothing jumps.
+      const at = time => page.$eval(CONTENT, (el, time) => {
+        for (const animation of el.getAnimations()) { animation.pause(); animation.currentTime = time }
+        return getComputedStyle(el).filter
+      }, time)
+      assert.equal(await at(0), waiting, `${effect} starts as it waited`)
+      assert.notEqual(await at(1500), waiting, `${effect} is on its way`)
+      await page.$eval(CONTENT, el => el.getAnimations().forEach(animation => animation.finish()))
+      assert.equal(await filter(), 'none', `${effect} leaves nothing behind`)
+    })
+  }
+})
+
+test('with reduced motion no effect changes the image', async () => {
+  await withItem({ reducedMotion: true, settings: { effect: 'light' } }, async ({ page }) => {
+    const slow = await slowImage(page)
+    await swap(page, slow.src)
+    await page.waitForTimeout(100)
+    assert.equal(await page.$eval(CONTENT, el => getComputedStyle(el).filter), 'none')
+    slow.finish()
+  })
+})
