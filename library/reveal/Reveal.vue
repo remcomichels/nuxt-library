@@ -6,6 +6,10 @@ import { useReducedMotion } from '../_shared/useReducedMotion'
 const props = withDefaults(defineProps<{
   from?: 'bottom' | 'top' | 'left' | 'right' | 'none'
   distance?: number
+  blur?: number
+  scale?: number
+  rotate?: number
+  flip?: number
   duration?: number
   delay?: number
   stagger?: number
@@ -16,6 +20,10 @@ const props = withDefaults(defineProps<{
 }>(), {
   from: 'bottom',
   distance: 40,
+  blur: 0,
+  scale: 1,
+  rotate: 0,
+  flip: 0,
   duration: 0.9,
   delay: 0,
   stagger: 0,
@@ -146,7 +154,8 @@ defineExpose({ replay })
     ref="root"
     class="remco-reveal"
     :data-state="state === 'shown' ? undefined : state"
-    :class="`is-from-${from}`"
+    :class="[`is-from-${from}`, { 'has-blur': blur > 0, 'has-scale': scale !== 1, 'has-rotate': rotate !== 0, 'has-flip': flip !== 0 }]"
+    :style="{ '--blur': `${blur}px`, '--scale': scale, '--rotate': `${rotate}deg`, '--flip': `${-flip}deg` }"
     @focusin="reveal"
   >
     <span v-if="hasText($slots.default?.())" class="text"><slot /></span>
@@ -166,6 +175,32 @@ defineExpose({ replay })
     translate: v-bind(offset);
     transition: none;
   }
+
+  .has-blur[data-state='hidden']:deep(> *) {
+    filter: blur(var(--blur));
+  }
+
+  .has-scale[data-state='hidden']:deep(> *) {
+    scale: var(--scale);
+  }
+
+  /* Neighbours turn differently, like cards that are dealt. */
+  .has-rotate[data-state='hidden']:deep(> *) {
+    rotate: var(--rotate);
+  }
+
+  .has-rotate[data-state='hidden']:deep(> :nth-child(even)) {
+    rotate: calc(var(--rotate) * -0.7);
+  }
+
+  .has-rotate[data-state='hidden']:deep(> :nth-child(3n)) {
+    rotate: calc(var(--rotate) * 0.5);
+  }
+
+  .has-flip[data-state='hidden']:deep(> *) {
+    transform: perspective(900px) rotateX(var(--flip));
+    transform-origin: 50% 100%;
+  }
 }
 
 /* Content waiting beside the page must not make it scroll sideways. Only then,
@@ -180,7 +215,7 @@ defineExpose({ replay })
 
 /* No end values: each child moves to its own opacity and position. */
 .remco-reveal[data-state='moving']:deep(> *) {
-  transition-property: opacity, translate;
+  transition-property: opacity, translate, filter, scale, rotate, transform;
   transition-duration: v-bind('`${duration}s`');
   transition-timing-function: var(--remco-reveal-ease, cubic-bezier(0.22, 1, 0.36, 1));
 }

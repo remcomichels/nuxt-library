@@ -204,3 +204,81 @@ test('reduced motion shows the content without movement', async () => {
     await close()
   }
 })
+
+const positionOf = page => page.evaluate((selector) => {
+  const { e, f } = new DOMMatrix(getComputedStyle(document.querySelector(selector)).transform)
+  return { x: e, y: f }
+}, STRIP)
+
+test('up and down move along the height, without gaps', async () => {
+  const it = await openItem('marquee', { settings: { direction: 'up', speed: 100, flipOnScroll: false } })
+  try {
+    await showDemo(it.page)
+    await it.page.waitForTimeout(900)
+    const before = await positionOf(it.page)
+    await it.page.waitForTimeout(300)
+    const now = await positionOf(it.page)
+    assert.equal(now.x, 0)
+    assert.ok(now.y < before.y - 15 && now.y > before.y - 60, `${before.y} to ${now.y}`)
+    const gap = await it.page.evaluate(() => Math.max(...[...document.querySelectorAll('.remco-marquee')].map((box) => {
+      const [outer, inner] = [box.getBoundingClientRect(), box.firstElementChild.getBoundingClientRect()]
+      return Math.max(inner.top - outer.top, outer.bottom - inner.bottom)
+    })))
+    assert.ok(gap <= 0, `gap ${gap}`)
+    // Changing the direction measures the other side.
+    await it.page.evaluate(() => window.remco.set({ direction: 'left', speed: 100 }))
+    await it.page.waitForTimeout(500)
+    assert.equal((await positionOf(it.page)).y, 0)
+    assert.deepEqual(it.errors, [])
+  } finally { await it.close() }
+})
+
+test('it can be dragged and thrown, and a click on a link still works', async () => {
+  const it = await openItem('marquee')
+  const { page } = it
+  try {
+    await mountWord(page, 'A link', { draggable: true, speed: 10 })
+    await page.waitForTimeout(400)
+    await page.evaluate(() => { window.clicks = 0; document.querySelector('#word a').addEventListener('click', (event) => { event.preventDefault(); window.clicks++ }) })
+    const strip = '#word .remco-marquee__strip'
+    const speed = () => page.evaluate(selector => new Promise((resolve) => {
+      const read = () => new DOMMatrix(getComputedStyle(document.querySelector(selector)).transform).e
+      const length = document.querySelector(selector).firstElementChild.getBoundingClientRect().width
+      const [from, begin] = [read(), performance.now()]
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        let moved = read() - from
+        if (Math.abs(moved) > length / 2) moved -= Math.sign(moved) * length
+        resolve(moved / (performance.now() - begin) * 1000)
+      }))
+    }), strip)
+    const box = await page.locator('#word .remco-marquee').boundingBox()
+    const link = await page.locator('#word a').first().boundingBox()
+    const y = box.y + box.height / 2
+    await page.mouse.click(link.x + link.width - 4, y)
+    assert.equal(await page.evaluate(() => window.clicks), 1)
+    await page.mouse.move(box.x + 300, y)
+    await page.mouse.down()
+    for (let i = 1; i <= 10; i++) { await page.mouse.move(box.x + 300 + i * 25, y); await page.waitForTimeout(16) }
+    await page.mouse.up()
+    const thrown = await speed()
+    assert.ok(thrown > 200, `right after the throw: ${thrown}`)
+    assert.equal(await page.evaluate(() => window.clicks), 1, 'a throw is not a click')
+    await page.waitForTimeout(3500)
+    assert.ok(Math.abs(await speed()) < 40, 'back to its own pace')
+  } finally { await it.close() }
+})
+
+test('it leans while scrolling, and stands up again', async () => {
+  const it = await openItem('marquee', { settings: { lean: 16 } })
+  try {
+    await showDemo(it.page)
+    await it.page.waitForTimeout(400)
+    const lean = () => it.page.evaluate(selector => Number(document.querySelector(selector).style.transform.match(/skewX\((.+?)deg/)?.[1] ?? 0), STRIP)
+    assert.equal(await lean(), 0)
+    await speedOf(it.page, { ms: 250, scrollBy: 12 })
+    const most = Math.abs(await lean())
+    assert.ok(most > 2 && most <= 16, String(most))
+    await it.page.waitForTimeout(1500)
+    assert.ok(Math.abs(await lean()) < 0.1)
+  } finally { await it.close() }
+})

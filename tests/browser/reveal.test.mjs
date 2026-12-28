@@ -189,3 +189,20 @@ test('start decides how high the top must come before it plays', async () => {
     assert.notEqual(await state(), 'hidden')
   })
 })
+
+test('blur, scale, rotate and flip are there at the start and gone at the end', async () => {
+  const look = page => page.evaluate(() => {
+    const { filter, scale, rotate, transform } = getComputedStyle(document.querySelectorAll('.remco-reveal')[2].children[0])
+    return { filter, scale, rotate, transform }
+  })
+  await withItem({ settings: { blur: 12, scale: 0.5, rotate: 20, flip: 60 } }, async ({ page }) => {
+    const start = await look(page)
+    assert.equal(start.filter, 'blur(12px)')
+    assert.equal(start.scale, '0.5')
+    assert.equal(start.rotate, '20deg')
+    assert.match(start.transform, /matrix3d/)
+    await scrollToBlock(page, 2)
+    await settled(page, 2)
+    assert.deepEqual(await look(page), { filter: 'none', scale: 'none', rotate: 'none', transform: 'none' })
+  })
+})

@@ -12,6 +12,8 @@ const props = withDefaults(defineProps<{
   distance?: number
   /** Size of an item when it starts to arrive or has just left. */
   scale?: number
+  /** How far out of focus an item is when it starts to arrive or has just left, in px. */
+  blur?: number
   /** Seconds. Items that leave are faster. */
   duration?: number
   /** Seconds between one item and the next when several arrive or change places. */
@@ -22,6 +24,7 @@ const props = withDefaults(defineProps<{
   from: 'bottom',
   distance: 24,
   scale: 0.94,
+  blur: 0,
   duration: 0.7,
   stagger: 0.04,
   ease: 'cubic-bezier(0.22, 1, 0.36, 1)',
@@ -39,6 +42,7 @@ interface Look {
   width: string
   height: string
   opacity: string
+  filter: string
   scale: string
   translate: string
 }
@@ -73,8 +77,8 @@ function measure({ el }: VNode): void {
   returning = new Map()
   replaced = undefined
   for (const child of (el as HTMLElement).children as HTMLCollectionOf<HTMLElement>) {
-    const { width, height, opacity, scale, translate } = getComputedStyle(child)
-    looks.set(child, { x: child.offsetLeft, y: child.offsetTop, width, height, opacity, scale, translate })
+    const { width, height, opacity, filter, scale, translate } = getComputedStyle(child)
+    looks.set(child, { x: child.offsetLeft, y: child.offsetTop, width, height, opacity, filter, scale, translate })
   }
 }
 
@@ -105,10 +109,12 @@ function arrive(element: Element, options: KeyframeAnimationOptions, old?: Look)
   const away = props.from === 'bottom' || props.from === 'right' ? props.distance : -props.distance
   const sideways = props.from === 'left' || props.from === 'right'
   const translate = props.from === 'none' ? 'none' : sideways ? `${away}px 0px` : `0px ${away}px`
+  // Only when it is used: an item can have a filter of its own.
+  const blurred = props.blur > 0
   // No end values: every item goes to its own opacity and size.
   animate(element, [old
-    ? { offset: 0, opacity: old.opacity, scale: old.scale, translate: old.translate }
-    : { offset: 0, opacity: 0, scale: props.scale, translate }], options)
+    ? { offset: 0, opacity: old.opacity, scale: old.scale, translate: old.translate, ...blurred && { filter: old.filter } }
+    : { offset: 0, opacity: 0, scale: props.scale, translate, ...blurred && { filter: `blur(${props.blur}px)` } }], options)
 }
 
 /** Takes the item out of the layout but keeps it in place on screen until it has faded. */
@@ -128,7 +134,7 @@ function leave(element: Element, done: () => void): void {
     width: look.width,
     height: look.height,
   })
-  animate(item, [{ offset: 1, opacity: 0, scale: props.scale }], { duration: props.duration * LEAVE_SPEED * 1000, fill: 'forwards' }, done)
+  animate(item, [{ offset: 1, opacity: 0, scale: props.scale, ...props.blur > 0 && { filter: `blur(${props.blur}px)` } }], { duration: props.duration * LEAVE_SPEED * 1000, fill: 'forwards' }, done)
 }
 
 // When an item comes back while it is still leaving, Vue removes the old element

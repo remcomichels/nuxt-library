@@ -12,6 +12,10 @@ const props = withDefaults(defineProps<{
   visible?: number
   /** Space between the messages when they are fanned out, in px. */
   gap?: number
+  /** Always fanned out, instead of a pile that opens when you point at it. */
+  expand?: boolean
+  /** What a message looks like. */
+  look?: 'card' | 'pill' | 'glass' | 'color'
   /** Show the close button. Without it, the button only appears with keyboard focus. */
   closeButton?: boolean
   /** Key that moves the focus to the messages, and back. Empty turns it off. */
@@ -25,6 +29,8 @@ const props = withDefaults(defineProps<{
   duration: 5,
   visible: 3,
   gap: 12,
+  expand: false,
+  look: 'card',
   closeButton: true,
   hotkey: 'F8',
   closeLabel: 'Close',
@@ -47,8 +53,9 @@ const tabHidden = ref(false)
 
 // Empty until mounted, so the page matches the server HTML.
 const shown = computed(() => mounted.value ? toasts.value.slice(0, props.visible) : [])
-const open = computed(() => hovered.value || focused.value)
-const paused = computed(() => open.value || tabHidden.value)
+const busy = computed(() => hovered.value || focused.value)
+const open = computed(() => props.expand || busy.value)
+const paused = computed(() => busy.value || tabHidden.value)
 const atTop = computed(() => props.position.startsWith('top'))
 
 const pile = computed(() => {
@@ -365,6 +372,7 @@ onBeforeUnmount(() => {
         aria-live="off"
         :aria-label="hotkey ? `${label} (${hotkey})` : label"
         :data-position="position"
+        :data-look="look"
         :data-open="open || undefined"
         @focusin="onFocusin"
         @focusout="onFocusout"
@@ -460,6 +468,8 @@ onBeforeUnmount(() => {
 /* Also undoes the browser's own look of a popover. */
 .remco-toast__list {
   --away: 1;
+  --paper: var(--remco-toast-background, #f6f2e9);
+  --ink: var(--remco-toast-color, #161512);
   position: fixed;
   inset: auto;
   bottom: calc(var(--remco-toast-margin, clamp(16px, 4vw, 24px)) + env(safe-area-inset-bottom, 0px));
@@ -471,7 +481,7 @@ onBeforeUnmount(() => {
   overflow: visible;
   border: 0;
   background: none;
-  color: var(--remco-toast-color, #161512);
+  color: var(--ink);
   font-size: var(--remco-toast-font-size, 15px);
   line-height: 1.35;
   text-align: left;
@@ -513,7 +523,7 @@ onBeforeUnmount(() => {
   overflow: hidden;
   border-radius: var(--remco-toast-radius, 16px);
   /* Deeper in the pile is a little darker. */
-  background: color-mix(in srgb, #000 calc(var(--depth) * 9%), var(--remco-toast-background, #f6f2e9));
+  background: color-mix(in srgb, #000 calc(var(--depth) * 9%), var(--paper));
   box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 2px 6px rgb(0 0 0 / 0.08), 0 18px 40px -12px rgb(0 0 0 / 0.35);
   translate: var(--drag-x, 0px) calc(var(--y) + var(--drag-y, 0px));
   /* The edge that sticks out of the pile stays in place while the message shrinks. */
@@ -604,7 +614,7 @@ onBeforeUnmount(() => {
 }
 
 .remco-toast__mark {
-  stroke: var(--remco-toast-background, #f6f2e9);
+  stroke: var(--paper);
   stroke-dasharray: 1;
   animation: remco-toast-draw 0.4s 0.35s ease-out backwards;
 }
@@ -667,8 +677,8 @@ onBeforeUnmount(() => {
 .remco-toast__action {
   padding: 6px 14px;
   border-radius: 99px;
-  background: var(--remco-toast-color, #161512);
-  color: var(--remco-toast-background, #f6f2e9);
+  background: var(--ink);
+  color: var(--paper);
   font-weight: 600;
   transition: opacity 0.2s ease;
 }
@@ -768,6 +778,104 @@ onBeforeUnmount(() => {
   .remco-toast__ring {
     display: none;
   }
+}
+
+/* ---------- Other looks ---------- */
+
+/* As wide as its text, with everything on one line when that fits. */
+[data-look='pill'] .remco-toast__item {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  border-radius: var(--remco-toast-radius, 28px);
+}
+
+[data-look='pill'][data-position$='left'] .remco-toast__item {
+  margin-left: 0;
+}
+
+[data-look='pill'][data-position$='right'] .remco-toast__item {
+  margin-right: 0;
+}
+
+[data-look='pill'] .remco-toast__card {
+  gap: 10px;
+  align-items: center;
+  padding: 9px 10px 9px 14px;
+}
+
+[data-look='pill'] .remco-toast__card:has(.is-hidden) {
+  padding-right: 18px;
+}
+
+[data-look='pill'] .remco-toast__icon {
+  margin-top: 0;
+}
+
+[data-look='pill'] .remco-toast__words {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  column-gap: 8px;
+}
+
+[data-look='pill'] .remco-toast__text {
+  margin-top: 0;
+}
+
+[data-look='glass'] {
+  --paper: var(--remco-toast-background, rgb(52 52 48 / 0.55));
+  --ink: var(--remco-toast-color, #fbfaf6);
+}
+
+[data-look='glass'] .remco-toast__item {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16), inset 0 1px 0 rgb(255 255 255 / 0.2), 0 18px 40px -12px rgb(0 0 0 / 0.5);
+  backdrop-filter: blur(20px) saturate(1.6);
+}
+
+[data-look='glass'] .remco-toast__shape {
+  fill: var(--remco-toast-error, #ff8a75);
+}
+
+[data-look='glass'] [data-type='success'] .remco-toast__shape {
+  fill: var(--remco-toast-success, #6fdca4);
+}
+
+[data-look='glass'] [data-type='warning'] .remco-toast__shape {
+  fill: var(--remco-toast-warning, #ffc266);
+}
+
+[data-look='glass'] .remco-toast__mark {
+  stroke: #1c1c1a;
+}
+
+[data-look='glass'] .remco-toast__action {
+  color: #1c1c1a;
+}
+
+[data-look='color'] {
+  --paper: var(--remco-toast-background, #35332d);
+  --ink: var(--remco-toast-color, #fff);
+}
+
+[data-look='color'] [data-type='success'] {
+  --paper: var(--remco-toast-success, #1c7a4c);
+}
+
+[data-look='color'] [data-type='warning'] {
+  --paper: var(--remco-toast-warning, #a85f00);
+}
+
+[data-look='color'] [data-type='error'] {
+  --paper: var(--remco-toast-error, #c9341c);
+}
+
+[data-look='color'] .remco-toast__item .remco-toast__shape {
+  fill: var(--ink);
+}
+
+[data-look='color'] .remco-toast__text {
+  opacity: 0.9;
 }
 
 /* High contrast mode leaves out shadows and backgrounds. */

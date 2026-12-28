@@ -2,7 +2,11 @@
 import ModalCards from './ModalCards.vue'
 
 // Absent on the Preview tab, the live values on the Playground tab.
-defineProps<{ settings?: Record<string, unknown> }>()
+const props = defineProps<{
+  settings?: Record<string, unknown>
+  /** The name of a variant. It shows two cards, and the name isn't shown. */
+  title?: string
+}>()
 
 const range = (length: number) => Array.from({ length }, (_, index) => index)
 
@@ -101,11 +105,13 @@ const projects = [
     facts: [['Client', 'Hortus Oost'], ['Team', 'Five people'], ['Time', 'Four months']],
   },
 ]
+
+const shown = props.title ? projects.slice(1) : projects
 </script>
 
 <template>
-  <div class="work">
-    <ModalCards v-for="project in projects" :key="project.title" class="item" v-bind="settings" :label="project.title">
+  <div class="work" :class="{ 'is-pair': title, 'is-full': settings?.place === 'full' }">
+    <ModalCards v-for="project in shown" :key="project.title" class="item" v-bind="settings" :label="project.title">
       <template #card>
         <article class="card">
           <svg class="art" viewBox="0 0 960 600" role="img" :aria-label="project.alt" v-html="project.art" />
@@ -119,7 +125,7 @@ const projects = [
 
       <template #default="{ close }">
         <!-- The same picture in the same shape, so it seems to be one picture that grows. -->
-        <svg class="art" viewBox="0 0 960 600" aria-hidden="true" v-html="project.art" />
+        <svg class="art large" viewBox="0 0 960 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true" v-html="project.art" />
         <div class="story">
           <h2 class="title">{{ project.title }}</h2>
           <p class="intro">{{ project.intro }}</p>
@@ -156,6 +162,10 @@ const projects = [
   grid-column: 1 / -1;
 }
 
+.is-pair .item:first-child {
+  grid-column: auto;
+}
+
 .card {
   overflow: hidden;
   border-radius: 14px;
@@ -167,6 +177,10 @@ const projects = [
   display: block;
   width: 100%;
   aspect-ratio: 8 / 5;
+}
+
+.is-full .large {
+  max-height: 68vh;
 }
 
 .caption {
@@ -214,6 +228,12 @@ const projects = [
 
 .story {
   padding: clamp(24px, 5vw, 56px);
+}
+
+/* Over the whole screen, the text keeps a comfortable width and the picture a normal height. */
+.is-full .story {
+  max-width: 900px;
+  margin: 0 auto;
 }
 
 .title {

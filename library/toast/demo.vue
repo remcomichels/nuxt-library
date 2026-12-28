@@ -1,10 +1,22 @@
+<script lang="ts">
+import { ref } from 'vue'
+
+// All examples on a page share their messages, as in a real website. Only the example you use shows them.
+const active = ref('')
+</script>
+
 <script setup lang="ts">
-import { onBeforeUnmount, ref } from 'vue'
+import { nextTick, onBeforeUnmount } from 'vue'
 import Toast from './Toast.vue'
 import { useToast } from './useToast'
 
 // Absent on the Preview tab, the live values on the Playground tab.
-defineProps<{ settings?: Record<string, unknown> }>()
+const props = defineProps<{
+  settings?: Record<string, unknown>
+  /** The name of a variant: then it is only a few buttons. */
+  title?: string
+}>()
+const here = props.title ?? ''
 
 const { show, dismiss } = useToast()
 const dialog = ref<HTMLDialogElement>()
@@ -43,14 +55,33 @@ function saveGuest(): void {
   show({ type: 'warning', title: `${guest.value || 'This guest'} has no seat yet`, text: 'The change is saved.' })
 }
 
+async function tryIt(action: () => void): Promise<void> {
+  if (active.value !== here) {
+    clearTimeout(upload)
+    dismiss()
+    active.value = here
+    await nextTick()
+  }
+  action()
+}
+
 onBeforeUnmount(() => {
+  if (active.value !== here) return
+  active.value = ''
   clearTimeout(upload)
   dismiss()
 })
 </script>
 
 <template>
-  <div class="demo">
+  <div v-if="title" class="buttons-only">
+    <button type="button" @click="tryIt(send)">Success</button>
+    <button type="button" @click="tryIt(remove)">With undo</button>
+    <button type="button" @click="tryIt(uploadMenu)">Loading</button>
+    <button type="button" @click="tryIt(pay)">Error</button>
+    <Toast v-if="active === here" v-bind="settings" />
+  </div>
+  <div v-else class="demo">
     <header class="top">
       <svg class="table" viewBox="0 0 200 200" aria-hidden="true">
         <circle v-for="seat in 10" :key="seat" cx="100" cy="17" r="13" :transform="`rotate(${seat * 36} 100 100)`" :class="{ 'is-free': seat === 7 }" />
@@ -66,27 +97,55 @@ onBeforeUnmount(() => {
       </div>
     </header>
 
-    <button type="button" class="row" @click="send">Send invitations <span>Success</span></button>
-    <button type="button" class="row" @click="remove">Remove table 6 <span>With undo</span></button>
-    <button type="button" class="row" @click="uploadMenu">Upload the menu <span>Loading</span></button>
-    <button type="button" class="row" @click="pay">Pay the florist <span>Error, stays</span></button>
+    <button type="button" class="row" @click="tryIt(send)">Send invitations <span>Success</span></button>
+    <button type="button" class="row" @click="tryIt(remove)">Remove table 6 <span>With undo</span></button>
+    <button type="button" class="row" @click="tryIt(uploadMenu)">Upload the menu <span>Loading</span></button>
+    <button type="button" class="row" @click="tryIt(pay)">Pay the florist <span>Error, stays</span></button>
     <button type="button" class="row" @click="dialog?.showModal()">Edit a guest <span>In a dialog</span></button>
 
     <dialog ref="dialog" class="dialog" aria-label="Edit a guest">
-      <form method="dialog" @submit="saveGuest">
+      <form method="dialog" @submit="tryIt(saveGuest)">
         <label>Name <input v-model="guest" type="text" autocomplete="off"></label>
         <div class="buttons">
-          <button type="button" @click="saveGuest">Save</button>
+          <button type="button" @click="tryIt(saveGuest)">Save</button>
           <button type="submit">Save and close</button>
         </div>
       </form>
     </dialog>
 
-    <Toast v-bind="settings" />
+    <Toast v-if="active === here" v-bind="settings" />
   </div>
 </template>
 
 <style scoped>
+.buttons-only {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-content: center;
+  justify-content: center;
+  min-height: 220px;
+  padding: 24px;
+  border-radius: 16px;
+  background: linear-gradient(120deg, #2b1a14, #4a2a1d 40%, #1d2f35);
+}
+
+.buttons-only > button {
+  padding: 11px 20px;
+  border: 0;
+  border-radius: 99px;
+  background: rgb(241 242 238 / 12%);
+  color: #f1f2ee;
+  font: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.buttons-only > button:hover {
+  background: #f1f2ee;
+  color: #17130f;
+}
+
 .demo {
   padding: clamp(24px, 6vw, 48px) clamp(20px, 5vw, 40px);
   color: #f1ece0;
@@ -227,7 +286,7 @@ onBeforeUnmount(() => {
   color: inherit;
 }
 
-:is(.row, .dialog input, .buttons button):focus-visible {
+:is(.row, .buttons-only > button, .dialog input, .buttons button):focus-visible {
   outline: 2px solid #ff8a5e;
   outline-offset: 3px;
 }

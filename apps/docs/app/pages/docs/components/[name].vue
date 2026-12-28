@@ -9,7 +9,7 @@ if (!item) throw createError({ status: 404, statusText: 'This component does not
 
 const { name, meta } = item
 // Their variants get the full width with the code below, the others are cards.
-const wideVariants = ['Charts', 'Backgrounds', 'Image', 'Text', 'Pointer', 'Page', 'Gallery', 'Scroll', 'Loaders', 'Gooey', 'Metal'].includes(meta.category)
+const wideVariants = ['Charts', 'Backgrounds', 'Image', 'Text', 'Pointer', 'Page', 'Gallery', 'Scroll', 'Loaders', 'Gooey', 'Metal', 'Motion'].includes(meta.category)
 const variantGroups = [...new Set(meta.variants?.map(({ group }) => group))]
   .map(title => ({ title, variants: meta.variants!.filter(({ group }) => group === title) }))
 const dependencies = Object.keys(meta.dependencies)

@@ -1,15 +1,25 @@
 {
   "title": "Reveal",
   "category": "Motion",
-  "description": "Fades and slides anything you put inside it into place when it scrolls into view.",
+  "description": "Brings anything you put inside it into place when it scrolls into view: it slides, sharpens, grows, turns or flips.",
   "howItWorks": "The outer element stays still and its direct children move, so you can make the outer element your grid or flex container. The children start transparent and a little out of place. When the outer element is far enough into view, a CSS transition brings them to their normal place. After that, all extra styles are removed.",
   "useWhen": "Use it for normal page content: headings, images, cards and lists. For very long lists, use one Reveal per row, because all children start together with the outer element. When a page first loads, content that is already on screen stays visible and does not animate. So don't use it for an opening animation.",
   "dependencies": {},
   "shared": ["useReducedMotion"],
+  "variants": [
+    { "name": "Into focus", "title": "Into focus", "settings": { "from": "none", "blur": 18, "duration": 1.4, "stagger": 0.18 } },
+    { "name": "Growing", "title": "Growing", "settings": { "from": "none", "scale": 0.5, "stagger": 0.07, "duration": 0.8 }, "slot": "<img v-for=\"photo in photos\" :key=\"photo\" :src=\"photo\" alt=\"\">" },
+    { "name": "Dealt cards", "title": "Dealt cards", "settings": { "distance": 180, "rotate": 24, "stagger": 0.12, "duration": 1.1 }, "slot": "<article v-for=\"card in cards\" :key=\"card.id\">{{ card.name }}</article>" },
+    { "name": "Flip", "title": "Flip", "settings": { "distance": 30, "flip": 85, "stagger": 0.1, "duration": 1 }, "slot": "<li v-for=\"item in items\" :key=\"item.id\">{{ item.name }}</li>" }
+  ],
   "slot": "Your content",
   "settings": [
     { "name": "from", "type": "choice", "default": "bottom", "options": ["bottom", "top", "left", "right", "none"], "description": "The side the content comes from. With none it only fades." },
     { "name": "distance", "type": "number", "default": 40, "min": 0, "max": 200, "step": 5, "description": "How far the content slides, in pixels." },
+    { "name": "blur", "type": "number", "default": 0, "min": 0, "max": 60, "step": 1, "description": "How far out of focus it starts, in pixels." },
+    { "name": "scale", "type": "number", "default": 1, "min": 0, "max": 2, "step": 0.05, "description": "Size at the start. 0.5 is half as large, above 1 it comes from the front." },
+    { "name": "rotate", "type": "number", "default": 0, "min": -90, "max": 90, "step": 1, "description": "How far it is turned at the start, in degrees. Children next to each other turn differently." },
+    { "name": "flip", "type": "number", "default": 0, "min": -90, "max": 90, "step": 1, "description": "How far it lies on its back at the start, in degrees. It gets up around its lower edge." },
     { "name": "duration", "type": "number", "default": 0.9, "min": 0.1, "max": 3, "step": 0.1, "description": "How long the movement takes, in seconds." },
     { "name": "delay", "type": "number", "default": 0, "min": 0, "max": 2, "step": 0.1, "description": "How long to wait before it starts, in seconds." },
     { "name": "stagger", "type": "number", "default": 0, "min": 0, "max": 0.5, "step": 0.01, "description": "Time between one direct child and the next, in seconds. With 0 they all move together. The last child never waits more than 2 seconds extra." },

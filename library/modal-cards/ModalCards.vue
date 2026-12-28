@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useReducedMotion } from '../_shared/useReducedMotion'
 import ScrollBar from './ScrollBar.vue'
 
@@ -12,6 +12,10 @@ const props = withDefaults(defineProps<{
   ease?: string
   /** How much the page behind darkens, 0–1. */
   backdrop?: number
+  /** How far the page behind goes out of focus, in px. */
+  blur?: number
+  /** Where the details open. */
+  place?: 'center' | 'right' | 'bottom' | 'full'
   /** Largest width of the details, in px. */
   maxWidth?: number
   /** Rounding of the details, in px. The card keeps its own. */
@@ -22,6 +26,8 @@ const props = withDefaults(defineProps<{
   duration: 0.7,
   ease: 'cubic-bezier(0.32, 0.72, 0, 1)',
   backdrop: 0.75,
+  blur: 0,
+  place: 'center',
   maxWidth: 880,
   radius: 24,
   closeLabel: 'Close',
@@ -31,6 +37,7 @@ const card = ref<HTMLElement>()
 const trigger = ref<HTMLElement>()
 const dialog = ref<HTMLDialogElement>()
 const shade = ref<HTMLElement>()
+const veil = ref<HTMLElement>()
 const panel = ref<HTMLElement>()
 const closeButton = ref<HTMLElement>()
 const details = ref<HTMLElement>()
@@ -40,6 +47,12 @@ const state = ref<'closed' | 'open' | 'closing'>('closed')
 /** Opened with the keyboard: then the close button shows that it has focus. */
 const outlined = ref(false)
 const { reduced } = useReducedMotion()
+
+/** Only the corners that are not against the edge of the screen are round. */
+const corners = computed(() => {
+  const radius = `${props.radius}px`
+  return { center: radius, right: `${radius} 0px 0px ${radius}`, bottom: `${radius} ${radius} 0px 0px`, full: '0px' }[props.place] ?? radius
+})
 
 let animations: Animation[] = []
 /** How far open it was when the movement started, 0–1. */
@@ -79,7 +92,7 @@ function move(opening: boolean): void {
   const progress = animations[0]?.effect?.getComputedTiming().progress
   const goal = opening ? 1 : 0
   const position = progress == null ? 1 - goal : startedAt + (1 - goal - startedAt) * progress
-  const parts = [panel, details, ghost, closeButton, shade].map(part => part.value!)
+  const parts = [panel, details, ghost, closeButton, shade, veil].map(part => part.value!)
   const current = parts.map((part) => {
     const { transform, clipPath, opacity } = getComputedStyle(part)
     return part === panel.value ? { transform, clipPath } : { opacity }
@@ -89,14 +102,14 @@ function move(opening: boolean): void {
   // Hidden by a breakpoint, for example: there is nothing to grow from.
   if (reduced.value || !card.value!.offsetWidth) return settle()
 
-  const onCard: Keyframe[] = [placeOnCard(), { opacity: 0 }, { opacity: 1 }, { opacity: 0 }, { opacity: 0 }]
+  const onCard: Keyframe[] = [placeOnCard(), { opacity: 0 }, { opacity: 1 }, { opacity: 0 }, { opacity: 0 }, { opacity: 0 }]
   const open: Keyframe[] = [
-    { transform: 'none', clipPath: `inset(0px round ${props.radius}px)` },
-    { opacity: 1 }, { opacity: 0 }, { opacity: 1 }, { opacity: props.backdrop },
+    { transform: 'none', clipPath: `inset(0px round ${corners.value})` },
+    { opacity: 1 }, { opacity: 0 }, { opacity: 1 }, { opacity: props.backdrop }, { opacity: 1 },
   ]
   // Which part of the way each one changes, from card (0) to details (1). The
   // details come in behind the copy of the card before that copy fades.
-  const spans = [[0, 1], [0, 0.15], [0.15, 0.5], [0.6, 1], [0, 1]] as const
+  const spans = [[0, 1], [0, 0.15], [0.15, 0.5], [0.6, 1], [0, 1], [0, 1]] as const
 
   startedAt = position
   const timing: KeyframeAnimationOptions = {
@@ -228,17 +241,18 @@ defineExpose({ open, close })
     <dialog
       ref="dialog"
       class="remco-modal-cards__dialog"
-      :class="{ 'is-closing': state === 'closing' }"
+      :class="[`is-${place}`, { 'is-closing': state === 'closing' }]"
       :aria-label="label"
       data-lenis-prevent
       @cancel.self.prevent="close"
       @close.self="onNativeClose"
     >
+      <div ref="veil" class="remco-modal-cards__veil" :class="{ 'is-off': blur <= 0 }" :style="{ backdropFilter: `blur(${blur}px)` }" />
       <div ref="shade" class="remco-modal-cards__backdrop" :style="{ opacity: backdrop }" @click="onBackdropClick" />
       <div
         ref="panel"
         class="remco-modal-cards__panel"
-        :style="{ maxWidth: `${maxWidth}px`, clipPath: `inset(0px round ${radius}px)` }"
+        :style="{ maxWidth: place === 'full' ? 'none' : `${maxWidth}px`, clipPath: `inset(0px round ${corners})` }"
         @mousedown.left="onPanelPress"
       >
         <button ref="closeButton" type="button" class="remco-modal-cards__close" :class="{ 'is-quiet': !outlined }" :aria-label="closeLabel" @blur="outlined = true" @click="close">
@@ -312,6 +326,31 @@ defineExpose({ open, close })
 }
 
 .remco-modal-cards__dialog::backdrop {
+  display: none;
+}
+
+.remco-modal-cards__dialog.is-right[open] {
+  place-items: stretch end;
+  padding: 0;
+}
+
+.remco-modal-cards__dialog.is-bottom[open] {
+  place-items: end center;
+  padding-inline: 0;
+  padding-bottom: 0;
+}
+
+.remco-modal-cards__dialog.is-full[open] {
+  place-items: stretch;
+  padding: 0;
+}
+
+.remco-modal-cards__veil {
+  position: absolute;
+  inset: 0;
+}
+
+.remco-modal-cards__veil.is-off {
   display: none;
 }
 
@@ -398,6 +437,7 @@ defineExpose({ open, close })
   }
 
   .remco-modal-cards__trigger,
+  .remco-modal-cards__veil,
   .remco-modal-cards__backdrop,
   .remco-modal-cards__close {
     display: none;

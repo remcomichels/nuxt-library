@@ -346,3 +346,32 @@ test('unmounting gives the focus back and leaves nothing behind', async () => {
     assert.deepEqual(errors, [])
   } finally { await close() }
 })
+
+test('expand keeps the messages fanned out, and they still close by themselves', async () => {
+  const { page, show, close } = await openToast({ settings: { expand: true, duration: 1.2 } })
+  try {
+    await show('One')
+    await show('Two')
+    await settled(page, 'One')
+    const [one, two] = await page.evaluate(() => [window.box('One'), window.box('Two')])
+    assert.ok(one.bottom <= two.top - 11, `${one.bottom} above ${two.top}`)
+    await titles(page, [])
+  } finally { await close() }
+})
+
+test('every look has text you can read, and a pill is as wide as its text', async () => {
+  const { page, show, close } = await openToast()
+  try {
+    await show({ title: 'Saved', type: 'success' })
+    const width = async (look) => {
+      await page.evaluate(value => window.remco.set({ duration: 0, look: value }), look)
+      await page.waitForTimeout(700)
+      return page.evaluate(() => ({ width: window.box('Saved').width, ink: getComputedStyle(window.item('Saved')).color, paper: getComputedStyle(window.item('Saved')).backgroundColor }))
+    }
+    assert.equal((await width('card')).width, 380)
+    assert.ok((await width('pill')).width < 200)
+    const colour = await width('color')
+    assert.equal(colour.ink, 'rgb(255, 255, 255)')
+    assert.match(colour.paper, /0\.10\d* 0\.47\d* 0\.29\d*|28, 122, 76/)
+  } finally { await close() }
+})

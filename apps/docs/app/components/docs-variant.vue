@@ -42,7 +42,9 @@ const meta = { ...props.item.meta, slot: props.variant.slot ?? props.item.meta.s
 const card = useTemplateRef<HTMLElement>('card')
 const near = ref(false)
 const plays = ref(0)
-const canReplay = props.item.meta.settings.some(setting => setting.name === 'duration')
+// Only what plays by itself. A toast or a menu has a duration too, but waits for a click.
+const has = (name: string) => props.item.meta.settings.some(setting => setting.name === name)
+const canReplay = has('duration') && (has('start') || props.item.name === 'intro')
 const { copied, copy } = useCopy(() => usageSnippet(props.item.name, meta, props.variant.settings))
 
 let observer: IntersectionObserver | undefined

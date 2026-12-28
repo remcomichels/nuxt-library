@@ -252,3 +252,17 @@ test('the server sends the same list as the browser makes', async () => {
   const list = html.match(/<ul class="remco-animated-lists.*?<\/ul>/s)[0]
   assert.doesNotMatch(list, /<!--|move-class|css=/)
 })
+
+test('with blur, items arrive and leave out of focus', async () => {
+  const { page, close } = await openList({ settings: { blur: 12 } })
+  try {
+    const filters = await page.evaluate(async (list) => {
+      document.querySelector(`${list} .done`).click()
+      await new Promise(resolve => setTimeout(resolve))
+      return [...document.querySelectorAll(`${list} > *`)].flatMap(item => item.getAnimations()).flatMap(animation => animation.effect.getKeyframes().map(({ filter }) => filter))
+    }, LIST)
+    assert.ok(filters.includes('blur(12px)'), String(filters))
+    await rest(page)
+    assert.equal(await page.locator(`${LIST} > *`).first().evaluate(item => getComputedStyle(item).filter), 'none')
+  } finally { await close() }
+})

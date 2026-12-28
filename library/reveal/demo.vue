@@ -1,11 +1,22 @@
 <script setup lang="ts">
-import { onBeforeUnmount, useTemplateRef, watch } from 'vue'
+import { computed, onBeforeUnmount, useTemplateRef, watch } from 'vue'
 import Reveal from './Reveal.vue'
 
 // Absent on the Preview tab, the live values on the Playground tab.
-const props = defineProps<{ settings?: Record<string, unknown> }>()
+const props = defineProps<{
+  settings?: Record<string, unknown>
+  /** The name of a variant: a smaller scene that suits its look. */
+  title?: string
+}>()
 
 const blocks = useTemplateRef<InstanceType<typeof Reveal>[]>('blocks')
+const scene = computed(() => {
+  if (!props.title) return 'story'
+  if (props.settings?.blur) return 'words'
+  if (props.settings?.scale) return 'grid'
+  return props.settings?.rotate ? 'cards' : 'days'
+})
+
 const days = [
   ['Mon', 'Ferry to the outer islands', '06:40'],
   ['Tue', 'Fog until noon, then gold', '12:15'],
@@ -23,7 +34,28 @@ onBeforeUnmount(() => clearTimeout(timer))
 </script>
 
 <template>
-  <div class="story">
+  <div v-if="scene !== 'story'" class="scene">
+    <Reveal v-if="scene === 'words'" v-bind="settings" class="words">
+      <p v-for="words in ['The fog lifts', 'at a quarter', 'past twelve']" :key="words">{{ words }}</p>
+    </Reveal>
+    <Reveal v-else-if="scene === 'grid'" v-bind="settings" class="grid">
+      <div v-for="index in 8" :key="index" class="tile" :class="['dawn', 'dusk', 'noon'][(index + (index > 4 ? 1 : 0)) % 3]" />
+    </Reveal>
+    <Reveal v-else-if="scene === 'cards'" v-bind="settings" class="cards">
+      <article v-for="(look, index) in ['dawn', 'noon', 'dusk', 'dawn']" :key="index" class="card">
+        <div :class="look" />
+        <p>{{ days[index]![0] }}</p>
+      </article>
+    </Reveal>
+    <Reveal v-else v-bind="settings" tag="ul" class="days">
+      <li v-for="[day, plan, time] in days" :key="day">
+        <span class="day">{{ day }}</span>
+        <span>{{ plan }}</span>
+        <span class="time">{{ time }}</span>
+      </li>
+    </Reveal>
+  </div>
+  <div v-else class="story">
     <!-- v-for of one, so every block ends up in the same `blocks` list. -->
     <template v-for="only in 1" :key="only">
       <Reveal ref="blocks" class="opening" :stagger="0.12" v-bind="settings">
@@ -58,6 +90,86 @@ onBeforeUnmount(() => clearTimeout(timer))
 </template>
 
 <style scoped>
+.scene {
+  container-type: inline-size;
+  box-sizing: border-box;
+  display: grid;
+  align-content: center;
+  min-height: 440px;
+  padding: 48px clamp(16px, 5vw, 48px);
+  overflow: clip;
+  border-radius: 16px;
+  background: rgb(241 242 238 / 4%);
+}
+
+.scene p {
+  margin: 0;
+}
+
+.words {
+  font-size: clamp(38px, 11cqw, 92px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  text-align: center;
+}
+
+.scene .words p {
+  line-height: 1.02;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.tile {
+  aspect-ratio: 1;
+  border-radius: 10px;
+}
+
+.cards {
+  display: flex;
+  justify-content: center;
+}
+
+.card {
+  box-sizing: border-box;
+  flex: 0 1 190px;
+  min-width: 0;
+  padding: 10px;
+  border-radius: 12px;
+  background: #f1f2ee;
+  box-shadow: 0 16px 40px rgb(0 0 0 / 40%);
+  color: #17130f;
+}
+
+/* Lies a little askew and over the one before it, like cards on a table. */
+.card + .card {
+  margin-left: -18px;
+}
+
+.card:nth-child(odd) {
+  rotate: -4deg;
+}
+
+.card:nth-child(even) {
+  margin-top: 26px;
+  rotate: 3deg;
+}
+
+.card div {
+  aspect-ratio: 3 / 4;
+  border-radius: 6px;
+}
+
+.card p {
+  padding: 10px 4px 2px;
+  font-size: 17px;
+  font-weight: 500;
+}
+
 .story {
   container-type: inline-size;
   display: grid;

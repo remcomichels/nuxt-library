@@ -392,3 +392,26 @@ test('no scrollbar when everything fits', async () => {
     await page.locator('dialog[open] .track').waitFor({ state: 'visible' })
   } finally { await close() }
 })
+
+test('the details open where you want: on the side, below or over the whole screen', async () => {
+  const { page, errors, close, card } = await openCards()
+  try {
+    for (const [place, expected] of [
+      ['right', { left: 1440 - 560, right: 1440, top: 0, bottom: 900 }],
+      ['full', { left: 0, right: 1440, top: 0, bottom: 900 }],
+      ['bottom', { left: (1440 - 560) / 2, right: (1440 + 560) / 2, bottom: 900 }],
+    ]) {
+      await page.evaluate(value => window.remco.set({ place: value, maxWidth: 560, blur: 10 }), place)
+      await card.click()
+      await opened(page)
+      const box = await page.evaluate(() => document.querySelector('dialog[open] .remco-modal-cards__panel').getBoundingClientRect().toJSON())
+      for (const [side, value] of Object.entries(expected)) assert.ok(Math.abs(box[side] - value) < 1, `${place} ${side}: ${box[side]}`)
+      const corners = await page.evaluate(() => document.querySelector('dialog[open] .remco-modal-cards__panel').style.clipPath)
+      assert.match(corners, { right: /24px 0px 0px( 24px)?/, full: /inset\(0px( round 0px)?\)/, bottom: /24px 24px 0px/ }[place])
+      assert.match(await page.evaluate(() => getComputedStyle(document.querySelector('dialog[open] .remco-modal-cards__veil')).backdropFilter), /blur\(10px\)/)
+      await page.keyboard.press('Escape')
+      await closed(page)
+    }
+    assert.deepEqual(errors, [])
+  } finally { await close() }
+})

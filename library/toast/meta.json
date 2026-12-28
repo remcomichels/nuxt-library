@@ -6,6 +6,12 @@
   "useWhen": "Use it to confirm something that just happened, such as a sent form or a removed item. Keep it to one or two short sentences. Don't use it for a mistake in a form field: put that text next to the field. Give an important error duration: 0, so it stays until someone closes it. Don't make a message the only place to do something, because it disappears. In the browser only: show does nothing during server rendering.",
   "dependencies": {},
   "shared": [],
+  "variants": [
+    { "name": "Pill at the top", "title": "Pill at the top", "settings": { "look": "pill", "position": "top-center", "expand": true, "closeButton": false } },
+    { "name": "Glass", "title": "Glass", "settings": { "look": "glass", "position": "bottom-center" } },
+    { "name": "In colour", "title": "In colour", "settings": { "look": "color", "position": "top-right" } },
+    { "name": "Fanned out", "title": "Fanned out", "settings": { "expand": true, "position": "bottom-left", "visible": 4, "gap": 8 } }
+  ],
   "slot": "",
   "usage": {"script": "import { useToast } from '~/components/remco/toast/useToast'\n\nconst { show } = useToast()", "after": "<button @click=\"show('Saved')\">Save</button>"},
   "settings": [
@@ -13,6 +19,8 @@
     { "name": "duration", "type": "number", "default": 5, "min": 0, "max": 20, "step": 0.5, "description": "Seconds until a message closes by itself. 0 means it stays until closed. You can also set it for one message. Loading messages always stay." },
     { "name": "visible", "type": "number", "default": 3, "min": 1, "max": 6, "step": 1, "description": "Most messages on the screen at once. Older ones wait until there is room, and their time stops." },
     { "name": "gap", "type": "number", "default": 12, "min": 0, "max": 40, "step": 1, "description": "Space between the messages when they are fanned out, in pixels." },
+    { "name": "expand", "type": "boolean", "default": false, "description": "Messages are always fanned out, instead of a pile that opens when you point at it." },
+    { "name": "look", "type": "choice", "default": "card", "options": ["card", "pill", "glass", "color"], "description": "What a message looks like. pill is small and as wide as its text, glass shows the page through it, and color fills it with the colour of its type." },
     { "name": "closeButton", "type": "boolean", "default": true, "description": "Show the close button. When it is off, the button still appears with keyboard focus." },
     { "name": "hotkey", "type": "text", "default": "F8", "description": "Key that moves the focus to the newest message, and back again. Use a key that people don't type with. Leave it empty to turn it off." },
     { "name": "closeLabel", "type": "text", "default": "Close", "description": "Name of the close button for screen readers. Change it when your website is in another language." },
