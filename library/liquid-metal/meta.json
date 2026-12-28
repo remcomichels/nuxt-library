@@ -1,0 +1,36 @@
+{
+  "title": "Liquid metal",
+  "new": true,
+  "category": "Metal",
+  "description": "Metal that flows: around a button, as a badge or in letters, with a halo and light on what stands next to it.",
+  "howItWorks": "A shader works out for every pixel how the surface leans there, and which part of an imaginary room with a window and a lamp it reflects. Red bends a little less than blue, which gives the rainbow along the edges. Slow noise lets it flow. The edge reaches for the pointer when that comes near, like a magnet. In letters, the words you put inside are drawn again as metal in exactly the same place, so they stay real text. All metal on a page shares one WebGL canvas, so you can use it on many buttons. It stops off-screen. Without WebGL or JavaScript you see still metal.",
+  "useWhen": "For the one button that matters most, a small badge or a few large words. Used everywhere, it loses its value. It looks best on a dark background. Leave some room around it for the halo and don't cut it off with overflow: hidden. In letters, keep them large and bold.",
+  "dependencies": {},
+  "shared": ["useRaf", "useReducedMotion"],
+  "variants": [
+    { "name": "Light on its neighbour", "title": "Light on its neighbour", "settings": { "reflect": ".near", "glow": 1 }, "slot": "<button aria-label=\"Send\">↑</button>" },
+    { "name": "Badge", "title": "Badge", "settings": { "look": "solid", "scale": 0.7 }, "slot": "<span class=\"badge\">New</span>" },
+    { "name": "Letters", "title": "Letters", "settings": { "look": "text", "scale": 1.6, "thickness": 4 }, "slot": "Heavy metal" },
+    { "name": "Gold", "title": "Gold", "settings": { "tone": "gold", "thickness": 5, "rainbow": 0.2, "radius": 14 } },
+    { "name": "Dark steel", "title": "Dark steel", "settings": { "look": "solid", "tone": "graphite", "rainbow": 1, "scale": 1.5, "speed": 0.7 } }
+  ],
+  "slot": "<button>Start a project</button>",
+  "settings": [
+    { "name": "look", "type": "choice", "default": "ring", "options": ["ring", "solid", "text"], "description": "A ring around the content, a solid piece behind it, or metal letters." },
+    { "name": "tone", "type": "choice", "default": "silver", "options": ["silver", "gold", "copper", "graphite"], "description": "Which metal it is." },
+    { "name": "color", "type": "color", "default": "", "description": "A colour of your own instead of the tone, as #rrggbb or rgb()." },
+    { "name": "rainbow", "type": "number", "default": 0.5, "min": 0, "max": 2, "step": 0.1, "description": "How much colour there is along the edges of the light. 0 is plain metal." },
+    { "name": "thickness", "type": "number", "default": 3, "min": 1, "max": 16, "step": 0.5, "description": "Thickness of the ring in pixels. In letters, how round their edges are." },
+    { "name": "radius", "type": "number", "default": 99, "min": 0, "max": 99, "step": 1, "description": "How round the corners are, in pixels." },
+    { "name": "speed", "type": "number", "default": 1, "min": 0, "max": 4, "step": 0.1, "description": "How fast it flows. 0 stands still." },
+    { "name": "scale", "type": "number", "default": 1, "min": 0.3, "max": 4, "step": 0.1, "description": "Size of the reflections. Higher is calmer." },
+    { "name": "glow", "type": "number", "default": 0.6, "min": 0, "max": 1.5, "step": 0.1, "description": "Strength of the halo and of the light on its neighbours. Not in letters." },
+    { "name": "reflect", "type": "text", "default": "", "description": "A CSS selector, such as .near, for elements with the same parent that catch its light. At most four, within about 40 pixels." },
+    { "name": "pull", "type": "number", "default": 1, "min": 0, "max": 2, "step": 0.1, "description": "How far the metal reaches for the pointer. 0 turns it off. Not in letters." }
+  ],
+  "cssVariables": [
+    { "name": "--remco-liquid-metal-background", "default": "#1b1b1a", "description": "Background inside the ring." },
+    { "name": "--remco-liquid-metal-color", "default": "#f1f2ee", "description": "Text colour inside the ring and on graphite." },
+    { "name": "--remco-liquid-metal-solid-color", "default": "#14141a", "description": "Text colour on solid metal." }
+  ]
+}
