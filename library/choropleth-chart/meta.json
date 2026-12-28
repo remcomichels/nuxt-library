@@ -1,0 +1,36 @@
+{
+  "title": "Choropleth",
+  "category": "Charts",
+  "description": "A world map that colours each country by its value.",
+  "howItWorks": "Give it a list of countries and their values. Countries are three-letter codes (ISO 3166 alpha-3), such as NLD, JPN or USA. Kosovo is XKX. The colours run from low to high in steps, and the scale is below the map. The map appears like a ripple that starts at the highest value. When the data changes, the colours fade to their new step. Point at a country, touch it or use the arrow keys to walk from the highest to the lowest value. Point at the scale to see which countries have that colour. Countries have their true size compared to each other. The map file is about 50 kB.",
+  "useWhen": "Use it for a rate or an amount per country, such as visitors or orders. Very small countries, such as Singapore and Malta, are not on the map: they are only in the table for screen readers. When the exact order matters, a bar chart is clearer.",
+  "dependencies": {},
+  "shared": ["chart", "ChartFrame", "useRaf", "useReducedMotion", "whenReached"],
+  "slot": "",
+  "usage": { "script": "const data = [\n  { country: 'NLD', value: 960 },\n  { country: 'JPN', value: 720 },\n  { country: 'USA', value: 540 },\n  { country: 'BRA', value: 310 },\n]" },
+  "settings": [
+    { "name": "data", "type": "advanced", "bind": "data", "description": "One object per country: its three-letter code (ISO 3166 alpha-3) and its value. Use null for a missing value. Add a label to show another name, such as one in your own language." },
+    { "name": "label", "type": "advanced", "example": "Visitors per country", "description": "What the chart shows, in one sentence, for screen readers." },
+    { "name": "region", "type": "choice", "default": "world", "options": ["world", "europe", "asia", "africa", "north-america", "south-america", "oceania"], "description": "The part of the world to zoom in on. The countries around it stay visible, but quiet." },
+    { "name": "steps", "type": "number", "default": 5, "min": 4, "max": 6, "step": 1, "description": "The number of colours." },
+    { "name": "split", "type": "choice", "default": "even", "options": ["even", "count"], "description": "How values are divided over the colours. even: every colour covers the same range. count: every colour gets about as many countries, which helps when a few values are much higher than the rest." },
+    { "name": "gap", "type": "number", "default": 1, "min": 0, "max": 4, "step": 0.5, "description": "The empty space between countries, in pixels." },
+    { "name": "noData", "type": "text", "default": "No data", "description": "The text for countries without a value." },
+    { "name": "height", "type": "number", "default": 560, "min": 160, "max": 800, "step": 10, "description": "The height in pixels. The width follows the page. When the page is too narrow for this height, the chart gets lower, so there is no empty space around the map." },
+    { "name": "legend", "type": "boolean", "default": true, "description": "Shows the scale with the colours below the map." },
+    { "name": "duration", "type": "number", "default": 1.8, "min": 0, "max": 4, "step": 0.1, "description": "How long the entrance takes, in seconds. 0 skips it." },
+    { "name": "start", "type": "number", "default": 85, "min": 0, "max": 100, "step": 5, "description": "Plays when the top of the chart is this far down the screen, in % of the screen height." },
+    { "name": "format", "type": "advanced", "description": "A function that turns a value into text, such as value => `€${value}`." }
+  ],
+  "cssVariables": [
+    { "name": "--remco-choropleth-chart-low", "default": "a dark or pale --remco-chart-1", "description": "Colour of the lowest values." },
+    { "name": "--remco-choropleth-chart-high", "default": "a strong --remco-chart-1", "description": "Colour of the highest values. The steps in between are mixed from these two." },
+    { "name": "--remco-choropleth-chart-empty", "default": "13% of the text colour", "description": "Colour of countries without a value." },
+    { "name": "--remco-chart-1", "default": "#338ced", "description": "Colour of the first series. All charts share these variables." },
+    { "name": "--remco-chart-surface", "default": "Canvas", "description": "The background behind the chart. The lowest colour is mixed with it." },
+    { "name": "--remco-chart-ink", "default": "currentcolor", "description": "Colour of the text." },
+    { "name": "--remco-chart-muted", "default": "66% of the text colour", "description": "Colour of the labels along the axes." },
+    { "name": "--remco-chart-tooltip-background", "default": "#1f1f1f", "description": "Background of the tooltip." },
+    { "name": "--remco-chart-tooltip-color", "default": "#f5f5f5", "description": "Text colour of the tooltip." }
+  ]
+}
