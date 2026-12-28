@@ -143,7 +143,7 @@ async function colours(page) {
 }
 const COVER = '233,228,216'
 
-for (const variant of ['curve', 'columns', 'curtain', 'zoom']) {
+for (const variant of ['curve', 'columns', 'curtain', 'zoom', 'iris', 'blocks']) {
   test(`${variant}: covers everything at first, and leaves nothing behind`, () => withDemo({ settings: { variant, delay: 5, duration: 0.5 } }, async (page) => {
     await page.waitForSelector('.remco-intro__panel')
     await freeze(page, 1)
@@ -192,4 +192,36 @@ test('words take turns, and the logo comes last and stays', () => withDemo({ set
   assert.deepEqual(await seen(1.5), ['Light'])
   assert.deepEqual(await seen(2.5), ['Halden'])
   assert.deepEqual(await seen(3.3), ['Halden'])
+}))
+
+test('iris: halfway, the page shows in the middle and the cover is still in the corners', () => withDemo({ settings: { variant: 'iris', delay: 5, duration: 1 } }, async (page) => {
+  await page.waitForSelector('.remco-intro__panel')
+  await freeze(page, 5.5)
+  const found = await colours(page)
+  const total = [...found.values()].reduce((sum, count) => sum + count, 0)
+  const part = (found.get(COVER) ?? 0) / total
+  assert.ok(part > 0.2 && part < 0.8, `${part} is covered`)
+  const seen = await page.evaluate(() => {
+    const hole = parseFloat(getComputedStyle(document.querySelector('.remco-intro__panel')).getPropertyValue('--remco-intro-hole'))
+    return hole > 40 && hole < 60
+  })
+  assert.ok(seen, 'it opens gradually')
+}))
+
+test('blocks: they leave one by one, in the same order on the server and in the browser', () => withDemo({ settings: { variant: 'blocks', columns: 8, delay: 5, duration: 1 } }, async (page) => {
+  assert.equal(await page.locator('.remco-intro__strip').count(), 40)
+  const left = async (seconds) => {
+    await freeze(page, seconds)
+    return page.evaluate(() => [...document.querySelectorAll('.remco-intro__strip')].map(block => getComputedStyle(block).visibility === 'visible'))
+  }
+  assert.equal((await left(5)).filter(Boolean).length, 40)
+  const halfway = await left(5.5)
+  assert.ok(halfway.filter(Boolean).length > 10 && halfway.filter(Boolean).length < 30)
+  assert.ok(halfway.slice(0, 20).includes(true) && halfway.slice(20).includes(true) && halfway.slice(0, 20).includes(false), 'spread over the screen')
+  assert.equal((await left(5.999)).filter(Boolean).length <= 2, true)
+  // Playing it again gives the same order, so nothing depends on chance.
+  await page.evaluate(() => window.remco.show(false))
+  await page.evaluate(() => window.remco.show(true))
+  await page.waitForSelector('.remco-intro__strip')
+  assert.deepEqual(await left(5.5), halfway)
 }))

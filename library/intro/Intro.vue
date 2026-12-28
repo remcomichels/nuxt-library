@@ -3,14 +3,14 @@ import { computed, nextTick, onMounted, ref, useSlots } from 'vue'
 
 const props = withDefaults(defineProps<{
   /** How the cover leaves. */
-  variant?: 'slide' | 'curve' | 'columns' | 'curtain' | 'zoom'
+  variant?: 'slide' | 'curve' | 'columns' | 'curtain' | 'zoom' | 'iris' | 'blocks'
   /** Seconds before the cover leaves. The number and the words use this time. */
   delay?: number
   /** Seconds it takes to leave. */
   duration?: number
-  /** The side it leaves through. curtain and zoom don't use it. */
+  /** The side it leaves through, for slide, curve and columns. */
   direction?: 'up' | 'down' | 'left' | 'right'
-  /** Number of strips of `columns`. */
+  /** Number of strips of `columns`, and of blocks next to each other of `blocks`. */
   columns?: number
   /** A big number that runs from 0 to 100 first. */
   count?: boolean
@@ -56,6 +56,13 @@ const wordList = computed(() => props.words.split(',').map(word => word.trim()).
 /** Seconds that each word is shown. The logo comes last, or the last word stays when there is no logo. */
 const wordTime = computed(() => props.delay / Math.max(1, wordList.value.length + (slots.default ? 1 : 0)))
 
+/** Looks random from 0 to 1, but is always the same for a number: on the server and in every browser. */
+function chance(index: number): number {
+  let mixed = Math.imul(index + 1, 0x9E3779B1)
+  mixed = Math.imul(mixed ^ (mixed >>> 15), 0x85EBCA6B)
+  return ((mixed ^ (mixed >>> 13)) >>> 0) / 2 ** 32
+}
+
 /** The pieces the cover breaks into: how each one is cut out, where it goes and when. */
 const strips = computed(() => {
   if (props.variant === 'curtain') {
@@ -64,8 +71,22 @@ const strips = computed(() => {
       { clipPath: 'inset(0 0 0 calc(50% - 1.5px))', '--away': 'translateX(50%)' },
     ].map(strip => ({ ...strip, animationDelay: `${props.delay}s`, animationDuration: `${props.duration}s` }))
   }
-  if (props.variant !== 'columns') return []
   const count = Math.max(1, Math.round(props.columns))
+  if (props.variant === 'blocks') {
+    const rows = Math.ceil(count * 0.6)
+    const total = count * rows
+    return Array.from({ length: total }, (_, index) => {
+      const [column, row] = [index % count, Math.floor(index / count)]
+      const left = `calc(${column / count * 100}% - ${column ? 1.5 : 0}px)`
+      const top = `calc(${row / rows * 100}% - ${row ? 1.5 : 0}px)`
+      return {
+        clipPath: `inset(${top} ${(1 - (column + 1) / count) * 100}% ${(1 - (row + 1) / rows) * 100}% ${left})`,
+        animationDelay: `${props.delay}s`,
+        animationDuration: `${props.duration * (0.05 + 0.95 * chance(index))}s`,
+      }
+    })
+  }
+  if (props.variant !== 'columns') return []
   const sideways = props.direction === 'left' || props.direction === 'right'
   return Array.from({ length: count }, (_, index) => {
     // A little overlap, so no line of the page shines through.
@@ -181,6 +202,13 @@ defineExpose({ replay, skip: finish })
 </template>
 
 <style scoped>
+/* How far the iris is open, from the middle (0%) to the corners (100%). */
+@property --remco-intro-hole {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+
 /* A whole number that CSS can animate, so counting works without JavaScript. */
 @property --remco-intro-number {
   syntax: '<integer>';
@@ -273,8 +301,9 @@ defineExpose({ replay, skip: finish })
   content: counter(remco-intro);
 }
 
-/* columns and curtain: the strips are the cover, the logo fades first. */
+/* columns, blocks and curtain: the strips are the cover, the logo fades first. */
 .is-columns .remco-intro__panel,
+.is-blocks .remco-intro__panel,
 .is-curtain .remco-intro__panel {
   background: none;
   animation-name: remco-intro-hide;
@@ -288,8 +317,22 @@ defineExpose({ replay, skip: finish })
 }
 
 .is-columns .remco-intro__ink,
+.is-blocks .remco-intro__ink,
 .is-curtain .remco-intro__ink {
   animation: remco-intro-fade calc(var(--duration) * 0.3) var(--delay) both;
+}
+
+/* A block is there or it is not. */
+.is-blocks .remco-intro__strip {
+  animation-name: remco-intro-hide;
+  animation-timing-function: linear;
+}
+
+/* iris: a round hole that grows until it has reached the corners. */
+.is-iris .remco-intro__panel {
+  --hole: var(--remco-intro-hole, 0%);
+  mask-image: radial-gradient(circle farthest-corner at var(--remco-intro-iris-origin, 50% 50%), transparent calc(var(--hole) - 0.15%), #000 var(--hole));
+  animation-name: remco-intro-iris;
 }
 
 /* curve: a half ellipse on the edge that leaves last, deepest at full speed. */
@@ -406,6 +449,18 @@ defineExpose({ replay, skip: finish })
 
   to {
     visibility: hidden;
+  }
+}
+
+@keyframes remco-intro-iris {
+  from {
+    visibility: visible;
+    --remco-intro-hole: 0%;
+  }
+
+  to {
+    visibility: hidden;
+    --remco-intro-hole: 101%;
   }
 }
 
