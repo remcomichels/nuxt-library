@@ -1,0 +1,39 @@
+{
+  "title": "Ring",
+  "category": "Charts",
+  "description": "Rings that wind up one after another, each towards its own goal.",
+  "howItWorks": "Give it a list of objects with a label, a value and a goal. The rings wind up one after another when the chart comes into view. More than 100% goes round again, with a soft shadow under the end. When the data changes, the rings glide to their new length. The names and numbers are next to the rings, or below them on a narrow screen. Put your own text in the middle; a single ring shows its percentage there. Point at a ring, touch it or use the arrow keys to see its percentage. Screen readers get the same numbers as a table.",
+  "useWhen": "Use it for progress towards one to four separate goals. For parts of one whole, use a pie chart.",
+  "dependencies": {},
+  "shared": ["chart", "chartColors", "ChartFrame", "useSmooth", "useRaf", "useReducedMotion", "whenReached"],
+  "slot": "This week",
+  "usage": { "script": "const data = [\n  { label: 'Orders', value: 184, max: 200 },\n  { label: 'Reviews', value: 58, max: 45 },\n  { label: 'New customers', value: 31, max: 60 },\n]" },
+  "settings": [
+    { "name": "data", "type": "advanced", "bind": "data", "description": "One object per ring, from the outside in: a label, a value, a max (the goal) and if you like a color. Use null for a missing value." },
+    { "name": "label", "type": "advanced", "example": "Progress this week", "description": "What the chart shows, in one sentence, for screen readers." },
+    { "name": "height", "type": "number", "default": 320, "min": 160, "max": 640, "step": 10, "description": "The height of the rings in pixels. They get smaller when the page is narrower." },
+    { "name": "thickness", "type": "number", "default": 22, "min": 4, "max": 48, "step": 1, "description": "How thick a ring is, in pixels. Rings get thinner when they don't all fit." },
+    { "name": "gap", "type": "number", "default": 5, "min": 0, "max": 24, "step": 1, "description": "The empty space between two rings, in pixels." },
+    { "name": "track", "type": "number", "default": 18, "min": 0, "max": 50, "step": 1, "description": "How strong the full circle behind each ring is, in % of the colour of the ring." },
+    { "name": "names", "type": "choice", "default": "numbers", "options": ["numbers", "percent", "none"], "description": "What the list next to the rings shows: the value and the goal, the percentage, or no list." },
+    { "name": "columns", "type": "advanced", "description": "The four headings of the table for screen readers. Change them when your website is not in English." },
+    { "name": "duration", "type": "number", "default": 1.8, "min": 0, "max": 4, "step": 0.1, "description": "How long the entrance takes, in seconds. 0 skips it." },
+    { "name": "start", "type": "number", "default": 85, "min": 0, "max": 100, "step": 5, "description": "Plays when the top of the chart is this far down the screen, in % of the screen height." },
+    { "name": "format", "type": "advanced", "description": "A function that turns a value into text, such as value => `€${value}`. It also gets the ring, so every ring can have its own unit." }
+  ],
+  "cssVariables": [
+    { "name": "--remco-chart-1", "default": "#338ced", "description": "Colour of the first series. All charts share these variables." },
+    { "name": "--remco-chart-2", "default": "#e76624", "description": "Colour of the second series." },
+    { "name": "--remco-chart-3", "default": "#00a888", "description": "Colour of the third series." },
+    { "name": "--remco-chart-4", "default": "#d28e05", "description": "Colour of the fourth series." },
+    { "name": "--remco-chart-5", "default": "#e24d8b", "description": "Colour of the fifth series." },
+    { "name": "--remco-chart-6", "default": "#0aac23", "description": "Colour of the sixth series." },
+    { "name": "--remco-chart-7", "default": "#9887ef", "description": "Colour of the seventh series." },
+    { "name": "--remco-chart-8", "default": "#eb6263", "description": "Colour of the eighth series." },
+    { "name": "--remco-chart-ink", "default": "currentcolor", "description": "Colour of the text." },
+    { "name": "--remco-chart-muted", "default": "66% of the text colour", "description": "Colour of the labels along the axes." },
+    { "name": "--remco-chart-grid", "default": "14% of the text colour", "description": "Colour of the grid lines." },
+    { "name": "--remco-chart-tooltip-background", "default": "#1f1f1f", "description": "Background of the tooltip." },
+    { "name": "--remco-chart-tooltip-color", "default": "#f5f5f5", "description": "Text colour of the tooltip." }
+  ]
+}
