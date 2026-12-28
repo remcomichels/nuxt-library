@@ -1,0 +1,34 @@
+{
+  "title": "Gooey tabs",
+  "new": true,
+  "category": "Gooey",
+  "description": "Tabs with a drop behind the chosen one, which pulls a thread to the next.",
+  "howItWorks": "Two drops go to the tab you choose. The second is slower, so a thread hangs between them until it catches up. Behind the content lies one drawing with a drop for every part. That drawing is blurred and then made sharp again, so drops that come close grow together. Text and icons lie in front of it and stay sharp. The drawing follows the real elements and stops when nothing moves. Follow the choice with v-model, which is the number of the tab, starting at 0.",
+  "useWhen": "For a menu, a filter or the dots of a slideshow. It only shows what was chosen: change the content yourself with v-model, or give the tabs an href. Keep them on one line.",
+  "dependencies": {},
+  "shared": ["GooLayer", "useRaf", "useReducedMotion"],
+  "variants": [
+    { "name": "Line", "title": "Line", "settings": { "look": "line", "trail": 0.8 } },
+    { "name": "Dots", "title": "Dots", "settings": { "look": "dots" } },
+    { "name": "Long thread", "title": "Long thread", "settings": { "trail": 1.8, "softness": 14, "bounce": 0 } }
+  ],
+  "slot": "",
+  "usage": {"script": "import { ref } from 'vue'\n\nconst tab = ref(0)\nconst items = [{ label: 'Work' }, { label: 'Studio' }, { label: 'Journal' }]"},
+  "settings": [
+    { "name": "items", "type": "advanced", "bind": "items", "description": "The tabs: { label, href ." },
+    { "name": "modelValue", "type": "number", "default": 0, "min": 0, "max": 3, "step": 1, "description": "The number of the chosen tab, starting at 0. Use v-model to follow it." },
+    { "name": "label", "type": "text", "default": "Sections", "description": "The name of the group for screen readers." },
+    { "name": "look", "type": "choice", "default": "pill", "options": ["pill", "line", "dots"], "description": "A drop behind the word, a line under it, or only dots." },
+    { "name": "trail", "type": "number", "default": 0.6, "min": 0, "max": 2, "step": 0.1, "description": "How much slower the second drop is. More gives a longer thread." },
+    { "name": "duration", "type": "number", "default": 0.45, "min": 0.1, "max": 2, "step": 0.05, "description": "Seconds the first drop needs." },
+    { "name": "bounce", "type": "number", "default": 0.2, "min": 0, "max": 1, "step": 0.05, "description": "How far it shoots past its place before it settles. 0 lands without bouncing." },
+    { "name": "softness", "type": "number", "default": 8, "min": 2, "max": 20, "step": 1, "description": "How far away the drops already reach for each other, in pixels." },
+    { "name": "stretch", "type": "number", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "description": "How much a drop stretches while it moves. 0 keeps it as it is." }
+  ],
+  "cssVariables": [
+    { "name": "--remco-gooey-fill", "default": "#262624", "description": "Colour of the liquid." },
+    { "name": "--remco-gooey-edge", "default": "rgb(255 255 255 / 0.12)", "description": "Colour of the thin line around it." },
+    { "name": "--remco-gooey-color", "default": "#f1f2ee", "description": "Colour of the text and icons on it." },
+    { "name": "--remco-gooey-focus", "default": "currentcolor", "description": "Colour of the outline with keyboard focus." }
+  ]
+}

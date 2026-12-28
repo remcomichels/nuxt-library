@@ -1,0 +1,39 @@
+{
+  "title": "Gooey menu",
+  "new": true,
+  "category": "Gooey",
+  "description": "A round button that other buttons pull themselves loose from, like drops of syrup.",
+  "howItWorks": "Click the button and the others leave it one by one. Behind the content lies one drawing with a drop for every part. That drawing is blurred and then made sharp again, so drops that come close grow together. Text and icons lie in front of it and stay sharp. The drawing follows the real elements and stops when nothing moves. Escape or a click next to it closes the menu. Listen to @select, or give an item an href. The button and item slots take your own icons, and v-model:open opens it from outside.",
+  "useWhen": "For a few actions that belong together, such as adding, sharing or contact. Two to six buttons work best. The menu only takes the space of the button itself, so leave room for where it opens. Give the parent no overflow: hidden.",
+  "dependencies": {},
+  "shared": ["GooLayer", "useRaf", "useReducedMotion"],
+  "variants": [
+    { "name": "All around", "title": "All around", "settings": { "spread": 360, "distance": 92 } },
+    { "name": "In a row", "title": "In a row", "settings": { "layout": "line", "direction": "right", "distance": 68 } },
+    { "name": "Stuck together", "title": "Stuck together", "settings": { "layout": "line", "distance": 50, "softness": 12 } },
+    { "name": "Thick syrup", "title": "Thick syrup", "settings": { "spread": 120, "softness": 18, "duration": 1.4, "stagger": 0.12, "bounce": 0.15, "stretch": 1 } }
+  ],
+  "slot": "",
+  "usage": {"script": "const items = [\n  { label: 'New file', icon: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5' },\n  { label: 'New folder', icon: 'M3 6h6l2 2h10v11H3z' },\n]"},
+  "settings": [
+    { "name": "items", "type": "advanced", "bind": "items", "description": "The buttons: { label, icon, href . icon is the d of an SVG path of 24 by 24. Without an icon you see the first letter." },
+    { "name": "open", "type": "boolean", "default": false, "description": "Is it open? Use v-model:open to follow it." },
+    { "name": "label", "type": "text", "default": "Menu", "description": "The name of the button for screen readers." },
+    { "name": "layout", "type": "choice", "default": "arc", "options": ["arc", "line"], "description": "Buttons around the first one, or behind each other." },
+    { "name": "direction", "type": "choice", "default": "up", "options": ["up", "right", "down", "left"], "description": "The side it opens to." },
+    { "name": "distance", "type": "number", "default": 84, "min": 30, "max": 200, "step": 2, "description": "Pixels to the button. In a line, the pixels between two buttons." },
+    { "name": "spread", "type": "number", "default": 160, "min": 0, "max": 360, "step": 5, "description": "How far the arc goes round, in degrees. 360 is a full circle. Only for arc." },
+    { "name": "size", "type": "number", "default": 56, "min": 32, "max": 96, "step": 2, "description": "Width and height of a button in pixels." },
+    { "name": "softness", "type": "number", "default": 9, "min": 2, "max": 20, "step": 1, "description": "How far away the drops already reach for each other, in pixels." },
+    { "name": "stretch", "type": "number", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "description": "How much a drop stretches while it moves. 0 keeps it as it is." },
+    { "name": "bounce", "type": "number", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "description": "How far it shoots past its place before it settles. 0 lands without bouncing." },
+    { "name": "duration", "type": "number", "default": 0.6, "min": 0.1, "max": 2, "step": 0.05, "description": "Seconds a button needs to reach its place." },
+    { "name": "stagger", "type": "number", "default": 0.04, "min": 0, "max": 0.3, "step": 0.01, "description": "Seconds between one drop and the next." }
+  ],
+  "cssVariables": [
+    { "name": "--remco-gooey-fill", "default": "#262624", "description": "Colour of the liquid." },
+    { "name": "--remco-gooey-edge", "default": "rgb(255 255 255 / 0.12)", "description": "Colour of the thin line around it." },
+    { "name": "--remco-gooey-color", "default": "#f1f2ee", "description": "Colour of the text and icons on it." },
+    { "name": "--remco-gooey-focus", "default": "currentcolor", "description": "Colour of the outline with keyboard focus." }
+  ]
+}

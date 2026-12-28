@@ -1,0 +1,37 @@
+{
+  "title": "Gooey slider",
+  "new": true,
+  "category": "Gooey",
+  "description": "A slider with a drop that stretches while you drag it.",
+  "howItWorks": "It is the browser's own slider with a drawing behind it, so the keyboard, touch and screen readers work as usual. Behind the content lies one drawing with a drop for every part. That drawing is blurred and then made sharp again, so drops that come close grow together. Text and icons lie in front of it and stay sharp. The drawing follows the real elements and stops when nothing moves. Follow the value with v-model.",
+  "useWhen": "For volume, price or anything else where the feeling matters more than the exact number. Turn on bubble when visitors need to see the number.",
+  "dependencies": {},
+  "shared": ["GooLayer", "useRaf", "useReducedMotion"],
+  "variants": [
+    { "name": "Number in a drop", "title": "Number in a drop", "settings": { "bubble": true, "unit": "%" } },
+    { "name": "Steps", "title": "Steps", "settings": { "dots": 5, "step": 25, "modelValue": 50, "smoothing": 0.45 } },
+    { "name": "Thick", "title": "Thick", "settings": { "thickness": 26, "size": 56, "softness": 9 } }
+  ],
+  "slot": "",
+  "settings": [
+    { "name": "modelValue", "type": "number", "default": 40, "min": 0, "max": 100, "step": 1, "description": "The value. Use v-model to follow it." },
+    { "name": "label", "type": "text", "default": "Value", "description": "The name of the slider for screen readers." },
+    { "name": "min", "type": "number", "default": 0, "min": -1000, "max": 1000, "step": 1, "description": "The lowest value." },
+    { "name": "max", "type": "number", "default": 100, "min": -1000, "max": 1000, "step": 1, "description": "The highest value." },
+    { "name": "step", "type": "number", "default": 1, "min": 0.1, "max": 100, "step": 0.1, "description": "The size of one step." },
+    { "name": "unit", "type": "text", "default": "", "description": "Text after the number, such as %." },
+    { "name": "bubble", "type": "boolean", "default": false, "description": "Shows the number in a drop above it while you drag." },
+    { "name": "dots", "type": "number", "default": 0, "min": 0, "max": 12, "step": 1, "description": "Drops on the line, evenly spread. Let them match the steps." },
+    { "name": "size", "type": "number", "default": 32, "min": 16, "max": 64, "step": 1, "description": "Size of the drop in pixels." },
+    { "name": "thickness", "type": "number", "default": 10, "min": 2, "max": 40, "step": 1, "description": "Thickness of the line in pixels." },
+    { "name": "softness", "type": "number", "default": 4, "min": 2, "max": 20, "step": 1, "description": "How far away the drops already reach for each other, in pixels." },
+    { "name": "stretch", "type": "number", "default": 0.8, "min": 0, "max": 1, "step": 0.05, "description": "How much a drop stretches while it moves. 0 keeps it as it is." },
+    { "name": "smoothing", "type": "number", "default": 0.2, "min": 0, "max": 1, "step": 0.05, "description": "Seconds the drop needs to catch up. 0 follows exactly." }
+  ],
+  "cssVariables": [
+    { "name": "--remco-gooey-fill", "default": "#262624", "description": "Colour of the liquid." },
+    { "name": "--remco-gooey-edge", "default": "rgb(255 255 255 / 0.12)", "description": "Colour of the thin line around it." },
+    { "name": "--remco-gooey-color", "default": "#f1f2ee", "description": "Colour of the text and icons on it." },
+    { "name": "--remco-gooey-focus", "default": "currentcolor", "description": "Colour of the outline with keyboard focus." }
+  ]
+}
