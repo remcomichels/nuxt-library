@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useReducedMotion } from '../_shared/useReducedMotion'
+import { whenReached } from '../_shared/whenReached'
 
 type Effect = 'blur' | 'develop' | 'negative' | 'color' | 'light'
 
@@ -15,12 +16,15 @@ const props = withDefaults(defineProps<{
   scale?: number
   /** Any CSS easing. */
   ease?: string
+  /** Starts when the top edge is this far down the screen, in % of its height. Until then the image waits in its look. */
+  start?: number
 }>(), {
   effect: 'blur',
   duration: 1.2,
   blur: 20,
   scale: 1.1,
   ease: 'cubic-bezier(0.215, 0.61, 0.355, 1)',
+  start: 75,
 })
 
 // From how it waits to the plain image. Every step has the same filters in the same order, so the browser can move between them.
@@ -46,6 +50,7 @@ const filters = computed<string[]>(() => {
 })
 
 const { reduced } = useReducedMotion()
+const root = ref<HTMLElement>()
 const content = ref<HTMLElement>()
 // 'server' until the component is mounted. 'server' and 'loading' have the look of the effect, in the CSS below.
 const state = ref<'server' | 'loading' | 'shown'>('server')
@@ -54,6 +59,8 @@ let image: HTMLImageElement | null = null
 let animation: Animation | undefined
 let observer: MutationObserver | undefined
 let frameId = 0
+let reached = false
+let stopWaiting: (() => void) | undefined
 
 const findImage = () => content.value?.querySelector('img') ?? null
 
@@ -68,12 +75,23 @@ function reveal(): void {
   }, { duration: props.duration * 1000, easing: CSS.supports('transition-timing-function', props.ease) ? props.ease : 'ease-out' })
 }
 
-function revealIfLoaded(): void {
-  if (state.value === 'loading' && (!image || image.complete)) reveal()
+/** Both have to be true: the image is loaded, and you scrolled to it. */
+function revealIfReady(loaded = !image || image.complete): void {
+  if (state.value !== 'loading' || !loaded) return
+  if (reached || reduced.value || !image?.naturalWidth) reveal()
 }
 
 function onSettled(event: Event): void {
-  if (event.target === image && state.value === 'loading') reveal()
+  if (event.target === image) revealIfReady(true)
+}
+
+function waitForScroll(): void {
+  stopWaiting?.()
+  if (!root.value || reached) return
+  stopWaiting = whenReached(root.value, props.start, () => {
+    reached = true
+    revealIfReady()
+  })
 }
 
 function onChange(mutations: MutationRecord[]): void {
@@ -84,17 +102,19 @@ function onChange(mutations: MutationRecord[]): void {
   state.value = 'loading'
   // Browsers update `complete` just after `src` changes, so look one frame later.
   cancelAnimationFrame(frameId)
-  frameId = requestAnimationFrame(revealIfLoaded)
+  frameId = requestAnimationFrame(() => revealIfReady())
 }
 
 onMounted(() => {
   if (!content.value) return
   image = findImage()
   // Already visible in full (JavaScript came late): don't start over.
-  const alreadySharp = /^(none|blur\(0px\))$/.test(getComputedStyle(content.value).filter)
+  const { filter, transform } = getComputedStyle(content.value)
+  const alreadySharp = /^(none|blur\(0px\))$/.test(filter) && (transform === 'none' || new DOMMatrix(transform).isIdentity)
   state.value = alreadySharp ? 'shown' : 'loading'
   // The load event of a cached image may have passed already.
-  revealIfLoaded()
+  revealIfReady()
+  waitForScroll()
 
   observer = new MutationObserver(onChange)
   observer.observe(content.value, { childList: true, subtree: true, attributeFilter: ['src', 'srcset'] })
@@ -103,9 +123,15 @@ onMounted(() => {
 watch(() => [props.effect, props.duration, props.blur, props.scale, props.ease], () => {
   if (state.value === 'shown') reveal()
 })
-watch(reduced, (value) => { if (value) animation?.cancel() })
+watch(() => props.start, waitForScroll)
+watch(reduced, (value) => {
+  if (!value) return
+  animation?.cancel()
+  revealIfReady()
+})
 
 onBeforeUnmount(() => {
+  stopWaiting?.()
   observer?.disconnect()
   cancelAnimationFrame(frameId)
   animation?.cancel()
@@ -114,7 +140,7 @@ onBeforeUnmount(() => {
 
 <template>
   <!-- load and error don't bubble, so listen in the capture phase. -->
-  <div class="remco-image-reveal" :data-state="state" @load.capture="onSettled" @error.capture="onSettled">
+  <div ref="root" class="remco-image-reveal" :data-state="state" @load.capture="onSettled" @error.capture="onSettled">
     <div ref="content" class="remco-image-reveal__content">
       <slot />
     </div>
@@ -150,6 +176,13 @@ onBeforeUnmount(() => {
   /* Safety net: if the JavaScript never arrives, show the image after 4 seconds. */
   [data-state='server'] > .remco-image-reveal__content {
     animation: remco-image-reveal-fallback 1s 4s forwards;
+  }
+}
+
+@media print {
+  .remco-image-reveal__content {
+    filter: none !important;
+    transform: none !important;
   }
 }
 

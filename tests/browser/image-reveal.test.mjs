@@ -22,9 +22,12 @@ async function slowImage(page) {
   return { src: '/slow.svg', finish }
 }
 
-async function withItem(options, run) {
+const scrollToDemo = page => page.evaluate(() => document.querySelector('main').scrollIntoView())
+
+async function withItem({ scroll = true, ...options }, run) {
   const item = await openItem('image-reveal', options)
   try {
+    if (scroll) await scrollToDemo(item.page)
     await run(item)
     assert.deepEqual(item.errors, [])
   } finally {
@@ -91,8 +94,10 @@ test('an image that loaded before hydration reveals, unless it was already shown
       if (alreadySharp) content.getAnimations().forEach(animation => animation.finish())
       const app = createSSRApp(Demo)
       app.mount(host)
+      host.scrollIntoView()
+      await new Promise(resolve => setTimeout(resolve, 200))
       const reveals = content.getAnimations().some(animation => !(animation instanceof CSSAnimation))
-      await new Promise(resolve => setTimeout(resolve, 100))
+      if (reveals) content.getAnimations().forEach(animation => animation.finish())
       const after = getComputedStyle(content).filter
       app.unmount()
       host.remove()
@@ -229,5 +234,47 @@ test('a new image never shows without its look, however fast it loads', async ()
     }, slow.src)
     assert.deepEqual([...new Set(looks)], ['brightness(0.04) saturate(0.4)'])
     slow.finish()
+  })
+})
+
+test('an image further down waits in its look and only changes once you scroll to it', async () => {
+  await withItem({ scroll: false, settings: { effect: 'negative', duration: 0.5, start: 60 } }, async ({ page }) => {
+    const filter = () => page.$eval(CONTENT, el => getComputedStyle(el).filter)
+    const LOOK = 'invert(1) saturate(0.5)'
+    await page.waitForFunction(selector => document.querySelector(`${selector} img`).complete, CONTENT)
+    await page.waitForTimeout(700)
+    assert.equal(await filter(), LOOK, 'below the screen')
+    const topAt = part => page.evaluate((part) => {
+      const top = document.querySelector('.remco-image-reveal').getBoundingClientRect().top + scrollY
+      scrollTo(0, top - innerHeight * part)
+    }, part)
+    // Already on the screen, not yet at the line: you see it in its look.
+    await topAt(0.7)
+    await page.waitForTimeout(700)
+    assert.equal(await filter(), LOOK, 'on the screen, above the line')
+    await topAt(0.55)
+    await page.waitForFunction(selector => getComputedStyle(document.querySelector(selector)).filter === 'none', CONTENT)
+    // It has been revealed: another image doesn't wait for a scroll again.
+    await page.evaluate(() => scrollTo(0, 0))
+    await swap(page, dataUri('navy'))
+    await page.waitForFunction(selector => document.querySelector(selector).getAnimations().length > 0, CONTENT)
+    await isSharp(page)
+  })
+})
+
+test('an image that fails to load shows its alt text without waiting for a scroll', async () => {
+  await withItem({ scroll: false }, async ({ page }) => {
+    await swap(page, 'data:image/png;base64,bm90IGFuIGltYWdl')
+    await isSharp(page)
+  })
+})
+
+test('without blur the zoom still waits and plays', async () => {
+  await withItem({ scroll: false, settings: { blur: 0, scale: 1.5, duration: 0.6 } }, async ({ page }) => {
+    const zoom = () => page.$eval(CONTENT, el => new DOMMatrix(getComputedStyle(el).transform).a)
+    await page.waitForTimeout(200)
+    assert.equal(await zoom(), 1.5)
+    await scrollToDemo(page)
+    await page.waitForFunction(selector => getComputedStyle(document.querySelector(selector)).transform === 'none', CONTENT)
   })
 })

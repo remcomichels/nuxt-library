@@ -1,11 +1,11 @@
 {
   "title": "Image reveal",
   "category": "Image",
-  "description": "An image that is blurred, pale, dark or without color while it loads, and becomes itself when it is ready.",
-  "howItWorks": "The image sits in a frame that hides everything outside its edges. CSS filters change its look while it loads. When the browser says the image is ready, one short animation brings back its real colors, focus and size. If you change the image later, the old one takes that look and the new one is revealed the same way.",
-  "useWhen": "Use it for large images near the top of a page, and for images that change, such as a gallery. Put one <img>, <picture> or <NuxtImg> inside, and give it a width and height so the page does not jump. Don't use it for logos, icons or long lists of small images. It reacts to loading, not to scrolling, so an image further down can be sharp before anyone sees it.",
+  "description": "An image that is blurred, pale, dark or without color at first, and becomes itself when you scroll to it.",
+  "howItWorks": "The image sits in a frame that hides everything outside its edges. CSS filters change its look from the start, also while it is still below the screen, so nothing pops in while you scroll. When the image has loaded and reaches the start line, one short animation brings back its real colors, focus and size. If you change the image later, the old one takes that look and the new one is revealed the same way.",
+  "useWhen": "Use it for large images on a page, and for images that change, such as a gallery. Put one <img>, <picture> or <NuxtImg> inside, and give it a width and height so the page does not jump. Don't use it for logos, icons or long lists of small images.",
   "dependencies": {},
-  "shared": ["useReducedMotion"],
+  "shared": ["useReducedMotion", "whenReached"],
   "slot": "<img src=\"/photo.jpg\" alt=\"A photo\">",
   "variants": [
     { "name": "Out of focus", "title": "A lens finding its focus", "settings": { "blur": 60, "scale": 1, "duration": 2 } },
@@ -16,11 +16,12 @@
     { "name": "Zoom only", "title": "One step back", "settings": { "blur": 0, "scale": 1.5, "duration": 1.6 } }
   ],
   "settings": [
-    { "name": "effect", "type": "choice", "default": "blur", "options": ["blur", "develop", "negative", "color", "light"], "description": "How the image looks while it loads. Blur is out of focus, develop a photo that is still pale, negative a film negative, color black and white, and light almost dark." },
+    { "name": "effect", "type": "choice", "default": "blur", "options": ["blur", "develop", "negative", "color", "light"], "description": "How the image looks before it is revealed. Blur is out of focus, develop a photo that is still pale, negative a film negative, color black and white, and light almost dark." },
     { "name": "duration", "type": "number", "default": 1.2, "min": 0.2, "max": 4, "step": 0.1, "description": "How long the image takes to become itself once it is ready, in seconds." },
     { "name": "blur", "type": "number", "default": 20, "min": 0, "max": 60, "step": 1, "description": "How blurred the image is at the start, in pixels. Only for the blur effect." },
     { "name": "scale", "type": "number", "default": 1.1, "min": 1, "max": 1.5, "step": 0.01, "description": "How far the image is zoomed in at the start. 1 is no zoom." },
-    { "name": "ease", "type": "advanced", "default": "cubic-bezier(0.215, 0.61, 0.355, 1)", "description": "The rhythm of the movement. Any CSS easing, such as ease-out or cubic-bezier(…)." }
+    { "name": "ease", "type": "advanced", "default": "cubic-bezier(0.215, 0.61, 0.355, 1)", "description": "The rhythm of the movement. Any CSS easing, such as ease-out or cubic-bezier(…)." },
+    { "name": "start", "type": "number", "default": 75, "min": 10, "max": 100, "step": 1, "description": "How high the top edge must come before it changes, in % of the screen height. 100 is the bottom of the screen, 50 the middle. Until then you see it in its first look." }
   ],
   "cssVariables": [
     { "name": "--remco-image-reveal-background", "default": "transparent", "description": "What you see behind the image while it loads. A color, a gradient or a tiny version of the image." }

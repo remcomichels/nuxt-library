@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { whenReached } from '../_shared/whenReached'
+import { computed, ref } from 'vue'
 import ImageReveal from './ImageReveal.vue'
 
 // Absent on the Preview tab, the live values on the Playground tab.
@@ -37,24 +36,14 @@ const images = scenes.map(scene => ({ name: scene.name, alt: scene.alt, src: dra
 const FIRST: Record<string, number> = { develop: 0, negative: 2, color: 0, light: 2 }
 const index = ref(props.title ? FIRST[String(props.settings?.effect)] ?? 1 : 0)
 const image = computed(() => images[index.value]!)
-
-// A variant puts its image on the page once it is in view, or you would miss the reveal.
-const seen = ref(!props.title)
-const root = ref<HTMLElement>()
-let stopWaiting: (() => void) | undefined
-onMounted(() => {
-  if (props.title && root.value) stopWaiting = whenReached(root.value, 85, () => { seen.value = true })
-})
-onBeforeUnmount(() => stopWaiting?.())
 </script>
 
 <template>
-  <div ref="root" class="demo">
+  <div class="demo">
     <p v-if="title" class="heading">{{ title }}</p>
-    <ImageReveal v-if="seen" v-bind="settings" class="demo__frame">
+    <ImageReveal v-bind="settings" class="demo__frame">
       <img :src="image.src" :alt="image.alt" width="1200" height="800">
     </ImageReveal>
-    <div v-else class="demo__room" />
     <div class="demo__bar">
       <span>{{ image.name }}</span>
       <button type="button" @click="index = (index + 1) % images.length">
@@ -73,10 +62,6 @@ onBeforeUnmount(() => stopWaiting?.())
 
 .demo__frame {
   border-radius: 12px;
-}
-
-.demo__room {
-  aspect-ratio: 1200 / 800;
 }
 
 .demo__frame img {
