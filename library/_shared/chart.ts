@@ -1,4 +1,8 @@
 // The maths every chart shares. No Vue and no browser, so it also runs on the server.
+import type { InjectionKey, Ref } from 'vue'
+
+/** Natural is the roundest, and may go a little past the values. Smooth never does. */
+export type ChartCurve = 'natural' | 'smooth' | 'straight' | 'step'
 
 export interface ChartPoint { x: number, y: number }
 export interface ChartTick { at: number, label: string }
@@ -68,7 +72,7 @@ const fine = (value: number) => Math.round(value * 10_000) / 10_000
  * The `d` of a line. A point whose y is NaN leaves a gap. `smooth` never goes
  * above or below the points themselves, so it doesn't invent peaks.
  */
-export function linePath(points: ChartPoint[], curve: 'smooth' | 'straight' | 'step' = 'smooth'): string {
+export function linePath(points: ChartPoint[], curve: ChartCurve = 'smooth'): string {
   const parts: ChartPoint[][] = [[]]
   for (const point of points) {
     if (Number.isFinite(point.x) && Number.isFinite(point.y)) parts.at(-1)!.push(point)
@@ -77,11 +81,11 @@ export function linePath(points: ChartPoint[], curve: 'smooth' | 'straight' | 's
   return parts.filter(part => part.length > 0).map(part => partPath(part, curve)).join('')
 }
 
-function partPath(points: ChartPoint[], curve: 'smooth' | 'straight' | 'step'): string {
+function partPath(points: ChartPoint[], curve: ChartCurve): string {
   const first = points[0]!
   let path = `M${round(first.x)},${round(first.y)}`
   if (points.length === 1) return `${path}h0` // a dot, with round line ends
-  const slopes = curve === 'smooth' ? slopesOf(points) : []
+  const slopes = curve === 'smooth' || curve === 'natural' ? slopesOf(points, curve) : []
   for (let i = 1; i < points.length; i++) {
     const a = points[i - 1]!
     const b = points[i]!
@@ -94,7 +98,7 @@ function partPath(points: ChartPoint[], curve: 'smooth' | 'straight' | 'step'): 
 }
 
 /** The height of the drawn line at `x`, NaN in a gap. Outside the line: its nearest end. Steps are cut short, so a dot never jumps. */
-export function curveAt(points: ChartPoint[], x: number, curve: 'smooth' | 'straight' | 'step' = 'smooth'): number {
+export function curveAt(points: ChartPoint[], x: number, curve: ChartCurve = 'smooth'): number {
   if (points.length === 0) return Number.NaN
   const next = points.findIndex(point => point.x >= x)
   if (next === -1) return points.at(-1)!.y
@@ -103,26 +107,61 @@ export function curveAt(points: ChartPoint[], x: number, curve: 'smooth' | 'stra
   if (!Number.isFinite(a.y) || !Number.isFinite(b.y)) return Number.NaN
   const wide = b.x - a.x
   const t = (x - a.x) / wide
-  if (curve !== 'smooth') return a.y + (b.y - a.y) * t
-  // A slope only depends on the neighbours. A gap next to it counts as an end, like in the path.
-  const near = [points[next - 2], a, b, points[next + 1]].filter(point => point !== undefined && Number.isFinite(point.y)) as ChartPoint[]
-  const slopes = slopesOf(near)
-  const [from, to] = [slopes[near.indexOf(a)]! * wide, slopes[near.indexOf(b)]! * wide]
+  if (curve === 'straight' || curve === 'step') return a.y + (b.y - a.y) * t
+  // The part of the line without gaps around it, like in the path.
+  let [first, last] = [next - 1, next]
+  while (Number.isFinite(points[first - 1]?.y)) first--
+  while (Number.isFinite(points[last + 1]?.y)) last++
+  const slopes = slopesOf(points.slice(first, last + 1), curve)
+  const [from, to] = [slopes[next - 1 - first]! * wide, slopes[next - first]! * wide]
   return a.y + t * (from + t * (3 * (b.y - a.y) - 2 * from - to + t * (from + to - 2 * (b.y - a.y))))
 }
 
-/** The slope at every point: flat at a peak or dip, and never steep enough to overshoot. */
-function slopesOf(points: ChartPoint[]): number[] {
+/** The slope at every point. Smooth is flat at a peak or dip, and never steep enough to overshoot. */
+function slopesOf(points: ChartPoint[], curve: 'smooth' | 'natural'): number[] {
   const between = points.slice(1).map((b, i) => {
     const a = points[i]!
     return b.x === a.x ? 0 : (b.y - a.y) / (b.x - a.x)
   })
+  if (curve === 'natural' && points.every((point, i) => i === 0 || point.x > points[i - 1]!.x)) return naturalSlopes(points, between)
   return points.map((_, i) => {
     const before = between[i - 1] ?? between[i]!
     const after = between[i] ?? between[i - 1]!
     if (before * after <= 0) return 0
     return Math.sign(before) * Math.min(Math.abs(before + after) / 2, 3 * Math.abs(before), 3 * Math.abs(after))
   })
+}
+
+/** The slopes of a natural cubic spline: the bend never changes abruptly. Between equal points it stays flat. */
+function naturalSlopes(points: ChartPoint[], between: number[]): number[] {
+  const last = points.length - 1
+  // One equation per point: before * previous + own * this + after * next = sum. Solved from left to right and back.
+  const factors: number[] = []
+  const slopes: number[] = []
+  points.forEach((point, i) => {
+    let [before, own, after, sum] = [0, 1, 0, 0]
+    if (between[i - 1] !== 0 && between[i] !== 0) {
+      before = i > 0 ? 1 / (point.x - points[i - 1]!.x) : 0
+      after = i < last ? 1 / (points[i + 1]!.x - point.x) : 0
+      own = 2 * (before + after)
+      sum = 3 * ((between[i - 1] ?? 0) * before + (between[i] ?? 0) * after)
+    }
+    const rest = own - before * (factors[i - 1] ?? 0)
+    factors.push(after / rest)
+    slopes.push((sum - before * (slopes[i - 1] ?? 0)) / rest)
+  })
+  for (let i = last - 1; i >= 0; i--) slopes[i]! -= factors[i]! * slopes[i + 1]!
+  return slopes
+}
+
+/** Follows the mouse from point to point without a jump, but stays close to the points. `xs` runs from left to right. */
+export function magnet(xs: number[], x: number): number {
+  const next = xs.findIndex(point => point >= x)
+  if (next === -1) return xs.at(-1) ?? x
+  if (next === 0) return xs[0]!
+  const [a, b] = [xs[next - 1]!, xs[next]!]
+  const t = (x - a) / (b - a)
+  return a + (b - a) * t * t * (3 - 2 * t)
 }
 
 /** A point on a circle. Angles are in turns: 0 is the top, 0.25 the right. */
@@ -172,3 +211,6 @@ export function nameOnAxis(label: string, x: number, width: number): { text: str
   const wide = Math.min(width, labelWidth([text]) + 22)
   return { text, wide, x: Math.max(wide / 2, Math.min(width - wide / 2, x)) }
 }
+
+/** How ChartFrame tells ChartHover and the tooltip where the marker is: an x in pixels, or null. */
+export const MARKER: InjectionKey<Readonly<Ref<number | null>>> = Symbol('remco-chart-marker')

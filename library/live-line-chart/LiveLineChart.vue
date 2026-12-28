@@ -2,6 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, TransitionGroup, useId, useTemplateRef, watch } from 'vue'
 import ChartAxes from '../_shared/ChartAxes.vue'
 import ChartFrame from '../_shared/ChartFrame.vue'
+import ChartHover from '../_shared/ChartHover.vue'
 import { enter, formatCompact, formatNumber, labelWidth, nearest, niceScale } from '../_shared/chart'
 import { chartColor } from '../_shared/chartColors'
 import { useRaf } from '../_shared/useRaf'
@@ -268,6 +269,12 @@ const tip = computed(() => {
   }
 })
 
+/** The line at this place. It stands still while you point at it. */
+function heightAt(x: number): number {
+  const { left, right } = box.value
+  return toY(history.at(clock - (right - x) / Math.max(1, right - left) * visibleTime, props.curve))
+}
+
 // --- Time --------------------------------------------------------------------
 const seen = computed(() => inView.value && tabVisible.value)
 const still = computed(() => paused.value || held.value)
@@ -411,7 +418,7 @@ onBeforeUnmount(() => {
     </div>
     <ChartFrame
       v-model:width="width" v-model:progress="progress" v-model:active="active"
-      :label :height :table :tip :locate :count="marks.length" :duration :start
+      :label :height :table :tip :locate :xs="marks.map(mark => toX(mark.t))" :count="marks.length" :duration :start
     >
       <defs>
         <linearGradient :id="`${id}-fade`" gradientUnits="userSpaceOnUse" :x1="box.left" :x2="box.left + (box.right - box.left) * 0.14">
@@ -439,10 +446,7 @@ onBeforeUnmount(() => {
         <circle class="pulse" r="5" :fill="color" />
         <circle class="dot" r="6" :fill="color" />
       </g>
-      <template v-if="tip">
-        <line class="cross" :x1="tip.x" :x2="tip.x" :y1="box.top" :y2="box.bottom" />
-        <circle class="dot" :cx="tip.x" :cy="tip.y" r="5" :fill="color" />
-      </template>
+      <ChartHover :top="box.top" :bottom="box.bottom" :width :lines="[{ points: [], color, heightAt }]" />
     </ChartFrame>
   </div>
 </template>
@@ -527,10 +531,6 @@ onBeforeUnmount(() => {
 }
 
 .grid.is-zero,
-.cross {
-  stroke: var(--remco-chart-axis, color-mix(in srgb, currentcolor 32%, transparent));
-}
-
 .level {
   stroke: var(--remco-chart-axis, color-mix(in srgb, currentcolor 32%, transparent));
   stroke-dasharray: 2 5;

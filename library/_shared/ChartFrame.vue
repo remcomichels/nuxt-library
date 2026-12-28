@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, provide, ref, useTemplateRef, watch } from 'vue'
 import ChartTooltip from './ChartTooltip.vue'
+import { magnet, MARKER } from './chart'
 import type { ChartLegendItem, ChartTable, ChartTip } from './chart'
 import { useRaf } from './useRaf'
 import { useReducedMotion } from './useReducedMotion'
@@ -22,11 +23,13 @@ const props = withDefaults(defineProps<{
   count?: number
   /** Which part is at this place in the chart? */
   locate?: (x: number, y: number) => number | null
+  /** The x of every part. With this, ChartHover and the tooltip follow the mouse between the parts. */
+  xs?: number[]
   /** Seconds the entrance takes. 0 skips it. */
   duration?: number
   /** Plays when the top edge is this far down the screen, in % of its height. */
   start?: number
-}>(), { legend: () => [], tip: null, count: 0, locate: undefined, duration: 1.2, start: 85 })
+}>(), { legend: () => [], tip: null, count: 0, locate: undefined, xs: undefined, duration: 1.2, start: 85 })
 
 /** The real width in pixels. 640 on the server, where nobody knows it. */
 const width = defineModel<number>('width', { default: 640 })
@@ -72,11 +75,23 @@ function play(): void {
   })
 }
 
+/** The mouse, while it moves. When it rests, the marker goes to the active part itself. */
+const pointer = ref<number | null>(null)
+let restTimer: ReturnType<typeof setTimeout> | undefined
+provide(MARKER, computed(() => {
+  if (!props.tip) return null
+  return pointer.value === null || !props.xs || reduced.value ? props.tip.x : magnet(props.xs, pointer.value)
+}))
+
 function point(event: PointerEvent): void {
   const box = plot.value?.getBoundingClientRect()
   if (!box?.width || !props.locate) return
   withKeyboard.value = false
-  active.value = props.locate((event.clientX - box.left) * width.value / box.width, (event.clientY - box.top) * props.height / box.height)
+  const x = (event.clientX - box.left) * width.value / box.width
+  active.value = props.locate(x, (event.clientY - box.top) * props.height / box.height)
+  pointer.value = x
+  clearTimeout(restTimer)
+  restTimer = setTimeout(() => { pointer.value = null }, 160)
 }
 
 function leave(event: PointerEvent): void {
@@ -106,6 +121,7 @@ function onKey(event: KeyboardEvent): void {
   }[event.key]
   if (next === undefined || last < 0) return
   event.preventDefault()
+  pointer.value = null
   withKeyboard.value = true
   active.value = next
 }
@@ -130,6 +146,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   stopWaiting?.()
   stopLoop?.()
+  clearTimeout(restTimer)
   resizeObserver?.disconnect()
   cancelAnimationFrame(resizeFrame)
   window.removeEventListener('beforeprint', finish)

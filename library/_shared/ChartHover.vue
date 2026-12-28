@@ -1,24 +1,22 @@
 <script setup lang="ts">
-import { computed, useId } from 'vue'
-import { curveAt, nameOnAxis } from './chart'
-import type { ChartPoint } from './chart'
+import { computed, inject, useId } from 'vue'
+import { curveAt, MARKER, nameOnAxis } from './chart'
+import type { ChartCurve, ChartPoint } from './chart'
 import { useGlide } from './useGlide'
 
 // What follows the mouse in a chart with lines: the crosshair, a dot on every
 // line, the bright part of the lines and the name of the point on the x axis.
 // Its own component, so the rest of the chart isn't drawn again while it glides.
 const props = withDefaults(defineProps<{
-  /** Where the active point is, or null. */
-  x: number | null
   top: number
   bottom: number
   /** The width of the whole chart. */
   width: number
   /** The name of the active point. */
   label?: string
-  /** The lines to put a dot on. `d` draws the part around the dot again, bright. */
-  lines: Array<{ points: ChartPoint[], color: string, d?: string, mask?: string, dot?: boolean, dimmed?: boolean }>
-  curve?: 'smooth' | 'straight' | 'step'
+  /** The lines to put a dot on. `d` draws the part around the dot again, bright. `heightAt` is for a line that isn't made of `points`. */
+  lines: Array<{ points: ChartPoint[], color: string, d?: string, mask?: string, dot?: boolean, dimmed?: boolean, heightAt?: (x: number) => number }>
+  curve?: ChartCurve
   /** The vertical line. */
   cross?: boolean
   /** The width of a band behind the point, instead of the crosshair. */
@@ -28,12 +26,13 @@ const props = withDefaults(defineProps<{
 }>(), { label: '', curve: 'smooth', cross: true, band: 0, reach: 40 })
 
 const id = useId()
-const glide = useGlide(() => props.x === null ? null : [props.x], 0.24)
+const marker = inject(MARKER, undefined)
+const glide = useGlide(() => typeof marker?.value === 'number' ? [marker.value] : null, 0.34)
 const at = computed(() => glide.value?.[0] ?? null)
 const dots = computed(() => at.value === null
   ? []
   : props.lines.flatMap((line, i) => {
-      const y = line.dot === false ? Number.NaN : curveAt(line.points, at.value!, props.curve)
+      const y = line.dot === false ? Number.NaN : line.heightAt?.(at.value!) ?? curveAt(line.points, at.value!, props.curve)
       return Number.isFinite(y) ? [{ ...line, i, y }] : []
     }))
 const name = computed(() => props.label && at.value !== null ? nameOnAxis(props.label, at.value, props.width) : null)

@@ -1,7 +1,7 @@
 // The shapes of an area chart. No Vue and no browser, so it also runs on the server.
 import { linePath } from '../_shared/chart'
+import type { ChartCurve } from '../_shared/chart'
 
-export type Curve = 'smooth' | 'straight' | 'step'
 export interface Layer {
   /** The y of the edge at the value, per point. NaN is a gap. */
   far: number[]
@@ -17,7 +17,7 @@ export interface Layer {
   alone: number[]
 }
 
-const PIECES: Record<Curve, RegExp> = { smooth: /C[^C]*/g, straight: /L[^L]*/g, step: /H[^HV]*V[^HV]*H[^HV]*/g }
+const PIECES: Record<ChartCurve, RegExp> = { natural: /C[^C]*/g, smooth: /C[^C]*/g, straight: /L[^L]*/g, step: /H[^HV]*V[^HV]*H[^HV]*/g }
 
 /** One edge between two points, as text for in a path: from left to right and back. */
 interface Edge { go: string[], back: string[] }
@@ -28,7 +28,7 @@ interface Edge { go: string[], back: string[] }
  * zero, the others above it. `together` 1 piles them up and 0 puts them all on zero.
  * An edge is made once and used by both layers, so there is never a crack in between.
  */
-export function stackLayers(xs: number[], heights: number[][], zero: number, down: boolean[], curve: Curve, together: number): Layer[] {
+export function stackLayers(xs: number[], heights: number[][], zero: number, down: boolean[], curve: ChartCurve, together: number): Layer[] {
   const piles = new Map<boolean, { ys: number[], edge: Edge | null }>()
   return heights.map((height, layer) => {
     const below = piles.get(down[layer]!) ?? { ys: xs.map(() => zero), edge: null }
@@ -76,7 +76,7 @@ function partsOf(ys: number[]): Array<[number, number]> {
   return parts
 }
 
-function makeEdge(xs: number[], ys: number[], known: number[], curve: Curve): Edge {
+function makeEdge(xs: number[], ys: number[], known: number[], curve: ChartCurve): Edge {
   const edge: Edge = { go: xs.map(() => ''), back: xs.map(() => '') }
   for (const [first, last] of partsOf(known)) {
     const points = xs.slice(first, last + 1).map((x, i) => ({ x, y: ys[first + i]! }))

@@ -338,7 +338,7 @@ const legendItems = computed(() => {
 }
 
 .part {
-  transition: opacity 0.2s ease;
+  transition: opacity 0.35s ease;
 }
 
 .is-dimmed {
@@ -359,7 +359,7 @@ const legendItems = computed(() => {
   font-weight: 500;
   text-anchor: middle;
   pointer-events: none;
-  transition: opacity 0.2s ease;
+  transition: opacity 0.35s ease;
 }
 
 /* Near-black on light parts, white on dark ones. */
@@ -377,7 +377,7 @@ const legendItems = computed(() => {
   fill: currentcolor;
   fill-opacity: 0;
   cursor: pointer;
-  transition: fill-opacity 0.2s ease;
+  transition: fill-opacity 0.35s ease;
 }
 
 .back:hover {

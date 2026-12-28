@@ -164,7 +164,8 @@ test('the crosshair, dot and tooltip glide to the next point, with the dot on th
   for (const key of ['x', 'tip']) {
     const between = frames.filter(frame => frame[key] > first[key] + 1 && frame[key] < last[key] - 1)
     assert.ok(between.length >= 5, `${key}: ${between.length} frames on the way`)
-    assert.ok(frames.every((frame, i) => i === 0 || frame[key] >= frames[i - 1][key] - 0.01), `${key} never goes back`)
+    const steps = frames.slice(1).map((frame, i) => Math.abs(frame[key] - frames[i][key]))
+    assert.ok(Math.max(...steps) < (last[key] - first[key]) / 2, `${key} jumps ${Math.max(...steps)}`)
   }
   assert.ok(frames.every(frame => frame.onLine))
   const free = await page.evaluate(() => {
@@ -177,4 +178,20 @@ test('the crosshair, dot and tooltip glide to the next point, with the dot on th
 test('with reduced motion the hover jumps to the next point', () => withChart({ settings: settled, reducedMotion: true }, async (page) => {
   const xs = new Set((await hoverFrames(page)).map(frame => frame.x))
   assert.ok(xs.size <= 2, [...xs].join())
+}))
+
+test('between two points the marker follows the mouse, and rests on a point when the mouse does', () => withChart({ settings: settled }, async (page) => {
+  const box = await page.locator('.plot').boundingBox()
+  const cx = () => page.evaluate(() => Number(document.querySelector('.hover .dot').getAttribute('cx')))
+  const points = through((await paths(page, '.line'))[0]).map(([x]) => x)
+  const goal = points[3] + (points[4] - points[3]) * 0.4
+  // Small moves on the spot, like a hand does.
+  for (let i = 0; i < 20; i++) {
+    await page.mouse.move(box.x + goal + i % 2, box.y + 100)
+    await page.waitForTimeout(40)
+  }
+  const moving = await cx()
+  assert.ok(moving > points[3] + 5 && moving < goal + 1, `${moving} between ${points[3]} and ${goal}`)
+  await page.waitForTimeout(1200)
+  near(await cx(), points[3])
 }))

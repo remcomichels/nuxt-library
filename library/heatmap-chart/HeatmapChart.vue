@@ -347,6 +347,7 @@ const key = computed(() => {
   stroke: currentcolor;
   stroke-width: 2;
   pointer-events: none;
+  transition: x 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), y 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .nothing {
@@ -427,6 +428,7 @@ const key = computed(() => {
 
 @media (prefers-reduced-motion: reduce) {
   .cell,
+  .ring,
   .pointer {
     transition: none;
   }

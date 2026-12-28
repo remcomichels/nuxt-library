@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { arcPath, curveAt, enter, formatCompact, linear, linePath, nearest, niceScale, onCircle, pickLabels } from '../library/_shared/chart.ts'
+import { arcPath, curveAt, enter, formatCompact, linear, linePath, magnet, nearest, niceScale, onCircle, pickLabels } from '../library/_shared/chart.ts'
 
 test('scales go to round numbers around the data', () => {
   assert.deepEqual(niceScale(3, 97), { min: 0, max: 100, ticks: [0, 20, 40, 60, 80, 100] })
@@ -58,4 +58,21 @@ test('curveAt gives the height of the drawn line between two points', () => {
   assert.equal(curveAt(points, -5), 0) // outside: the nearest end
   assert.ok(Number.isNaN(curveAt([{ x: 0, y: 1 }, { x: 10, y: Number.NaN }, { x: 20, y: 1 }], 5)))
   assert.ok(Number.isNaN(curveAt([], 5)))
+})
+
+test('the natural curve is rounder: it goes past a peak, but equal points stay flat', () => {
+  const points = [0, 10, 0, 0, 0].map((y, i) => ({ x: i * 10, y }))
+  const highest = curve => Math.max(...Array.from({ length: 41 }, (_, x) => curveAt(points, x, curve)))
+  assert.equal(highest('smooth'), 10)
+  assert.ok(highest('natural') > 10 && highest('natural') < 12, String(highest('natural')))
+  assert.equal(curveAt(points, 25, 'natural'), 0)
+  assert.equal(curveAt(points, 35, 'natural'), 0)
+  assert.match(linePath(points, 'natural'), /C[^C]*30,0C[^C]*40,0$/)
+  assert.doesNotMatch(linePath([{ x: 0, y: 1 }, { x: 0, y: 2 }, { x: 5, y: 3 }], 'natural'), /NaN|Infinity/)
+})
+
+test('magnet follows the mouse, but stays close to the points', () => {
+  const xs = [0, 100, 200]
+  assert.deepEqual([magnet(xs, -20), magnet(xs, 100), magnet(xs, 150), magnet(xs, 300)], [0, 100, 150, 200])
+  assert.ok(magnet(xs, 110) > 100 && magnet(xs, 110) < 110)
 })

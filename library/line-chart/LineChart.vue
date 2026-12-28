@@ -3,8 +3,8 @@ import { computed, ref, watch } from 'vue'
 import ChartAxes from '../_shared/ChartAxes.vue'
 import ChartFrame from '../_shared/ChartFrame.vue'
 import ChartHover from '../_shared/ChartHover.vue'
-import { formatCompact, formatNumber, labelWidth, linear, linePath, nearest, niceScale, pickLabels } from '../_shared/chart'
-import type { ChartPoint, ChartTick } from '../_shared/chart'
+import { curveAt, formatCompact, formatNumber, labelWidth, linear, linePath, nearest, niceScale, pickLabels } from '../_shared/chart'
+import type { ChartCurve, ChartPoint, ChartTick } from '../_shared/chart'
 import { chartColor } from '../_shared/chartColors'
 import { useSmooth } from '../_shared/useSmooth'
 
@@ -17,7 +17,7 @@ const props = withDefaults(defineProps<{
   /** What the chart shows, for screen readers. */
   label: string
   height?: number
-  curve?: 'smooth' | 'straight' | 'step'
+  curve?: ChartCurve
   /** Names at the end of the lines. Without room for them, the legend takes over. */
   endLabels?: boolean
   dots?: boolean
@@ -31,7 +31,7 @@ const props = withDefaults(defineProps<{
   start?: number
   format?: (value: number) => string
 }>(), {
-  height: 320, curve: 'smooth', endLabels: true, dots: false, zero: true, reference: undefined,
+  height: 320, curve: 'natural', endLabels: true, dots: false, zero: true, reference: undefined,
   grid: true, legend: true, duration: 1.6, start: 85, format: undefined,
 })
 
@@ -135,11 +135,11 @@ const zeroLine = computed(() => {
 /** The height of a line at any x, in pixels. NaN where the line isn't. */
 function heightAt(line: ChartPoint[], x: number): number {
   if (line.length < 2) return line[0]?.y ?? Number.NaN
+  if (props.curve !== 'step') return curveAt(line, x, props.curve)
   const place = clamp((x - line[0]!.x) / (line[1]!.x - line[0]!.x), 0, line.length - 1)
   const before = line[Math.floor(place)]!.y
   const after = line[Math.ceil(place)]!.y
-  if (props.curve === 'step') return place % 1 < 0.5 ? before : after
-  return before + (after - before) * (place % 1)
+  return place % 1 < 0.5 ? before : after
 }
 
 // The name of the reference line goes where it covers the lines the least.
@@ -267,7 +267,7 @@ const table = computed(() => ({
 <template>
   <ChartFrame
     v-model:width="width" v-model:progress="progress" v-model:active="active" v-model:focused="focused"
-    class="remco-line-chart" :class="{ 'has-end-labels': endLabelsFit }" :label :height :table :tip :locate :count="data.length" :duration :start
+    class="remco-line-chart" :class="{ 'has-end-labels': endLabelsFit }" :label :height :table :tip :locate :xs="data.map((_, i) => toX(i))" :count="data.length" :duration :start
     :legend="legend && lines.length > 1 ? lines.map(line => ({ label: line.label, color: line.color, shape: 'line' })) : []"
     @keydown="near = null"
   >
@@ -308,7 +308,7 @@ const table = computed(() => ({
     <text v-if="referenceLabel" class="reference-label" :x="referenceLabel.x" :y="toY(smooth[2]!) + referenceLabel.dy" :text-anchor="referenceLabel.anchor">
       <tspan v-if="referenceLabel.name" class="muted">{{ `${referenceLabel.name} ` }}</tspan>{{ referenceLabel.number }}
     </text>
-    <ChartHover :x="tip ? tip.x : null" :top="box.top" :bottom="box.bottom" :width :label="tip?.title" :lines="hoverLines" :curve :reach="Math.max(24, (box.right - box.left) / Math.max(1, data.length - 1))" />
+    <ChartHover :top="box.top" :bottom="box.bottom" :width :label="tip?.title" :lines="hoverLines" :curve :reach="Math.max(24, (box.right - box.left) / Math.max(1, data.length - 1))" />
   </ChartFrame>
 </template>
 
@@ -328,7 +328,7 @@ const table = computed(() => ({
 
 .series,
 .line {
-  transition: opacity 0.2s ease;
+  transition: opacity 0.35s ease;
 }
 
 .is-dimmed {

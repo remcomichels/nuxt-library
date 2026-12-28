@@ -4,7 +4,7 @@ import ChartAxes from '../_shared/ChartAxes.vue'
 import ChartFrame from '../_shared/ChartFrame.vue'
 import ChartHover from '../_shared/ChartHover.vue'
 import { easeOut, formatCompact, formatNumber, labelWidth, linear, linePath, nearest, niceScale, pickLabels } from '../_shared/chart'
-import type { ChartPoint } from '../_shared/chart'
+import type { ChartCurve, ChartPoint } from '../_shared/chart'
 import { useSmooth } from '../_shared/useSmooth'
 
 const props = withDefaults(defineProps<{
@@ -23,12 +23,12 @@ const props = withDefaults(defineProps<{
   peaks?: boolean
   area?: boolean
   height?: number
-  curve?: 'smooth' | 'straight' | 'step'
+  curve?: ChartCurve
   grid?: boolean
   duration?: number
   start?: number
   format?: (value: number) => string
-}>(), { base: 0, above: 'Profit', below: 'Loss', peaks: true, area: true, height: 320, curve: 'smooth', grid: true, duration: 1.6, start: 85, format: undefined })
+}>(), { base: 0, above: 'Profit', below: 'Loss', peaks: true, area: true, height: 320, curve: 'natural', grid: true, duration: 1.6, start: 85, format: undefined })
 
 const ABOVE = 'var(--remco-profit-loss-chart-above, var(--remco-chart-1, #338ced))'
 const BELOW = 'var(--remco-profit-loss-chart-below, var(--remco-chart-2, #e76624))'
@@ -204,7 +204,7 @@ const table = computed(() => ({
 <template>
   <ChartFrame
     v-model:width="width" v-model:progress="progress" v-model:active="active"
-    class="remco-profit-loss-chart" :label :height :table :tip :locate :count="data.length" :duration :start
+    class="remco-profit-loss-chart" :label :height :table :tip :locate :xs="points.map(point => point.x)" :count="data.length" :duration :start
   >
     <defs>
       <template v-for="half in halves" :key="half.name">
@@ -234,7 +234,7 @@ const table = computed(() => ({
       </text>
     </g>
     <ChartHover
-      :x="tip ? tip.x : null" :top="box.top" :bottom="box.bottom" :width :label="tip?.title"
+      :top="box.top" :bottom="box.bottom" :width :label="tip?.title"
       :lines="tip ? [{ points, color: sideOf(values[active!]!).color ?? 'currentcolor' }] : []" :curve
     />
   </ChartFrame>
@@ -276,7 +276,7 @@ const table = computed(() => ({
 text {
   fill: currentcolor;
   font-size: 12px;
-  transition: opacity 0.2s ease;
+  transition: opacity 0.35s ease;
 }
 
 /* An edge in the background colour, so a grid line doesn't run through the letters. */

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, inject } from 'vue'
+import { MARKER } from './chart'
 import type { ChartTip } from './chart'
 import { useGlide } from './useGlide'
 
@@ -8,8 +9,9 @@ import { useGlide } from './useGlide'
 const props = defineProps<{ tip: ChartTip | null, width: number, height: number }>()
 
 const onLeft = computed(() => props.tip !== null && props.tip.x > props.width / 2)
+const marker = inject(MARKER, undefined)
 // The last number is the side of the point: 0 is right, 100 is left. So it also glides across.
-const glide = useGlide(() => props.tip && [props.tip.x, props.tip.y, onLeft.value ? 100 : 0], 0.4)
+const glide = useGlide(() => props.tip && [marker?.value ?? props.tip.x, props.tip.y, onLeft.value ? 100 : 0], 0.5)
 const tipStyle = computed(() => {
   if (!props.tip || !glide.value) return {}
   const [x, y, side] = glide.value as [number, number, number]

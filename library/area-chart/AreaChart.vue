@@ -4,7 +4,7 @@ import ChartAxes from '../_shared/ChartAxes.vue'
 import ChartFrame from '../_shared/ChartFrame.vue'
 import ChartHover from '../_shared/ChartHover.vue'
 import { formatCompact, formatNumber, labelWidth, linear, nearest, niceScale, pickLabels } from '../_shared/chart'
-import type { ChartTick } from '../_shared/chart'
+import type { ChartCurve, ChartTick } from '../_shared/chart'
 import { chartColor } from '../_shared/chartColors'
 import { useSmooth } from '../_shared/useSmooth'
 import { stackLayers } from './stack'
@@ -25,7 +25,7 @@ const props = withDefaults(defineProps<{
   /** A line along the top of every area. */
   line?: boolean
   height?: number
-  curve?: 'smooth' | 'straight' | 'step'
+  curve?: ChartCurve
   grid?: boolean
   legend?: boolean
   duration?: number
@@ -187,7 +187,7 @@ const table = computed(() => ({
 <template>
   <ChartFrame
     v-model:width="width" v-model:progress="progress" v-model:active="active" v-model:focused="focused"
-    class="remco-area-chart" :label :height :table :tip :locate :count="data.length" :duration :start
+    class="remco-area-chart" :label :height :table :tip :locate :xs :count="data.length" :duration :start
     :legend="legend && areas.length > 1 ? areas.map(area => ({ label: area.label, color: area.color })) : []"
   >
     <defs>
@@ -219,7 +219,7 @@ const table = computed(() => ({
       </template>
     </g>
     <circle v-for="dot in dots" :key="`${dot.s}-${dot.i}`" class="dot" :class="{ 'is-dimmed': focused !== null && focused !== dot.s }" :cx="dot.x" :cy="dot.y" r="5" :fill="dot.color" />
-    <ChartHover :x="tip ? tip.x : null" :top="box.top" :bottom="box.bottom" :width :label="tip?.title" :lines="edges" :curve :reach="Math.max(24, (box.right - box.left) / Math.max(1, last))" />
+    <ChartHover :top="box.top" :bottom="box.bottom" :width :label="tip?.title" :lines="edges" :curve :reach="Math.max(24, (box.right - box.left) / Math.max(1, last))" />
   </ChartFrame>
 </template>
 
@@ -227,7 +227,7 @@ const table = computed(() => ({
 .area,
 .line,
 .dot {
-  transition: opacity 0.2s ease;
+  transition: opacity 0.35s ease;
 }
 
 .line {

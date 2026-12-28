@@ -203,7 +203,7 @@ const table = computed(() => ({
 
 .ring,
 .names li {
-  transition: opacity 0.2s ease;
+  transition: opacity 0.35s ease;
 }
 
 .track,
@@ -237,7 +237,7 @@ const table = computed(() => ({
   container-type: inline-size;
   transform: translate(-50%, -50%);
   pointer-events: none;
-  transition: opacity 0.2s ease;
+  transition: opacity 0.35s ease;
 }
 
 .middle.is-hidden {

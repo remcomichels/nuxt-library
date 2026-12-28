@@ -14,7 +14,7 @@
     { "name": "series", "type": "advanced", "bind": "series", "description": "The lines to draw: a key, and if you like a label and a color." },
     { "name": "label", "type": "advanced", "example": "Visitors per month", "description": "What the chart shows, in one sentence, for screen readers." },
     { "name": "height", "type": "number", "default": 320, "min": 160, "max": 640, "step": 10, "description": "The height in pixels. The width follows the page." },
-    { "name": "curve", "type": "choice", "default": "smooth", "options": ["smooth", "straight", "step"], "description": "How the points are connected." },
+    { "name": "curve", "type": "choice", "default": "natural", "options": ["natural", "smooth", "straight", "step"], "description": "How the points are connected. Natural is the roundest, but can go a little past your values. Smooth never does." },
     { "name": "endLabels", "type": "boolean", "default": true, "description": "Shows the names at the end of the lines when there is room, instead of above the chart." },
     { "name": "dots", "type": "boolean", "default": false, "description": "Shows a dot at every value. They disappear when the values are too close together." },
     { "name": "zero", "type": "boolean", "default": true, "description": "Starts the numbers on the left at zero. Turn it off to see small differences between large numbers." },

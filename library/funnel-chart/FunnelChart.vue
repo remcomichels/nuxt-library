@@ -161,9 +161,22 @@ const dividers = computed(() => !props.grid ? '' : labels.value.filter(({ i }) =
   return `M${at(line, 0)}L${at(line, Math.max(0, low - 6))}${high + 6 < end ? `M${at(line, high + 6)}L${at(line, end)}` : ''}`
 }).join(''))
 
-const locate = (x: number, y: number) => steps.value.length === 0
-  ? null
-  : Math.min(steps.value.length - 1, Math.max(0, Math.floor((vertical.value ? y : x) / band.value)))
+/** Only the shape itself reacts, not the space around it. */
+function locate(x: number, y: number): number | null {
+  const [along, side] = vertical.value ? [y, x] : [x, y]
+  const i = Math.floor(along / band.value)
+  const size = sizes.value[i]
+  if (size === undefined || !Number.isFinite(size)) return null
+  const [begin, end] = [i * band.value, (i + 1) * band.value]
+  const edge = Math.max(0, space.value / 2 - 2)
+  if ((i > 0 && along < begin + edge) || (i < sizes.value.length - 1 && along > end - edge)) return null
+  const next = sizes.value[i + 1] ?? Number.NaN
+  const bending = band.value * clamp(props.flow / 100)
+  const t = bending > 0 ? clamp((along - end + bending) / bending) : 0
+  const [low, high] = sides(size + ((Number.isFinite(next) ? next : size) - size) * t * t * (3 - 2 * t))
+  // A little more, or you can't hit a step of one pixel.
+  return side >= low - 2 && side <= high + 2 ? i : null
+}
 
 /** What the active step lost: the size of the step before, behind it. */
 const lost = computed(() => {
@@ -227,7 +240,7 @@ const table = computed(() => ({
 }
 
 .step {
-  transition: opacity 0.2s ease;
+  transition: opacity 0.35s ease;
 }
 
 .is-dimmed {

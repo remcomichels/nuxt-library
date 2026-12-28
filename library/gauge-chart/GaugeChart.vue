@@ -325,7 +325,7 @@ const table = computed(() => {
 
 .part,
 .tick {
-  transition: opacity 0.2s ease;
+  transition: opacity 0.35s ease;
 }
 
 .track {

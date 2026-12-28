@@ -20,7 +20,7 @@
     { "name": "barWidth", "type": "number", "default": 24, "min": 2, "max": 24, "step": 1, "description": "The most a bar can be wide, in pixels. Bars get thinner by themselves when there is less room." },
     { "name": "points", "type": "boolean", "default": true, "description": "Shows a dot at every value of a line. They disappear when there is no room for them." },
     { "name": "height", "type": "number", "default": 320, "min": 160, "max": 640, "step": 10, "description": "The height in pixels. The width follows the page." },
-    { "name": "curve", "type": "choice", "default": "smooth", "options": ["smooth", "straight", "step"], "description": "How the points are connected." },
+    { "name": "curve", "type": "choice", "default": "natural", "options": ["natural", "smooth", "straight", "step"], "description": "How the points are connected. Natural is the roundest, but can go a little past your values. Smooth never does." },
     { "name": "grid", "type": "boolean", "default": true, "description": "Shows thin lines behind the chart." },
     { "name": "legend", "type": "boolean", "default": true, "description": "Shows the names above the chart. One series never gets a legend." },
     { "name": "duration", "type": "number", "default": 1.8, "min": 0, "max": 4, "step": 0.1, "description": "How long the entrance takes, in seconds. 0 skips it." },

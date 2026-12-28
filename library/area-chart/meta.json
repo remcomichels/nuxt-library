@@ -18,7 +18,7 @@
     { "name": "gap", "type": "number", "default": 2, "min": 0, "max": 8, "step": 1, "description": "The empty space between stacked areas, in pixels." },
     { "name": "line", "type": "boolean", "default": true, "description": "Draws a line along the top of every area." },
     { "name": "height", "type": "number", "default": 320, "min": 160, "max": 640, "step": 10, "description": "The height in pixels. The width follows the page." },
-    { "name": "curve", "type": "choice", "default": "smooth", "options": ["smooth", "straight", "step"], "description": "How the points are connected." },
+    { "name": "curve", "type": "choice", "default": "smooth", "options": ["natural", "smooth", "straight", "step"], "description": "How the points are connected. Natural is the roundest, but can go a little past your values. Smooth never does." },
     { "name": "grid", "type": "boolean", "default": true, "description": "Shows thin lines behind the chart." },
     { "name": "legend", "type": "boolean", "default": true, "description": "Shows the names above the chart. One area never gets a legend." },
     { "name": "duration", "type": "number", "default": 1.6, "min": 0, "max": 4, "step": 0.1, "description": "How long the entrance takes, in seconds. 0 skips it." },

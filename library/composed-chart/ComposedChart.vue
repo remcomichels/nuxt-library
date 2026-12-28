@@ -4,7 +4,7 @@ import ChartAxes from '../_shared/ChartAxes.vue'
 import ChartFrame from '../_shared/ChartFrame.vue'
 import ChartHover from '../_shared/ChartHover.vue'
 import { enter, formatCompact, formatNumber, labelWidth, linear, linePath, nearest, niceScale, pickLabels } from '../_shared/chart'
-import type { ChartLegendItem, ChartPoint } from '../_shared/chart'
+import type { ChartCurve, ChartLegendItem, ChartPoint } from '../_shared/chart'
 import { chartColor } from '../_shared/chartColors'
 import { useSmooth } from '../_shared/useSmooth'
 
@@ -24,14 +24,14 @@ const props = withDefaults(defineProps<{
   barWidth?: number
   points?: boolean
   height?: number
-  curve?: 'smooth' | 'straight' | 'step'
+  curve?: ChartCurve
   grid?: boolean
   legend?: boolean
   duration?: number
   start?: number
   format?: (value: number) => string
 }>(), {
-  target: undefined, targetLabel: 'Target', barWidth: 24, points: true, height: 320, curve: 'smooth',
+  target: undefined, targetLabel: 'Target', barWidth: 24, points: true, height: 320, curve: 'natural',
   grid: true, legend: true, duration: 1.8, start: 85, format: undefined,
 })
 
@@ -186,14 +186,14 @@ const table = computed(() => ({
 <template>
   <ChartFrame
     v-model:width="width" v-model:progress="progress" v-model:active="active" v-model:focused="focused"
-    class="remco-composed-chart" :label :height :table :tip :locate :count="data.length" :duration :start :legend="legendItems"
+    class="remco-composed-chart" :label :height :table :tip :locate :xs="data.map((_, i) => middle(i))" :count="data.length" :duration :start :legend="legendItems"
   >
     <defs v-if="progress < 1">
       <clipPath v-for="(line, i) in lines" :id="`${id}-${i}`" :key="line.index">
         <rect x="0" y="-10" :width="wipes[i]" :height="height + 20" />
       </clipPath>
     </defs>
-    <ChartHover :x="tip ? tip.x : null" :top="box.top" :bottom="box.bottom" :width :lines="[]" :band="Math.max(slot, 2)" />
+    <ChartHover :top="box.top" :bottom="box.bottom" :width :lines="[]" :band="Math.max(slot, 2)" />
     <ChartAxes v-bind="box" :tip :width :x="xTicks" :y="yTicks" :grid="grid ? 'y' : 'none'" />
     <template v-for="(line, i) in lines" :key="line.index">
       <path
@@ -221,7 +221,7 @@ const table = computed(() => ({
       </template>
     </g>
     <ChartHover
-      :x="tip ? tip.x : null" :top="box.top" :bottom="box.bottom" :width :label="tip?.title" :cross="false" :curve
+      :top="box.top" :bottom="box.bottom" :width :label="tip?.title" :cross="false" :curve
       :lines="lines.map((line, i) => ({ points: linePoints[i]!, color: line.color, dimmed: isDimmed(line.index) }))"
     />
   </ChartFrame>
@@ -236,7 +236,7 @@ const table = computed(() => ({
 .bars,
 .line,
 .target {
-  transition: opacity 0.2s ease;
+  transition: opacity 0.35s ease;
 }
 
 .line path {

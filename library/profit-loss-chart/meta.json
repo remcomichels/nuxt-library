@@ -19,7 +19,7 @@
     { "name": "peaks", "type": "boolean", "default": true, "description": "Shows the number and the word at the highest and the lowest point." },
     { "name": "area", "type": "boolean", "default": true, "description": "Shows a soft fill between the line and the base." },
     { "name": "height", "type": "number", "default": 320, "min": 160, "max": 640, "step": 10, "description": "The height in pixels. The width follows the page." },
-    { "name": "curve", "type": "choice", "default": "smooth", "options": ["smooth", "straight", "step"], "description": "How the points are connected." },
+    { "name": "curve", "type": "choice", "default": "natural", "options": ["natural", "smooth", "straight", "step"], "description": "How the points are connected. Natural is the roundest, but can go a little past your values. Smooth never does." },
     { "name": "grid", "type": "boolean", "default": true, "description": "Shows thin lines behind the chart." },
     { "name": "duration", "type": "number", "default": 1.6, "min": 0, "max": 4, "step": 0.1, "description": "How long the entrance takes, in seconds. 0 skips it." },
     { "name": "start", "type": "number", "default": 85, "min": 0, "max": 100, "step": 5, "description": "Plays when the top of the chart is this far down the screen, in % of the screen height." },

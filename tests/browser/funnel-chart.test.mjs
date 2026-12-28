@@ -78,6 +78,20 @@ test('the tooltip shows the loss or gain since the previous step', async () => {
   await set({ data: list(1000) }) // shorter while a step is active
   await item.page.mouse.move(0, 0)
 })
+test('only the shape itself reacts to the mouse, not the space around it', async () => {
+  await set({ data: list(1000, 400, 500) })
+  const box = await item.page.locator('.plot').boundingBox()
+  const reacts = async (x, y) => {
+    await item.page.mouse.move(box.x + box.width * x, box.y + y)
+    await item.page.waitForTimeout(250)
+    return await item.page.locator('.tip').count() > 0
+  }
+  assert.equal(await reacts(0.5, 203), true)
+  assert.equal(await reacts(0.5, 100), false, 'above the shape')
+  assert.equal(await reacts(0.05, 30), false, 'on the name')
+  assert.equal(await reacts(0.05, 100), true, 'the first step is taller')
+  assert.equal(await reacts(0.5, 310), false, 'below the shape')
+})
 test('odd data draws only what is there', async () => {
   await set({ data: [] })
   assert.deepEqual(await shapes(), [])

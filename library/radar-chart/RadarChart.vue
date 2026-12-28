@@ -132,7 +132,7 @@ const table = computed(() => ({
       </template>
       <line v-for="(end, i) in spokes" :key="i" class="spoke" :x1="layout.cx" :y1="layout.cy" :x2="end.x" :y2="end.y" />
     </g>
-    <line v-if="active !== null && spokes[active]" class="spoke is-active" :x1="layout.cx" :y1="layout.cy" :x2="spokes[active]!.x" :y2="spokes[active]!.y" />
+    <line v-for="(end, i) in spokes" :key="`active-${i}`" class="active-spoke" :class="{ 'is-shown': active === i }" :x1="layout.cx" :y1="layout.cy" :x2="end.x" :y2="end.y" />
     <g v-for="(shape, s) in shapes" :key="shape.key" class="shape" :class="{ 'is-dimmed': focused !== null && focused !== s }">
       <path v-if="shape.area" class="area" :d="shape.area" :fill="shape.color" :fill-opacity="Math.min(100, Math.max(0, fill)) / 100" />
       <path class="line" :d="shape.line" :stroke="shape.color" />
@@ -161,12 +161,21 @@ const table = computed(() => ({
 }
 
 .ring.is-zero,
-.spoke.is-active {
+.active-spoke {
   stroke: var(--remco-chart-axis, color-mix(in srgb, currentcolor 32%, transparent));
 }
 
+.active-spoke {
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.active-spoke.is-shown {
+  opacity: 1;
+}
+
 .shape {
-  transition: opacity 0.2s ease;
+  transition: opacity 0.35s ease;
 }
 
 .is-dimmed {
@@ -183,7 +192,7 @@ const table = computed(() => ({
 .dot {
   stroke: var(--remco-chart-surface, Canvas);
   stroke-width: 2;
-  transition: r 0.15s ease-out;
+  transition: r 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 text {
@@ -192,7 +201,7 @@ text {
 }
 
 .name {
-  transition: fill 0.15s ease;
+  transition: fill 0.3s ease;
 }
 
 .name.is-active {

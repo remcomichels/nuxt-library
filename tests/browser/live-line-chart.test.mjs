@@ -159,11 +159,12 @@ test('waits while you point at it, and says which value it is', () => withChart(
   await page.keyboard.press('ArrowLeft')
   assert.match(await page.textContent('.tip'), /−\ds.*30\.0 kn/s)
   assert.match(await page.textContent('[aria-live]'), /30\.0 kn/)
+  await page.waitForTimeout(800) // the marker glides to the point
   const still = await picture(page)
   await page.waitForTimeout(400)
   assert.ok(await picture(page) === still, 'it moved')
   // On the line itself, and not somewhere near it.
-  assert.ok(await page.evaluate(() => Math.abs(Number(document.querySelector('.cross + .dot').getAttribute('cy')) - tickY(30)) < 0.5))
+  assert.ok(await page.evaluate(() => Math.abs(Number(document.querySelector('.hover .dot').getAttribute('cy')) - tickY(30)) < 0.5))
   await page.keyboard.press('Escape')
   await page.waitForTimeout(300)
   assert.ok(await picture(page) !== still, 'it stands still')

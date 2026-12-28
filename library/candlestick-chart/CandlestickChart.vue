@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import ChartAxes from '../_shared/ChartAxes.vue'
 import ChartFrame from '../_shared/ChartFrame.vue'
+import ChartHover from '../_shared/ChartHover.vue'
 import { enter, formatCompact, formatNumber, labelWidth, linear, niceScale } from '../_shared/chart'
 import { useSmooth } from '../_shared/useSmooth'
 import { decimalsOf, joinCandles, priceLabels, rectPath, replay, toCandle } from './candles'
@@ -197,9 +198,9 @@ const legendItems = computed(() => props.legend && known.value.length > 0
 <template>
   <ChartFrame
     v-model:width="width" v-model:progress="progress" v-model:active="active" v-model:focused="focused"
-    class="remco-candlestick-chart" :label :height :table :tip :locate :count="candles.length" :duration :start :legend="legendItems"
+    class="remco-candlestick-chart" :label :height :table :tip :locate :xs="candles.map((_, i) => toX(i))" :count="candles.length" :duration :start :legend="legendItems"
   >
-    <rect v-if="tip" class="band" :x="tip.x - Math.max(slot, 6) / 2" :y="box.top" :width="Math.max(slot, 6)" :height="box.bottom - box.top" />
+    <ChartHover :top="box.top" :bottom="box.bottom" :width :lines="[]" :band="Math.max(slot, 6)" />
     <ChartAxes
       :left="box.left" :right="box.right" :top="box.top" :bottom="box.bottom" :x="xTicks" :y="yTicks.map(({ at }) => ({ at, label: '' }))"
       :grid="grid ? 'y' : 'none'" :baseline="hasVolume ? box.bottom : undefined"
@@ -224,7 +225,7 @@ const legendItems = computed(() => props.legend && known.value.length > 0
 
 <style scoped>
 .candles {
-  transition: opacity 0.2s ease;
+  transition: opacity 0.35s ease;
 }
 
 .rising {
@@ -241,11 +242,6 @@ const legendItems = computed(() => props.legend && known.value.length > 0
 
 .volume {
   fill: var(--remco-candlestick-chart-volume, color-mix(in srgb, currentcolor 45%, transparent));
-}
-
-.band {
-  fill: currentcolor;
-  opacity: 0.09;
 }
 
 .text,

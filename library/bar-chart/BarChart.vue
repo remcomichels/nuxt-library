@@ -269,7 +269,7 @@ const isDimmed = (i: number, s: number) => focused.value !== null ? focused.valu
 <style scoped>
 .bar,
 .end {
-  transition: opacity 0.2s ease;
+  transition: opacity 0.35s ease;
 }
 
 .is-dimmed {
