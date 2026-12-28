@@ -1,0 +1,42 @@
+{
+  "title": "Card globe",
+  "category": "Gallery",
+  "new": true,
+  "description": "A globe covered with rows of small picture cards. It turns slowly and you can spin it. Through the gaps you see the dark back.",
+  "howItWorks": "The cards lie in rows around the globe, with one row on the equator. Near the poles a row has fewer cards. The size of the cards changes a little, so that whole rows fit, with at most 400 cards. Pictures come back as often as needed, and the same ones stay apart. The graphics card draws and bends all cards at once (WebGL 2). When nothing moves, nothing is drawn. The real pictures and links stay in the page for the keyboard and screen readers. Tab goes from picture to picture and turns the globe to each one, and the arrow keys turn it by one card. Without JavaScript or WebGL it is a plain row that scrolls sideways. With reduced motion it stands still, but you can still drag it.",
+  "useWhen": "Use it to show how much there is: covers, projects, products or photos. Drag sideways to turn it, and with a mouse also up and down to lean it. It works best with 10 to 100 pictures, and more than about 300 don't fit. The cards are small, so choose pictures with clear shapes. Don't use it when people have to compare pictures or read text in them. Pictures from another website must allow it with CORS headers, otherwise they don't show. Browsers allow about 16 WebGL drawings on a page, fewer on phones. Give the component a ref to call next(), previous() and goTo(index). It sends a select event with the index and the click when someone chooses a picture. Call preventDefault() on that click to stay on the page.",
+  "dependencies": {},
+  "shared": ["CardStage", "cardRenderer", "useRaf", "useReducedMotion"],
+  "slot": "",
+  "usage": {
+    "script": "const images = [\n  { src: '/one.jpg', alt: 'A red chair', href: '/one' },\n  { src: '/two.jpg', alt: 'A blue door', href: '/two' },\n  { src: '/three.jpg', alt: 'A yellow lamp', href: '/three' },\n]"
+  },
+  "variants": [
+    { "name": "Landscape cards", "title": "Leaning like the earth", "settings": { "ratio": 1.6, "cardSize": 23, "gap": 7, "tilt": 18, "roll": 23 } },
+    { "name": "Counter-turning", "title": "Rows that pass each other", "settings": { "alternate": true, "cardSize": 17, "gap": 12, "rounding": 50, "tilt": 0, "speed": 0.8 } },
+    { "name": "Close up", "title": "A wall of covers", "settings": { "size": 500, "cardSize": 46, "gap": 6, "tilt": 0, "closeness": 30, "speed": 0.25 } },
+    { "name": "Tiny cards", "title": "Disco ball", "settings": { "size": 140, "cardSize": 11, "gap": 3, "rounding": 0, "tilt": 25, "roll": -14, "closeness": 75, "speed": 1.2 } }
+  ],
+  "settings": [
+    { "name": "images", "type": "advanced", "bind": "images", "description": "The pictures, as a list of { src, alt, href }. alt describes the picture. href is where a click goes, and you can leave it out." },
+    { "name": "label", "type": "text", "default": "Gallery", "description": "Name of the gallery for screen readers." },
+    { "name": "size", "type": "number", "default": 118, "min": 40, "max": 600, "step": 1, "description": "Diameter of the globe, in % of the shortest side of the gallery. The 3D effect makes it look smaller, because its edge is further away than its front." },
+    { "name": "cardSize", "type": "number", "default": 15, "min": 5, "max": 60, "step": 1, "description": "Width of a card, in % of the shortest side. The cards get a little larger or smaller so that whole rows fit, and there are at most 400." },
+    { "name": "ratio", "type": "number", "default": 1, "min": 0.5, "max": 2, "step": 0.05, "description": "Width divided by height of a card. 1 is square, 1.6 is landscape and 0.7 is portrait." },
+    { "name": "gap", "type": "number", "default": 9, "min": 0, "max": 60, "step": 1, "description": "Space between the cards, in % of the width of a card. A larger gap shows more of the back." },
+    { "name": "rounding", "type": "number", "default": 10, "min": 0, "max": 50, "step": 1, "description": "Round corners, in % of the shortest side of a card. 50 makes circles of square cards." },
+    { "name": "tilt", "type": "number", "default": 12, "min": -80, "max": 80, "step": 1, "description": "Leans the globe forward or backward, in degrees. Positive shows the top. Dragging up and down is added to it." },
+    { "name": "roll", "type": "number", "default": 0, "min": -90, "max": 90, "step": 1, "description": "Turns the whole globe like a clock, in degrees. 23 looks like the earth." },
+    { "name": "alternate", "type": "boolean", "default": false, "description": "Neighbouring rows turn in opposite directions." },
+    { "name": "closeness", "type": "number", "default": 40, "min": 1, "max": 100, "step": 1, "description": "Strength of the 3D effect. Low looks flat, as from far away. High looks round, as from close by." },
+    { "name": "dim", "type": "number", "default": 0.95, "min": 0, "max": 1, "step": 0.05, "description": "How much darker the back is. 1 makes it disappear into --remco-gallery-fade." },
+    { "name": "speed", "type": "number", "default": 0.6, "min": -5, "max": 5, "step": 0.05, "description": "Cards per second. Negative goes the other way, and 0 only moves when you drag it. It waits while the mouse points at a link." },
+    { "name": "paused", "type": "boolean", "default": false, "description": "Holds the globe still. You can still drag it." },
+    { "name": "smoothing", "type": "number", "default": 1.2, "min": 0, "max": 4, "step": 0.1, "description": "Seconds it glides on after you let go. 0 stops at once." }
+  ],
+  "cssVariables": [
+    { "name": "--remco-gallery-height", "default": "min(80svh, 640px)", "description": "Height of the gallery." },
+    { "name": "--remco-gallery-fade", "default": "#08080a", "description": "Colour that the back darkens to. Use the colour of the page." },
+    { "name": "--remco-gallery-focus", "default": "#fff", "description": "Colour of the line around the picture that has keyboard focus." }
+  ]
+}
