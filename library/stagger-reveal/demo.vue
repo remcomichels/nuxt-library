@@ -19,8 +19,9 @@ const pieces = [
 </script>
 
 <template>
-  <div class="programme">
-    <StaggerReveal class="opening" :stagger="0.14" v-bind="settings">
+  <div class="programme" :class="{ 'is-single': title }">
+    <h2 v-if="title && settings?.order">{{ title }}</h2>
+    <StaggerReveal v-if="!title || !settings?.order" class="opening" :stagger="0.14" v-bind="settings">
       <p class="small">Saturday 14 March, Zuiderkerk</p>
       <h2 v-if="title">{{ title }}</h2>
       <h2 v-else>A night of <em>quiet</em> music</h2>
@@ -31,7 +32,7 @@ const pieces = [
       <p><a href="#seat" @click.prevent>Reserve a place on the floor</a></p>
     </StaggerReveal>
 
-    <StaggerReveal tag="ol" class="pieces" v-bind="settings">
+    <StaggerReveal v-if="!title || settings?.order" tag="ol" class="pieces" v-bind="settings">
       <li v-for="{ time, title, by, wave } in pieces" :key="time">
         <time>{{ time }}</time>
         <div>
@@ -52,6 +53,11 @@ const pieces = [
   display: grid;
   gap: 88px;
   padding: 80px 24px 104px;
+}
+
+.is-single {
+  gap: 24px;
+  padding: 32px 0;
 }
 
 .programme :is(h2, h3, p) {

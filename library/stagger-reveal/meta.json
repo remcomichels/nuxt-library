@@ -11,7 +11,8 @@
     { "name": "Blur", "title": "Music in the mist", "settings": { "effect": "blur" } },
     { "name": "Clip", "title": "The curtain goes up", "settings": { "effect": "clip" } },
     { "name": "Scale", "title": "Small songs, growing", "settings": { "effect": "scale" } },
-    { "name": "Random order", "title": "A night without a programme", "settings": { "order": "random" } }
+    { "name": "From the middle", "title": "It starts with the cello", "settings": { "order": "center", "stagger": 0.2 } },
+    { "name": "Random order", "title": "A night without a programme", "settings": { "order": "random", "stagger": 0.16 } }
   ],
   "settings": [
     { "name": "effect", "type": "choice", "default": "rise", "options": ["rise", "blur", "clip", "scale"], "description": "How each child comes in. Rise moves up and fades in, blur comes into focus, clip slides out from behind an edge, scale grows to full size." },

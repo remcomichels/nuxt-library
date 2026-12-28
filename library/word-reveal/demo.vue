@@ -23,7 +23,7 @@ defineProps<{
         should feel quiet, clear and exactly right for the people who use it.
       </WordReveal>
     </section>
-    <section class="demo__part">
+    <section v-if="!title" class="demo__part">
       <WordReveal class="demo__large" tag="h2" :stagger="0.15" v-bind="settings">
         One word <em>after the other.</em>
       </WordReveal>
